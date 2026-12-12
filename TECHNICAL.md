@@ -23,6 +23,7 @@ This document completes the [README](README.md) of Nibbler-NG with its technical
 * [PGN reading fixes](#pgn-reading-fixes)
 * [Play against an engine](#play-against-an-engine)
 * [Engines included](#engines-included)
+* [Extra engines](#extra-engines)
 * [Opening book included](#opening-book-included)
 * [Maia networks included](#maia-networks-included)
 * [Installation scripts](#installation-scripts)
@@ -302,7 +303,7 @@ The [README](README.md#play-against-an-engine) presents Play > Play against an e
 
 * **What the box offers.** It goes by what the engine announced when it started (its UCI `option` lines). An engine that announces `UCI_LimitStrength` and `UCI_Elo` gets the Elo field, with the `min` and `max` of its `UCI_Elo`. An engine of the Lc0 family (see `leelaish_names` in [Settings files](#settings-files)) that announces `WeightsFile` and `ClearTree` gets the Maia levels (see [Maia networks included](#maia-networks-included)). Any other engine plays at full strength, as with Play > Play this colour. Until the engine has answered `uciok` and `readyok`, the box says `Waiting for the engine...`, then it is drawn again.
 * **Why these two options.** `UCI_LimitStrength` and `UCI_Elo` are the two settings that the UCI protocol itself defines to limit the strength of an engine, so one code serves every engine that follows it, with the bounds that each one announces. The other ways are each engine's own: a `Skill Level` whose scale changes from one engine to the next, personalities, an Elo under another name. Each would need code of its own, to be kept up with the versions of its engine: Nibbler-NG leaves them out.
-* **Engines tried.** On Linux, with their official builds: Stockfish 19, which accepts 1320 to 3190, and Arasan 26.1, which accepts 1000 to 3450. Lc0 0.32.1 announces neither option.
+* **Engines tried.** On Linux, with their official builds: Stockfish 19, which accepts 1320 to 3190, and the four [extra engines](#extra-engines), Arasan 26.1 (1000 to 3450), Fairy-Stockfish 14 (500 to 2850), Gaia 4.5.1 (580 to 2640) and Velvet 8.1.1 (1225 to 3000). Lc0 0.32.1 announces neither option.
 * **An Elo is a rough guide.** The engine alone turns the number into a way of playing, on a scale of its own. The Stockfish project says of its scale: "This Elo rating has been calibrated at a time control of 120s+1s and anchored to CCRL 40/4" ([UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html)), which is a rating among engines, at their time control. A rough test of ours, a position where a knight can take a queen left hanging, tried 12 times per setting at 0.3 second a move: Stockfish 19 at 1320 and Arasan 26.1 at 1000 both took the queen 6 times. A lower number on one engine does not promise a weaker opponent than a higher one on another.
 * **What the engine is sent.** Nothing when the game starts, and nothing while the opening book gives the moves. Before its first search of the game, the engine gets `setoption name UCI_LimitStrength value true` and `setoption name UCI_Elo value 1500` (for 1500), once, and each of its moves is then asked with `go movetime 1000`. For a Maia level, it gets `setoption name WeightsFile value` followed by the file of the network, then `setoption name ClearTree value true`, and each move is asked with `go nodes 1`. To see it, Dev > Logging > Use logfile... writes the exchanges to a file, where the lines sent to the engine start with `-->`.
 * **One second per move.** At a chosen Elo, the engine plays by time, whatever Engine > Limit - auto-eval / play and Engine > Limit by time instead of nodes say. A limited Stockfish picks its weakened move at a low depth, then goes on searching up to its limit: with the 10,000,000 nodes that a new engine gets for play, it took 12.7 seconds a move at Elo 1320, on one thread. And Arasan ignores a limit in nodes. The time is the `play_movetime` key of `config.json`, in milliseconds, which no menu sets: 1000 by default, any number from 1 up.
@@ -326,6 +327,41 @@ The [README](README.md#engines-included) lists the engines that come with Nibble
 * **Homebrew on macOS.** Nibbler-NG looks for Lc0 and Stockfish in `/opt/homebrew/bin` (Apple Silicon), then in `/usr/local/bin` (Intel). Homebrew keeps them up to date, and their paths do not change, so they keep their settings. Homebrew installs a network with Lc0, which Lc0 finds by itself: the line `Found pb network file: ...` names it at startup. Gatekeeper does not block these engines, which come from Homebrew.
 * **Licences and sources.** Lc0 and Stockfish are free software under the GPL v3, like Nibbler-NG. The `stockfish` folder holds the licence (`Copying.txt`) and the complete sources of Stockfish, as the Stockfish project publishes them. The `lc0` folder holds the licence of Lc0 (`COPYING`), those of the libraries it comes with (DNNL under the Apache 2.0 licence, mimalloc under the MIT licence), and the sources of Lc0 0.32.1 in `lc0/src`.
 * **Provenance.** `release.sh` checks the official archives of the engines against the SHA256 of `files/scripts/engines.lock`, which also gives their official addresses (see "Build it yourself"): this fork vouches for where the engines come from, not for how they were built.
+
+## Extra engines
+
+The [README](README.md#extra-engines) presents the four extra engines and how to add them. The details:
+
+* **Why these four.** Play > Play against an engine... only handles `UCI_LimitStrength` and `UCI_Elo` (see [Play against an engine](#play-against-an-engine)), so an extra engine must announce both. It must also be free software, in a stable version, built by its author for Windows and for Linux, published at a stable address, and run on any x64 processor. Arasan, Fairy-Stockfish, Gaia and Velvet meet all of that. Engines that set their strength another way, or that are built for one platform only, are left out, whatever their merits: for many more engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
+* **The four engines.** Each one has its folder in `engines`:
+
+| Engine | Version | Licence | `UCI_Elo` announced | Official build | Folder |
+| --- | --- | --- | --- | --- | --- |
+| [Arasan](https://github.com/jdart1/arasan-chess) | 26.1 | MIT | 1000 to 3450 | The whole archive, of which Nibbler-NG lists `arasanx-64` | `arasan` |
+| [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) | 14 | GPL v3 | 500 to 2850 | `x86-64` | `fairy-stockfish` |
+| [Gaia](https://github.com/jromang/gaiachess) | 4.5.1 | GPL v3 | 580 to 2640 | `compat` | `gaia` |
+| [Velvet](https://github.com/mhonert/velvet-chess) | 8.1.1 | GPL v3 | 1225 to 3000 | `nopopcnt` | `velvet` |
+
+* **How Nibbler-NG finds them.** No code is specific to them. The `engines.json` of the `engines` folder, which comes with Nibbler-NG, already names the four, and Nibbler-NG only lists the engines whose executable exists (see [Engines included](#engines-included)). Without the archive, nothing shows. Once it is unpacked, the four are listed after the engines included. The archive holds the `engines` folder alone, with one folder per engine and no `engines.json`.
+* **First use.** Like any engine of that list, an extra engine gets its entry in the `engines.json` of the settings folder, and the box of its node limit, the first time it is chosen. If the archive is unpacked before the very first start of Nibbler-NG, that start asks for the node limit of every engine of the list, the extra ones too.
+* **Their settings.** Two entries of the `engines.json` of the `engines` folder carry settings, copied to your own `engines.json` at the first use. Arasan gets four. Its option `OwnBook` is set to `false`: with its own book, Arasan answers a position of that book at once, without a search, and the analysis of an opening would show nothing. And it is limited by time, as Engine > Limit by time instead of nodes does (`limit_by_time`): Arasan does not read the `nodes` of a `go` command, and searched about 3,000 nodes whatever the number asked, from 1 to 10,000,000. For Arasan, the numbers of Engine > Limit - normal and of Engine > Limit - auto-eval / play, and those of the box of its first use, are thus milliseconds: 10,000 is ten seconds per search. Its limit for automatic analysis and play (`search_nodes_special`) is therefore set to 10,000, and its MultiPV to 3: without a MultiPV in its entry, Nibbler-NG would take it for a new engine and give it its 10,000,000, which would be close to three hours per move. Gaia is started with `--no-gui`: its executable is also a chess program with a board of its own, and this argument makes it an engine and nothing else. When it starts, Gaia writes two `info string` lines to its error output, about the way it shares its network in memory: they are not errors.
+* **At a chosen Elo.** Each move is asked with `go movetime 1000`, as for Stockfish. Fairy-Stockfish takes the whole second and Arasan about 0.85 second. Gaia and Velvet answer in a few milliseconds.
+* **What we saw.** On Linux, with the official builds, each engine on one thread, with the rough test of [Play against an engine](#play-against-an-engine): a position where a knight can take a queen left hanging, tried 12 times per setting at 0.3 second a move. The last column is the same position searched 6 times after a limited move, once `UCI_LimitStrength` is back to `false` and nothing else:
+
+| Engine | Queen taken at its lowest Elo | Higher | Queen taken once the limit is removed |
+| --- | --- | --- | --- |
+| Arasan 26.1 | 6 times out of 12 at 1000 | 11 out of 12 at 1300 | 6 out of 6 |
+| Fairy-Stockfish 14 | Never at 500 | 12 out of 12 at 1320 | 6 out of 6 |
+| Gaia 4.5.1 | 12 out of 12 at 580 | 12 out of 12 at 1320 | 6 out of 6 |
+| Velvet 8.1.1 | 12 out of 12 at 1225 | 12 out of 12 at 1320 | 6 out of 6 |
+
+* **What this test does not say.** It looks at one blunder, not at a game: we played no match, and it does not rank these engines. It shows that the same number does not mean the same thing from one engine to the next, and that each of the four gets its full strength back for the analysis.
+* **What they need.** On Linux, Arasan and Gaia need glibc 2.34 or later and Fairy-Stockfish glibc 2.29 or later, less than the Stockfish included. Arasan also needs the C++ library of the system (`libstdc++.so.6`) and Gaia the ALSA sound library (`libasound.so.2`). Velvet needs nothing. On Windows, the four executables only ask for libraries of Windows itself, so their entries have no `requires`.
+* **Licences and sources.** Arasan is under the MIT licence: its folder holds its licence (`LICENSE`) and the rest of its official archive, and its sources are in its repository. Fairy-Stockfish, Gaia and Velvet are under the GPL v3, like Nibbler-NG: the folder of each holds its sources in `src`, at the commit of the version, with its licence (`src/Copying.txt` for Fairy-Stockfish, `src/LICENSE` for the two others).
+* **Provenance.** As for the engines included, `release.sh` checks the official files against the SHA256 of `files/scripts/engines.lock`, which also gives their official addresses and the commits of the sources (see "Build it yourself"): this fork vouches for where the engines come from, not for how they were built.
+* **Updates.** Only stable releases, as for the engines included. A new version of an engine comes with a new release of this fork, whose `engines.json` names it: take the archive of extra engines of the same release as your Nibbler-NG.
+* **Removing an engine.** An extra engine that was never chosen leaves the two lists as soon as its folder is deleted. One that was used also has an entry in the `engines.json` of the settings folder, which keeps it in the lists: right-click it in Engine > Choose known engine... to remove that entry, then delete its folder.
+* **Nothing leaves your machine.** Gaia announces an option `OnlineTB`, for endgame tablebases read online, off by default. Nibbler-NG does not set it.
 
 ## Opening book included
 
@@ -438,11 +474,11 @@ gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91A
 
 Then run `git verify-tag v4.1.0` again. It must report a good signature from `root@deuza.net`. If it shows a `Primary key fingerprint` line, that line must be the fingerprint given above. As with `gpg --verify`, it also shows the warning about certification, for the same reason.
 
-If the release comes with engines, that is if its `files/scripts/engines.lock` lists some, place their official archives in `files/scripts/engines_zipped` before running `release.sh`, which checks them but never downloads them. From the root of the clone:
+If the release comes with engines, that is if its `files/scripts/engines.lock` lists some, place their official archives in `files/scripts/engines_zipped` before running `release.sh`, which checks them but never downloads them. The same goes for the extra engines, some of which are published as a bare executable. From the root of the clone:
 
 ```bash
 mkdir -p files/scripts/engines_zipped
-awk '$1 == "archive" { print $5 }' files/scripts/engines.lock |
+awk '$1 == "archive" || $1 == "file" { print $5 }' files/scripts/engines.lock |
 	(cd files/scripts/engines_zipped && xargs -n 1 curl -fLO)
 ```
 
@@ -450,8 +486,8 @@ awk '$1 == "archive" { print $5 }' files/scripts/engines.lock |
 
 * Downloads the official Electron archives named in `files/scripts/builder.py`, and checks them against Electron's own list of checksums.
 * Refuses to build if `files/src`, `files/res`, `files/engines` or `files/scripts/engines.lock` differ in any way from the commit.
-* Checks the archives of the engines against the SHA256 of `files/scripts/engines.lock`, and stops if one is missing or differs. For a missing archive, it gives its official address.
-* Runs `builder.py`, puts the engines in the `engines` folder of each build, with the sources of Lc0 fetched by git at the commit given in `engines.lock`, then creates the archives and their `SHA256SUMS` in `files/scripts/dist`, with every date set to the date of the commit (or to `SOURCE_DATE_EPOCH` if you set it: leave it unset to get the published archives) and with permissions, file order and owners normalised.
+* Checks the files of the engines, extra engines included, against the SHA256 of `files/scripts/engines.lock`, and stops if one is missing or differs. For a missing file, it gives its official address.
+* Runs `builder.py`, puts the engines in the `engines` folder of each build, with the sources of Lc0 fetched by git at the commit given in `engines.lock`, does the same for the extra engines in an `engines` folder of their own, then creates the four archives, two of Nibbler-NG and two of extra engines, and their `SHA256SUMS` in `files/scripts/dist`, with every date set to the date of the commit (or to `SOURCE_DATE_EPOCH` if you set it: leave it unset to get the published archives) and with permissions, file order and owners normalised.
 
 Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are identical to the published ones, byte for byte, so the two `SHA256SUMS` files are identical too. If your versions of these tools give a different archive, compare the contents instead, which must be identical whatever the tools:
 

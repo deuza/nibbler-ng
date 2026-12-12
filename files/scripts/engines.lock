@@ -8,11 +8,22 @@
 # release.sh never downloads an engine: it checks each archive against its
 # SHA256 and stops if one is missing or differs.
 #
+# The same file describes the extra engines: they are not in the archives of
+# Nibbler-NG, but in an engines archive of their own for each platform
+# (nibbler-ng-<version>-engines-<platform>), that the user unpacks in the
+# folder of Nibbler-NG, where they land in the same engines folder. Their
+# platform is written windows-extra or linux-extra. The engines.json of the
+# platform already names them, and Nibbler-NG only lists the engines whose
+# executable exists.
+#
 # One line per step, in this order:
 #
 # archive <platform> <folder in engines/> <SHA256> <official URL>
 #     Unpacks the archive into that folder. A single top folder in the archive
 #     is dropped.
+# file <platform> <file in engines/> <SHA256> <official URL>
+#     Copies an engine that its author publishes as a bare executable, under
+#     that name, and makes it executable.
 # rename <platform> <file in engines/> <new name>
 #     Gives the executable a name that does not change from one version to the
 #     next, so that its path, and its entry in engines.json, survive updates.
@@ -28,3 +39,18 @@ archive windows stockfish 3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c40
 rename windows stockfish/stockfish-windows-x86-64-universal.exe stockfish.exe
 archive linux stockfish 9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz
 rename linux stockfish/stockfish-linux-x86-64-universal stockfish
+
+archive windows-extra arasan 57af9ca4d8a9f57662421c1b54652b246b02cce011f9e2ed26c2252813420690 https://arasanchess.org/arasan26.1.zip
+file windows-extra fairy-stockfish/fairy-stockfish.exe 28d5c18fd7352d66800d13e1fdd57ba7d64d95c38d93642fd12cbd89e9d0ed73 https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish_x86-64.exe
+source windows-extra fairy-stockfish/src f3e6969d11d1bec17eba26e7ae0e629ad4af71dd https://github.com/fairy-stockfish/Fairy-Stockfish.git
+file windows-extra gaia/gaiachess.exe 13b35b662ba6a8a102159b4c3a87e21c4fe014a32a962f3a126edf0da88eb132 https://github.com/jromang/gaiachess/releases/download/v4.5.1/gaiachess-windows-compat.exe
+source windows-extra gaia/src 4b32455e4fcd656b46d72781db34e4b8d12b524d https://github.com/jromang/gaiachess.git
+file windows-extra velvet/velvet.exe 51a82ca8e980ebb87dcbe4a6b931b1afd473dd0473b7a96caea34ca4d56f58d3 https://github.com/mhonert/velvet-chess/releases/download/v8.1.1/velvet-v8.1.1-x86_64-nopopcnt.exe
+source windows-extra velvet/src 7332f2fed1af2d09cf2a6c2b15f8c3ccacd5a20d https://github.com/mhonert/velvet-chess.git
+archive linux-extra arasan 33c0c4f8f70c3ed5e4aa086b9cffd542ad7af616ab4adc9662e9b56fcff91ac5 https://arasanchess.org/arasan-linux-binaries-26.1.tar.gz
+file linux-extra fairy-stockfish/fairy-stockfish ab6b85823152e78654092dc2fbb154956a559c6ef0455d728268544390ee150f https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish_x86-64
+source linux-extra fairy-stockfish/src f3e6969d11d1bec17eba26e7ae0e629ad4af71dd https://github.com/fairy-stockfish/Fairy-Stockfish.git
+file linux-extra gaia/gaiachess 936a62045ee527c1c6f618f66b3b73e3bce1b5c8887210d354184d226dc685e9 https://github.com/jromang/gaiachess/releases/download/v4.5.1/gaiachess-linux-compat
+source linux-extra gaia/src 4b32455e4fcd656b46d72781db34e4b8d12b524d https://github.com/jromang/gaiachess.git
+file linux-extra velvet/velvet bd4f22869674d945a3646cfe836b050c9dda7169cd6c208f21aa589287004898 https://github.com/mhonert/velvet-chess/releases/download/v8.1.1/velvet-v8.1.1-x86_64-nopopcnt
+source linux-extra velvet/src 7332f2fed1af2d09cf2a6c2b15f8c3ccacd5a20d https://github.com/mhonert/velvet-chess.git

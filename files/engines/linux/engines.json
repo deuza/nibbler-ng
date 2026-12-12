@@ -1,5 +1,21 @@
 {
 	"stockfish/stockfish": {
 		"name": "Stockfish 19, bundled with Nibbler-NG"
+	},
+	"arasan/arasanx-64": {
+		"name": "Arasan 26.1, extra engine for Nibbler-NG",
+		"options": {"OwnBook": false, "MultiPV": 3},
+		"limit_by_time": true,
+		"search_nodes_special": 10000
+	},
+	"fairy-stockfish/fairy-stockfish": {
+		"name": "Fairy-Stockfish 14, extra engine for Nibbler-NG"
+	},
+	"gaia/gaiachess": {
+		"name": "Gaia 4.5.1, extra engine for Nibbler-NG",
+		"args": ["--no-gui"]
+	},
+	"velvet/velvet": {
+		"name": "Velvet 8.1.1, extra engine for Nibbler-NG"
 	}
 }

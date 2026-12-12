@@ -23,6 +23,7 @@ Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails t
 * [Corrections de la lecture PGN](#corrections-de-la-lecture-pgn)
 * [Jouer contre un moteur](#jouer-contre-un-moteur)
 * [Moteurs fournis](#moteurs-fournis)
+* [Moteurs en plus](#moteurs-en-plus)
 * [Livre d'ouverture fourni](#livre-douverture-fourni)
 * [Réseaux Maia fournis](#réseaux-maia-fournis)
 * [Scripts d'installation](#scripts-dinstallation)
@@ -302,7 +303,7 @@ Le [README](README.fr.md#jouer-contre-un-moteur) présente Jouer > Jouer contre 
 
 * **Ce que la boîte propose.** Elle s'en tient à ce que le moteur a annoncé à son démarrage (ses lignes UCI `option`). Un moteur qui annonce `UCI_LimitStrength` et `UCI_Elo` reçoit le champ Elo, avec le `min` et le `max` de son `UCI_Elo`. Un moteur de la famille de Lc0 (voir `leelaish_names` dans [Fichiers de réglages](#fichiers-de-réglages)) qui annonce `WeightsFile` et `ClearTree` reçoit les niveaux Maia (voir [Réseaux Maia fournis](#réseaux-maia-fournis)). Tout autre moteur joue à pleine force, comme avec Jouer > Jouer cette couleur. Tant que le moteur n'a pas répondu `uciok` et `readyok`, la boîte affiche `Waiting for the engine...`, puis elle est redessinée.
 * **Pourquoi ces deux options.** `UCI_LimitStrength` et `UCI_Elo` sont les deux réglages que le protocole UCI lui-même définit pour limiter la force d'un moteur : un seul code sert donc tous les moteurs qui le suivent, avec les bornes que chacun annonce. Les autres façons sont propres à chaque moteur : un `Skill Level` dont l'échelle change d'un moteur à l'autre, des personnalités, un Elo sous un autre nom. Chacune demanderait son propre code, à tenir à jour avec les versions de son moteur : Nibbler-NG les laisse de côté.
-* **Moteurs essayés.** Sous Linux, dans leurs versions officielles : Stockfish 19, qui accepte de 1320 à 3190, et Arasan 26.1, qui accepte de 1000 à 3450. Lc0 0.32.1 n'annonce aucune des deux options.
+* **Moteurs essayés.** Sous Linux, dans leurs versions officielles : Stockfish 19, qui accepte de 1320 à 3190, et les quatre [moteurs en plus](#moteurs-en-plus), Arasan 26.1 (1000 à 3450), Fairy-Stockfish 14 (500 à 2850), Gaia 4.5.1 (580 à 2640) et Velvet 8.1.1 (1225 à 3000). Lc0 0.32.1 n'annonce aucune des deux options.
 * **Un Elo est un repère approximatif.** Seul le moteur traduit le nombre en une façon de jouer, sur une échelle qui lui est propre. Le projet Stockfish dit de la sienne : "This Elo rating has been calibrated at a time control of 120s+1s and anchored to CCRL 40/4" ([UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html)), soit un classement parmi des moteurs, à leur cadence. Un essai grossier de notre part, une position où un cavalier peut prendre une dame laissée en prise, jouée 12 fois par réglage à 0,3 seconde par coup : Stockfish 19 à 1320 et Arasan 26.1 à 1000 ont tous deux pris la dame 6 fois. Un nombre plus bas sur un moteur ne promet pas un adversaire plus faible qu'un nombre plus haut sur un autre.
 * **Ce que le moteur reçoit.** Rien au début de la partie, et rien tant que le livre d'ouverture donne les coups. Avant sa première recherche de la partie, le moteur reçoit `setoption name UCI_LimitStrength value true` et `setoption name UCI_Elo value 1500` (pour 1500), une seule fois, puis chacun de ses coups lui est demandé par `go movetime 1000`. Pour un niveau Maia, il reçoit `setoption name WeightsFile value` suivi du fichier du réseau, puis `setoption name ClearTree value true`, et chaque coup lui est demandé par `go nodes 1`. Pour le voir, Dev > Journalisation > Utiliser fichier journal... écrit les échanges dans un fichier, où les lignes envoyées au moteur commencent par `-->`.
 * **Une seconde par coup.** À un Elo choisi, le moteur joue au temps, quoi que disent Moteur > Limite - auto-éval / jeu et Moteur > Limiter par temps au lieu des nœuds. Un Stockfish limité choisit son coup affaibli à faible profondeur, puis continue de chercher jusqu'à sa limite : avec les 10 000 000 de nœuds qu'un nouveau moteur reçoit pour le jeu, il a mis 12,7 secondes par coup à 1320 Elo, sur un thread. Et Arasan ignore une limite en nœuds. Le temps est la clé `play_movetime` de `config.json`, en millisecondes, qu'aucun menu ne règle : 1000 par défaut, tout nombre à partir de 1.
@@ -326,6 +327,41 @@ Le [README](README.fr.md#moteurs-fournis) présente les moteurs fournis avec Nib
 * **Homebrew sous macOS.** Nibbler-NG cherche Lc0 et Stockfish dans `/opt/homebrew/bin` (Apple Silicon), puis dans `/usr/local/bin` (Intel). Homebrew les tient à jour, et leurs chemins ne changent pas : ils gardent donc leurs réglages. Homebrew installe un réseau avec Lc0, que Lc0 trouve seul : la ligne `Found pb network file: ...` le nomme au démarrage. Gatekeeper ne bloque pas ces moteurs, qui viennent de Homebrew.
 * **Licences et sources.** Lc0 et Stockfish sont des logiciels libres sous licence GPL v3, comme Nibbler-NG. Le dossier `stockfish` contient la licence (`Copying.txt`) et les sources complètes de Stockfish, telles que le projet Stockfish les publie. Le dossier `lc0` contient la licence de Lc0 (`COPYING`), celles des bibliothèques qui l'accompagnent (DNNL sous licence Apache 2.0, mimalloc sous licence MIT), et les sources de Lc0 0.32.1 dans `lc0/src`.
 * **Provenance.** `release.sh` vérifie les archives officielles des moteurs contre les SHA256 de `files/scripts/engines.lock`, qui donne aussi leurs adresses officielles (voir "Construire votre propre version") : ce fork garantit d'où viennent les moteurs, pas la façon dont ils ont été construits.
+
+## Moteurs en plus
+
+Le [README](README.fr.md#moteurs-en-plus) présente les quatre moteurs en plus et la façon de les ajouter. Les détails :
+
+* **Pourquoi ces quatre.** Jouer > Jouer contre un moteur... ne gère que `UCI_LimitStrength` et `UCI_Elo` (voir [Jouer contre un moteur](#jouer-contre-un-moteur)) : un moteur en plus doit donc annoncer les deux. Il doit aussi être un logiciel libre, en version stable, construit par son auteur pour Windows et pour Linux, publié à une adresse stable, et fonctionner sur n'importe quel processeur x64. Arasan, Fairy-Stockfish, Gaia et Velvet remplissent toutes ces conditions. Les moteurs qui règlent leur force autrement, ou qui ne sont construits que pour une plateforme, sont laissés de côté, quels que soient leurs mérites : pour bien plus de moteurs de tous niveaux, voyez [Lucas Chess](https://lucaschess.pythonanywhere.com/).
+* **Les quatre moteurs.** Chacun a son dossier dans `engines` :
+
+| Moteur | Version | Licence | `UCI_Elo` annoncé | Version officielle retenue | Dossier |
+| --- | --- | --- | --- | --- | --- |
+| [Arasan](https://github.com/jdart1/arasan-chess) | 26.1 | MIT | 1000 à 3450 | L'archive entière, dont Nibbler-NG liste `arasanx-64` | `arasan` |
+| [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) | 14 | GPL v3 | 500 à 2850 | `x86-64` | `fairy-stockfish` |
+| [Gaia](https://github.com/jromang/gaiachess) | 4.5.1 | GPL v3 | 580 à 2640 | `compat` | `gaia` |
+| [Velvet](https://github.com/mhonert/velvet-chess) | 8.1.1 | GPL v3 | 1225 à 3000 | `nopopcnt` | `velvet` |
+
+* **Comment Nibbler-NG les trouve.** Aucun code ne leur est propre. L'`engines.json` du dossier `engines`, fourni avec Nibbler-NG, nomme déjà les quatre, et Nibbler-NG ne liste que les moteurs dont l'exécutable existe (voir [Moteurs fournis](#moteurs-fournis)). Sans l'archive, rien ne s'affiche. Une fois l'archive extraite, les quatre sont listés après les moteurs fournis. L'archive contient le seul dossier `engines`, avec un dossier par moteur et sans `engines.json`.
+* **Premier usage.** Comme tout moteur de cette liste, un moteur en plus reçoit son entrée dans l'`engines.json` du dossier de réglages, et la boîte de sa limite de nœuds, la première fois qu'il est choisi. Si l'archive est extraite avant le tout premier lancement de Nibbler-NG, ce lancement demande la limite de nœuds de chaque moteur de la liste, moteurs en plus compris.
+* **Leurs réglages.** Deux entrées de l'`engines.json` du dossier `engines` portent des réglages, copiés dans votre propre `engines.json` au premier usage. Arasan en reçoit quatre. Son option `OwnBook` est mise à `false` : avec son propre livre, Arasan répond aussitôt à une position de ce livre, sans recherche, et l'analyse d'une ouverture n'afficherait rien. Et il est limité au temps, comme le fait Moteur > Limiter par temps au lieu des nœuds (`limit_by_time`) : Arasan ne lit pas le `nodes` d'une commande `go`, et a cherché environ 3 000 nœuds quel que soit le nombre demandé, de 1 à 10 000 000. Pour Arasan, les nombres de Moteur > Limite - normal et de Moteur > Limite - auto-éval / jeu, et ceux de la boîte de son premier usage, sont donc des millisecondes : 10 000 vaut dix secondes par recherche. Sa limite d'analyse automatique et de jeu (`search_nodes_special`) est de ce fait mise à 10 000, et son MultiPV à 3 : sans MultiPV dans son entrée, Nibbler-NG le prendrait pour un moteur neuf et lui donnerait ses 10 000 000, soit près de trois heures par coup. Gaia est démarré avec `--no-gui` : son exécutable est aussi un programme d'échecs avec son propre échiquier, et cet argument en fait un moteur et rien d'autre. À son démarrage, Gaia écrit deux lignes `info string` sur sa sortie d'erreur, à propos de la façon dont il partage son réseau en mémoire : ce ne sont pas des erreurs.
+* **À un Elo choisi.** Chaque coup est demandé par `go movetime 1000`, comme pour Stockfish. Fairy-Stockfish prend la seconde entière et Arasan environ 0,85 seconde. Gaia et Velvet répondent en quelques millisecondes.
+* **Ce que nous avons vu.** Sous Linux, avec les versions officielles, chaque moteur sur un seul thread, avec l'essai grossier de [Jouer contre un moteur](#jouer-contre-un-moteur) : une position où un cavalier peut prendre une dame laissée en prise, jouée 12 fois par réglage à 0,3 seconde par coup. La dernière colonne est la même position cherchée 6 fois après un coup bridé, une fois `UCI_LimitStrength` revenu à `false` et rien d'autre :
+
+| Moteur | Dame prise à son Elo le plus bas | Plus haut | Dame prise une fois la limite retirée |
+| --- | --- | --- | --- |
+| Arasan 26.1 | 6 fois sur 12 à 1000 | 11 sur 12 à 1300 | 6 sur 6 |
+| Fairy-Stockfish 14 | Jamais à 500 | 12 sur 12 à 1320 | 6 sur 6 |
+| Gaia 4.5.1 | 12 sur 12 à 580 | 12 sur 12 à 1320 | 6 sur 6 |
+| Velvet 8.1.1 | 12 sur 12 à 1225 | 12 sur 12 à 1320 | 6 sur 6 |
+
+* **Ce que cet essai ne dit pas.** Il regarde une gaffe, pas une partie : nous n'avons joué aucun match, et il ne classe pas ces moteurs. Il montre que le même nombre ne veut pas dire la même chose d'un moteur à l'autre, et que chacun des quatre retrouve sa pleine force pour l'analyse.
+* **Ce dont ils ont besoin.** Sous Linux, Arasan et Gaia ont besoin de glibc 2.34 ou plus récente et Fairy-Stockfish de glibc 2.29 ou plus récente, soit moins que le Stockfish fourni. Arasan a aussi besoin de la bibliothèque C++ du système (`libstdc++.so.6`) et Gaia de la bibliothèque de son ALSA (`libasound.so.2`). Velvet n'a besoin de rien. Sous Windows, les quatre exécutables ne demandent que des bibliothèques de Windows lui-même : leurs entrées n'ont donc pas de `requires`.
+* **Licences et sources.** Arasan est sous licence MIT : son dossier contient sa licence (`LICENSE`) et le reste de son archive officielle, et ses sources sont dans son dépôt. Fairy-Stockfish, Gaia et Velvet sont sous licence GPL v3, comme Nibbler-NG : le dossier de chacun contient ses sources dans `src`, au commit de la version, avec sa licence (`src/Copying.txt` pour Fairy-Stockfish, `src/LICENSE` pour les deux autres).
+* **Provenance.** Comme pour les moteurs fournis, `release.sh` vérifie les fichiers officiels contre les SHA256 de `files/scripts/engines.lock`, qui donne aussi leurs adresses officielles et les commits des sources (voir "Construire votre propre version") : ce fork garantit d'où viennent les moteurs, pas la façon dont ils ont été construits.
+* **Mises à jour.** Seulement des versions stables, comme pour les moteurs fournis. Une nouvelle version d'un moteur arrive avec une nouvelle version de ce fork, dont l'`engines.json` la nomme : prenez l'archive de moteurs en plus de la même version que votre Nibbler-NG.
+* **Retirer un moteur.** Un moteur en plus qui n'a jamais été choisi quitte les deux listes dès que son dossier est supprimé. Un moteur qui a servi a aussi une entrée dans l'`engines.json` du dossier de réglages, qui le garde dans les listes : faites un clic droit sur lui dans Moteur > Choisir moteur connu... pour retirer cette entrée, puis supprimez son dossier.
+* **Rien ne sort de votre machine.** Gaia annonce une option `OnlineTB`, pour des tables de finales lues en ligne, désactivée par défaut. Nibbler-NG ne la règle pas.
 
 ## Livre d'ouverture fourni
 
@@ -438,11 +474,11 @@ gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91A
 
 Relancez ensuite `git verify-tag v4.1.0`. Il doit annoncer une signature valide de `root@deuza.net`. S'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée plus haut. Comme `gpg --verify`, il affiche aussi l'avertissement sur la certification, pour la même raison.
 
-Si la version fournit des moteurs, c'est-à-dire si son `files/scripts/engines.lock` en décrit, déposez leurs archives officielles dans `files/scripts/engines_zipped` avant de lancer `release.sh`, qui les vérifie mais ne les télécharge jamais. Depuis la racine du clone :
+Si la version fournit des moteurs, c'est-à-dire si son `files/scripts/engines.lock` en décrit, déposez leurs archives officielles dans `files/scripts/engines_zipped` avant de lancer `release.sh`, qui les vérifie mais ne les télécharge jamais. Il en va de même pour les moteurs en plus, dont certains sont publiés sous la forme d'un simple exécutable. Depuis la racine du clone :
 
 ```bash
 mkdir -p files/scripts/engines_zipped
-awk '$1 == "archive" { print $5 }' files/scripts/engines.lock |
+awk '$1 == "archive" || $1 == "file" { print $5 }' files/scripts/engines.lock |
 	(cd files/scripts/engines_zipped && xargs -n 1 curl -fLO)
 ```
 
@@ -450,8 +486,8 @@ awk '$1 == "archive" { print $5 }' files/scripts/engines.lock |
 
 * Télécharge les archives officielles d'Electron indiquées dans `files/scripts/builder.py`, et les vérifie contre la liste des sommes de contrôle d'Electron.
 * Refuse de construire si `files/src`, `files/res`, `files/engines` ou `files/scripts/engines.lock` diffèrent en quoi que ce soit du commit.
-* Vérifie les archives des moteurs contre les SHA256 de `files/scripts/engines.lock`, et s'arrête si l'une manque ou diffère. Pour une archive manquante, il donne son adresse officielle.
-* Lance `builder.py`, range les moteurs dans le dossier `engines` de chaque version construite, avec les sources de Lc0 récupérées par git au commit indiqué dans `engines.lock`, puis crée les archives et leur `SHA256SUMS` dans `files/scripts/dist`, avec toutes les dates fixées à celle du commit (ou à `SOURCE_DATE_EPOCH` si vous la définissez : ne la définissez pas pour obtenir les archives publiées) et des droits, un ordre des fichiers et des propriétaires normalisés.
+* Vérifie les fichiers des moteurs, moteurs en plus compris, contre les SHA256 de `files/scripts/engines.lock`, et s'arrête si l'un manque ou diffère. Pour un fichier manquant, il donne son adresse officielle.
+* Lance `builder.py`, range les moteurs dans le dossier `engines` de chaque version construite, avec les sources de Lc0 récupérées par git au commit indiqué dans `engines.lock`, fait de même pour les moteurs en plus dans un dossier `engines` à part, puis crée les quatre archives, deux de Nibbler-NG et deux de moteurs en plus, et leur `SHA256SUMS` dans `files/scripts/dist`, avec toutes les dates fixées à celle du commit (ou à `SOURCE_DATE_EPOCH` si vous la définissez : ne la définissez pas pour obtenir les archives publiées) et des droits, un ordre des fichiers et des propriétaires normalisés.
 
 Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archives sont identiques aux archives publiées, octet pour octet : les deux fichiers `SHA256SUMS` sont donc identiques eux aussi. Si vos versions de ces outils produisent une archive différente, comparez plutôt les contenus, qui doivent être identiques quels que soient les outils :
 

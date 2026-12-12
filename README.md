@@ -53,6 +53,7 @@ This README explains how to install and use Nibbler-NG. Its technical details (t
   * [Opening explorer and frequency arrows](#opening-explorer-and-frequency-arrows)
 * [Safe defaults](#safe-defaults)
 * [Engines included](#engines-included)
+* [Extra engines](#extra-engines)
 * [Opening book included](#opening-book-included)
 * [Maia networks included](#maia-networks-included)
 * [Credits](#credits)
@@ -65,7 +66,7 @@ The archives are attached to each release, in the [Releases](https://github.com/
 * **Linux**: `nibbler-ng-4.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.1.0-linux.tar.gz` and run `nibbler-ng-4.1.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it with a menu entry, as you choose for all the users of the computer (in `/opt/nibbler-ng`, with `sudo`) or for you only (in `~/.local/share/nibbler-ng`). Run it, and Nibbler-NG, from your own account, not as root (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 * **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler-NG.app` on your Mac from the sources of the release and from the official Electron, then puts it, with a link to this repository, as you choose in `/Applications/Nibbler-NG` for all the users of the Mac, with `sudo`, or in `~/Applications/Nibbler-NG` for you only (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 
-The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler-NG uses the Lc0 and Stockfish of Homebrew if they are installed. See "Engines included".
+The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler-NG uses the Lc0 and Stockfish of Homebrew if they are installed. See "Engines included". For Windows and Linux, each release also has an archive of four more engines to play against: see "Extra engines".
 
 Nibbler-NG is built on Electron 45.7.0, a version that is still supported, and needs a 64-bit system: Windows 10 or later, macOS 13 (Ventura) or later, or Linux. The Windows and Linux archives are built for x64 processors. See [A current Electron](TECHNICAL.md#a-current-electron).
 
@@ -128,7 +129,7 @@ Good to know:
 * **Only for the game.** The strength is never saved in the settings of the engine. Before anything else that makes the engine search, such as Analysis > Go or Play > Start self-play, Nibbler-NG gives it back its full strength: an analysis never comes from a weakened engine.
 * **Taking a move back.** The arrow keys work as usual, and the engine stops playing when you move through the game. Play > Play this colour (F9) makes it play again, for the side to move, at the strength of the game. That strength lasts until another game is opened or started.
 * **An Elo is a rough guide.** Each engine has its own scale: the same number does not make two engines equally strong, and it is not a rating among people. Try, and keep for each engine the number that suits you.
-* **Other engines.** Any engine that has the two usual settings for this, `UCI_LimitStrength` and `UCI_Elo`, gets the Elo field with its own bounds. [Arasan](https://www.arasanchess.org/), free software ready-built for Windows and Linux, accepts 1000 to 3450. To add an engine, see "Other engines".
+* **Other engines.** Any engine that has the two usual settings for this, `UCI_LimitStrength` and `UCI_Elo`, gets the Elo field with its own bounds. Four of them are ready to add, for Windows and Linux: Arasan, Fairy-Stockfish, Gaia and Velvet (see "Extra engines"). To add any other engine, see "Other engines".
 * **For more.** Nibbler-NG keeps this simple: no profile of yours, no clock, no rating. For a complete program to play and train, with many engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **More details**, on what the engine is sent and when, the time per move and the limits: [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md.
 
@@ -149,7 +150,7 @@ Nibbler-NG comes with what it needs to analyse and to play. These work with it t
 
 ### Other engines
 
-Any UCI engine works: Engine > Choose engine..., then its executable. A few free ones, under the GPL v3 licence:
+Any UCI engine works: Engine > Choose engine..., then its executable. Four come ready to add, in an archive of each release (see "Extra engines"). A few other free ones, under the GPL v3 licence:
 
 * [Rodent IV](https://chessengeria.eu/post/final-rodent-review), in its final version, for Windows, Linux and macOS: its personalities play in the style of famous players (Tal, Morphy, Petrosian...)
 * [Texel](https://github.com/peterosterlund2/texel), ready-built for Windows and Linux
@@ -277,6 +278,34 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 * **Your own engines and networks** work too: Engine > Choose engine... and Engine > Weights. In Engine > Choose known engine..., a right-click removes the settings of an engine that comes with Nibbler-NG, as for any other engine, but that engine stays in the list.
 * **macOS.** No engine comes with the macOS version. If [Homebrew](https://brew.sh/) has installed Lc0 or Stockfish (`brew install lc0 stockfish`), Nibbler-NG starts it on the first start, Lc0 first, and lists both in Engine > Choose known engine... Without them, Nibbler-NG starts without an engine: choose one with Engine > Choose engine...
 * **More details**, on the first start, the `engines` folder, updates, Homebrew, licences and sources, and provenance: [Engines included](TECHNICAL.md#engines-included) in TECHNICAL.md.
+
+## Extra engines
+
+For Windows and for Linux, each release also has an archive of four more engines. All four are free software and have an Elo setting, so each is one more opponent for Play > Play against an engine... They are the official builds, unchanged, for any x64 processor.
+
+| Engine | Elo setting | At a chosen Elo | Good to know |
+| --- | --- | --- | --- |
+| [Arasan](https://www.arasanchess.org/) 26.1 | 1000 to 3450 | Takes about its second per move | Nibbler-NG limits it by time: the number of its limit is in milliseconds, not in nodes. Its own opening book is turned off, so that it analyses the openings too |
+| [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) 14 | 500 to 2850 | Takes its second per move | A Stockfish of 2021 that also plays chess variants, with a lower floor than Stockfish |
+| [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 to 2640 | Answers at once | On Linux, needs the ALSA sound library (`libasound.so.2`), which a desktop has |
+| [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 to 3000 | Answers at once | |
+
+To add them:
+
+1. **Download** the archive of your platform, from the same release as your Nibbler-NG: `nibbler-ng-4.1.0-engines-windows.zip` or `nibbler-ng-4.1.0-engines-linux.tar.gz`, about 185 MB each.
+2. **Unpack it into the folder of Nibbler-NG**, the one that holds `nibbler-ng.exe` or `nibbler-ng`. The archive holds a single folder, `engines`, whose content joins the `engines` folder that is already there.
+   * **Windows**: extract the zip into that folder, `nibbler-ng-4.1.0-windows`.
+   * **Linux**: `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`. After `install.sh`, the folder is `~/.local/share/nibbler-ng` for you only, or `/opt/nibbler-ng` for all the users: `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng`.
+3. **Start Nibbler-NG again.** The four engines are now in Engine > Choose known engine... and in the box of Play > Play against an engine... The first time you choose one, Nibbler-NG asks for its node limit, as for any new engine.
+
+Good to know:
+
+* **Nothing to set.** Each engine tells Nibbler-NG the lowest and the highest Elo it accepts, and the box of the game shows them.
+* **An Elo is a rough guide.** Each of these engines has its own scale (see "Play against an engine").
+* **A new version of Nibbler-NG** comes with its own archive of extra engines: unpack that one into the new folder. `install.sh` replaces the folder of the earlier installation, extra engines included.
+* **To remove an engine**, right-click it in Engine > Choose known engine..., which removes its settings, then delete its folder in `engines`.
+* **macOS.** There is no such archive for macOS.
+* **More details**, on why these four, their licences and sources, their settings, and what we saw of them: [Extra engines](TECHNICAL.md#extra-engines) in TECHNICAL.md.
 
 ## Opening book included
 
