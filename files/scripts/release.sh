@@ -14,17 +14,23 @@
 #      user's Mac, names the same two versions.
 #   2. Downloads the official Electron archives for Windows and Linux (x64),
 #      with Electron's own SHA256SUMS list, and checks them against it.
-#   3. Checks the official archives of the engines that come with Nibbler,
-#      placed beforehand in files/scripts/engines_zipped/, against the SHA256
-#      of files/scripts/engines.lock. It never downloads them.
+#   3. Checks the official archives of the engines that come with Nibbler, and
+#      those of the extra engines, placed beforehand in
+#      files/scripts/engines_zipped/, against the SHA256 of
+#      files/scripts/engines.lock. It never downloads them.
 #   4. Runs builder.py, which assembles the Windows and Linux versions, then
 #      puts the engines in an engines folder next to the executable, with the
 #      engines.json of the platform (files/engines) and, for Lc0, its sources,
 #      fetched with git at the commit given in engines.lock.
-#   5. Normalises what could differ from one build to another (dates, file
+#   5. Puts the extra engines of each platform in an engines folder of their
+#      own, with their sources where engines.lock gives a commit. Unpacked in
+#      the folder of Nibbler-NG, they join the engines that come with it.
+#   6. Normalises what could differ from one build to another (dates, file
 #      permissions, file order, owners) and creates:
 #          files/scripts/dist/nibbler-ng-<version>-windows.zip
 #          files/scripts/dist/nibbler-ng-<version>-linux.tar.gz
+#          files/scripts/dist/nibbler-ng-<version>-engines-windows.zip
+#          files/scripts/dist/nibbler-ng-<version>-engines-linux.tar.gz
 #          files/scripts/dist/SHA256SUMS
 #
 # All dates are set to SOURCE_DATE_EPOCH, see
@@ -137,18 +143,23 @@ for platform in win32-x64 linux-x64; do
 	info "$archive matches Electron's SHA256SUMS"
 done
 
-# Engines that come with Nibbler: the maintainer places their official archives
-# in engines_zipped (ignored by git), and this script only checks them against
-# the SHA256 of engines.lock. A missing or different archive stops the build.
+# Engines that come with Nibbler, and extra engines: the maintainer places
+# their official archives (or their executable, for an engine published as a
+# bare file) in engines_zipped (ignored by git), and this script only checks
+# them against the SHA256 of engines.lock. A missing or different file stops
+# the build.
 engines_lock=$script_dir/engines.lock
 engines_zip_dir=$script_dir/engines_zipped
 [ -f "$engines_lock" ] || die "cannot find $engines_lock"
 
 while read -r kind platform target value url; do
-	[ "$kind" = archive ] || continue
+	case $kind in
+	archive | file) ;;
+	*) continue ;;
+	esac
 	archive=${url##*/}
 	[ -f "$engines_zip_dir/$archive" ] ||
-		die "$archive is not in $engines_zip_dir: place the official archive there ($url)"
+		die "$archive is not in $engines_zip_dir: place the official file there ($url)"
 	printf '%s  %s\n' "$value" "$engines_zip_dir/$archive" | sha256sum -c --quiet - ||
 		die "$archive does not match its SHA256 in engines.lock ($platform, $target)"
 	info "$archive matches engines.lock"
@@ -163,22 +174,34 @@ python3 "$script_dir/builder.py"
 
 windows=nibbler-ng-$version-windows
 linux=nibbler-ng-$version-linux
+windows_engines=nibbler-ng-$version-engines-windows
+linux_engines=nibbler-ng-$version-engines-linux
 
 # The engines folder of each build, next to the executable, in the order of
 # engines.lock. An archive is unpacked by python3 (zip, with the zipfile module)
 # or tar (tar.gz); if all it holds is a single folder, that folder becomes
-# engines/<folder>. Then the engines.json of the platform, whose entries must
-# all exist.
-for platform in windows linux; do
-	build=nibbler-ng-$version-$platform
+# engines/<folder>. Then the engines.json of the platform.
+#
+# The extra engines of a platform (windows-extra, linux-extra) come first, in
+# an engines folder of their own, without engines.json: the one of the build
+# names them too, so each of its entries must exist in one of the two folders,
+# and each extra engine must be named by it.
+for group in windows-extra linux-extra windows linux; do
+	platform=${group%-extra}
+	if [ "$group" = "$platform" ]; then
+		build=nibbler-ng-$version-$platform
+		[ -d "$dist_dir/$build" ] || die "builder.py did not create $build"
+	else
+		build=nibbler-ng-$version-engines-$platform
+		mkdir "$dist_dir/$build"
+	fi
 	engines_dir=$dist_dir/$build/engines
-	[ -d "$dist_dir/$build" ] || die "builder.py did not create $build"
 	mkdir "$engines_dir"
 	while read -r kind for_platform target value url; do
 		case $kind in
 		'' | '#'*) continue ;;
 		esac
-		[ "$for_platform" = "$platform" ] || continue
+		[ "$for_platform" = "$group" ] || continue
 		case $kind in
 		archive)
 			archive=${url##*/}
@@ -207,6 +230,13 @@ if len(names) == 1 and os.path.isdir(os.path.join(src, names[0])):
 else:
     os.rename(src, dest)' "$unpack_dir" "$engines_dir/$target" || die "cannot move $archive into $build/engines/$target"
 			;;
+		file)
+			archive=${url##*/}
+			info "Copying $archive to $build/engines/$target"
+			mkdir -p "$(dirname "$engines_dir/$target")"
+			cp "$engines_zip_dir/$archive" "$engines_dir/$target" || die "cannot copy $archive to $build/engines/$target"
+			chmod 755 "$engines_dir/$target"
+			;;
 		rename)
 			[ -f "$engines_dir/$target" ] || die "engines.lock: $build/engines/$target does not exist"
 			mv "$engines_dir/$target" "$(dirname "$engines_dir/$target")/$value"
@@ -228,17 +258,23 @@ else:
 			;;
 		esac
 	done <"$engines_lock"
+	[ "$group" = "$platform" ] || continue
 	cp "files/engines/$platform/engines.json" "$engines_dir/engines.json"
 	python3 -I -c 'import json, os, sys
-folder = sys.argv[1]
-for key in json.load(open(os.path.join(folder, "engines.json"))):
-    if not os.path.isabs(key) and not os.path.isfile(os.path.join(folder, key)):
-        sys.exit("engines.json names " + key + ", which is not in " + folder)' "$engines_dir" ||
+folder, extra = sys.argv[1], sys.argv[2]
+keys = [key for key in json.load(open(os.path.join(folder, "engines.json"))) if not os.path.isabs(key)]
+for key in keys:
+    if not os.path.isfile(os.path.join(folder, key)) and not os.path.isfile(os.path.join(extra, key)):
+        sys.exit("engines.json names " + key + ", which is neither in " + folder + " nor in " + extra)
+for name in sorted(os.listdir(extra)):
+    if not any(key.split("/")[0] == name and os.path.isfile(os.path.join(extra, key)) for key in keys):
+        sys.exit("engines.json names no engine of " + os.path.join(extra, name))' \
+		"$engines_dir" "$dist_dir/nibbler-ng-$version-engines-$platform/engines" ||
 		die "the engines.json of $platform does not match engines.lock"
 done
 
-for build in "$windows" "$linux"; do
-	[ -d "$dist_dir/$build" ] || die "builder.py did not create $build"
+for build in "$windows" "$linux" "$windows_engines" "$linux_engines"; do
+	[ -d "$dist_dir/$build" ] || die "$build was not created"
 	# Same permissions whatever the umask of the clone: read for everyone,
 	# write for the owner only, execute only where the file already had it.
 	chmod -R u+rwX,go+rX,go-w "$dist_dir/$build"
@@ -260,7 +296,17 @@ info "Creating $linux.tar.gz"
 tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \
 	--mtime="@$SOURCE_DATE_EPOCH" -cf - "$linux" | gzip -9 -n >"$linux.tar.gz"
 
-sha256sum "$windows.zip" "$linux.tar.gz" >SHA256SUMS
+# The extra engines: same tools and same options, but the archives hold the
+# engines folder itself, with no folder above it, so that unpacking them in the
+# folder of Nibbler-NG adds the extra engines to its engines folder.
+info "Creating $windows_engines.zip"
+(cd "$windows_engines" && find engines ! -type d | sort | zip -q -X -D -9 "../$windows_engines.zip" -@)
+
+info "Creating $linux_engines.tar.gz"
+tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \
+	--mtime="@$SOURCE_DATE_EPOCH" -C "$linux_engines" -cf - engines | gzip -9 -n >"$linux_engines.tar.gz"
+
+sha256sum "$windows.zip" "$linux.tar.gz" "$windows_engines.zip" "$linux_engines.tar.gz" >SHA256SUMS
 
 info "Done, in $dist_dir:"
 cat SHA256SUMS
