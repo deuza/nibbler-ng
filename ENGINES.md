@@ -6,6 +6,7 @@ This document gathers all that concerns the engines of Nibbler-NG: those that co
 
 ## Contents
 
+* [At a glance](#at-a-glance)
 * [Engines included](#engines-included)
 * [Lc0 and Maia on Linux](#lc0-and-maia-on-linux)
 * [macOS](#macos)
@@ -17,6 +18,28 @@ This document gathers all that concerns the engines of Nibbler-NG: those that co
   * [Networks and builds of Lc0](#networks-and-builds-of-lc0)
   * [Syzygy tablebases](#syzygy-tablebases)
 
+## At a glance
+
+| Engine | Windows | Linux | macOS |
+| --- | --- | --- | --- |
+| Lc0 | Included (0.32.1) | Built on your computer by `install_lc0.sh` (0.32.1) | `brew install lc0` |
+| Stockfish | Included (19) | Included (19) | `brew install stockfish` |
+| Maia | Played by the Lc0 included | Played by the Lc0 of `install_lc0.sh` | Played by the Lc0 of Homebrew |
+| Extra engines | Arasan, Fairy-Stockfish, Gaia and Velvet: Engine > Install the extra engines... | The same four, from the same menu | Fairy-Stockfish only: `brew install fairy-stockfish` |
+
+To play at the Elo you choose, in Play > Play against an engine..., sorted by their lowest Elo:
+
+| Engine | Elo | Where |
+| --- | --- | --- |
+| Fairy-Stockfish | 500 to 2850 | Extra engine, and Homebrew on macOS |
+| Gaia | 580 to 2640 | Extra engine |
+| Arasan | 1000 to 3450 | Extra engine |
+| Maia | 1100 to 1900 | Networks included, played by Lc0 |
+| Velvet | 1225 to 3000 | Extra engine |
+| Stockfish | 1320 to 3190 | Included, and Homebrew on macOS |
+
+Lc0 itself has no Elo setting: in that box, it plays at full strength. An Elo is a rough guide: each engine has its own scale (see [Play against an engine](README.md#play-against-an-engine) in the README).
+
 ## Engines included
 
 The Windows and Linux archives come with engines, so that Nibbler-NG can analyse as soon as it starts. They are the official builds, unchanged, chosen among those that need the least: any x64 processor, no graphics card.
@@ -27,9 +50,11 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 | Linux | Stockfish 19 | `stockfish` |
 
 * **First start.** When no engine has been chosen yet, Nibbler-NG starts the first engine of that list that can run: Lc0 on Windows, Stockfish on Linux. It then asks for the node limit of each engine of the list that can run, one box per engine, starting with the one it has started (see [Safe defaults](README.md#safe-defaults) in the README): afterwards, you only have to choose one in Engine > Choose known engine..., where each has its name and its folder. An engine you have chosen is never replaced.
-* **First start.** An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. Each box gives the folder and the file of its engine, and its name (`Stockfish 19, bundled with Nibbler-NG`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler-NG asks for those limits the first time you choose those engines.
+* **The boxes of the first start.** An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. Each box gives the folder and the file of its engine, and its name (`Stockfish 19, bundled with Nibbler-NG`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler-NG asks for those limits the first time you choose those engines.
 * **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler-NG starts Stockfish instead and says which files are missing. Microsoft provides it on its [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), whose permanent link to the latest x64 version is <https://aka.ms/vc14/vc_redist.x64.exe>. Once it is installed, choose Lc0 in Engine > Choose known engine... An older version of the Redistributable may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
 * **Stockfish on Linux** needs glibc 2.35 or later (`ldd --version` shows yours).
+* **Lc0 on Linux.** No Lc0 comes with the Linux archive: `install_lc0.sh` builds one on your computer (see [Lc0 and Maia on Linux](#lc0-and-maia-on-linux)).
+* **macOS.** No engine comes with the macOS version: Nibbler-NG uses those of Homebrew (see [macOS](#macos)).
 * **Your own engines and networks** work too: Engine > Choose engine... and Engine > Weights. In Engine > Choose known engine..., a right-click removes the settings of an engine that comes with Nibbler-NG, as for any other engine, but that engine stays in the list.
 * **Updates.** Only stable releases of the engines are included, never a release candidate nor a development build. Nibbler-NG never updates the engines it comes with: a new version of an engine comes with a new release of this fork. The folders have no version number, so an engine keeps its settings from one release to the next when the new release is installed in the same place, as `install.sh` does when you make the same choice, for all the users or for you only.
 * **A new release in another folder.** The engines are remembered by their full path, in `engines.json` and under `path` in `config.json`. A new release extracted into another folder (the folders of the archives carry the version) keeps starting the engine of the old folder while that folder exists, and says "Engine not found..." once it is deleted. Choose the engine of the new folder in Engine > Choose known engine...: Nibbler-NG asks for its node limit, as for any new engine. The opening book included, remembered by its type, is found again without this step.
@@ -39,12 +64,47 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 
 ## Lc0 and Maia on Linux
 
-* **Lc0 on Linux.** The Lc0 project publishes no Linux build, and Debian has no package of it: no Lc0 comes with the Linux archive. `bash files/scripts/install_lc0.sh`, from a clone of this repository, builds Lc0 0.32.1 on your computer in a few minutes, and puts it in your settings folder, in `~/.config/Nibbler-NG/lc0`, with the network 791556. At its next start, Nibbler-NG lists it in Engine > Choose known engine..., and `Maia` in the box of Play > Play against an engine... (see [Maia networks included](#maia-networks-included)). Run the script from your own account, not as root. It installs no package: it says which ones are missing, and on Debian or Ubuntu root installs them all with `apt install git g++ meson ninja-build libopenblas-dev zlib1g-dev curl`. For a stronger network, see [Networks and builds of Lc0](#networks-and-builds-of-lc0).
+The Lc0 project publishes no Linux build, and Debian has no package of it: no Lc0 comes with the Linux archive. `bash files/scripts/install_lc0.sh`, from a clone of this repository, builds Lc0 0.32.1 on your computer in a few minutes, and puts it in your settings folder, in `~/.config/Nibbler-NG/lc0`, with the network 791556. Maia needs nothing more: its nine networks come with Nibbler-NG.
+
+1. **As root, install what the build needs.** The script installs no package: it says which ones are missing, and on Debian or Ubuntu root installs them all with `apt install git g++ meson ninja-build libopenblas-dev zlib1g-dev curl`.
+2. **Run the script from your own account, not as root.** From a clone of this repository: `git clone https://github.com/deuza/nibbler-ng.git`, then `bash nibbler-ng/files/scripts/install_lc0.sh`. It refuses to run as root.
+3. **Let it work.** It downloads the official Windows archive of Lc0 0.32.1, checks it against its SHA256 and takes its network, then fetches the sources of Lc0 and builds them for your processor. It asks the Lc0 it built for a move, and only then puts it in place. It asks before it replaces an Lc0 that it built earlier.
+4. **Start Nibbler-NG again.** At its next start, Nibbler-NG lists it in Engine > Choose known engine..., and `Maia` in the box of Play > Play against an engine... (see [Maia networks included](#maia-networks-included)). In that list, its name is `Lc0 0.32.1, built by install_lc0.sh`. The first time you choose it, Nibbler-NG asks for its node limit, as for any new engine.
+
+Good to know:
+
+* **A stronger network**: see [Networks and builds of Lc0](#networks-and-builds-of-lc0).
+* **Keep OpenBLAS.** The Lc0 built needs the OpenBLAS library to run: keep the package `libopenblas0` if you remove the others.
+* **To remove it**, right-click it in Engine > Choose known engine..., which removes its settings, then delete the folder `~/.config/Nibbler-NG/lc0`.
+* **More details**, on what the script checks, downloads and builds: [Installation scripts](TECHNICAL.md#installation-scripts) in TECHNICAL.md.
 
 ## macOS
 
-* **macOS.** No engine comes with the macOS version. If [Homebrew](https://brew.sh/) has installed Lc0 or Stockfish (`brew install lc0 stockfish`), Nibbler-NG starts it on the first start, Lc0 first, and lists both in Engine > Choose known engine... Without them, Nibbler-NG starts without an engine: choose one with Engine > Choose engine...
-* **Homebrew on macOS.** Homebrew keeps them up to date, and their paths do not change, so they keep their settings. Homebrew installs a network with Lc0, which Lc0 finds by itself: the line `Found pb network file: ...` names it at startup. Gatekeeper does not block these engines, which come from Homebrew.
+No engine comes with the macOS version. Install Lc0 and Stockfish with [Homebrew](https://brew.sh/), and Nibbler-NG finds them.
+
+**Why.** By default, macOS blocks an application downloaded from the internet unless its developer has signed it with an Apple Developer ID and Apple has notarized it: this is Gatekeeper (see [Safely open apps on your Mac](https://support.apple.com/en-us/102445), by Apple). Nibbler-NG has no such signature, which is why `install_mac.sh` builds it on your Mac, and an engine downloaded with a web browser meets the same check. Gatekeeper does not block these engines, which come from Homebrew.
+
+To install them:
+
+1. **Install Homebrew.** In the Terminal, run the command that [brew.sh](https://brew.sh/) gives: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`. It waits for Return before it starts, may ask for your password, and installs the Command Line Tools of Xcode if they are missing.
+2. **Add Homebrew to your `PATH`.** At its end, under `Next steps`, the installer gives the commands that do it: run them. Until then, the Terminal may not find `brew`.
+3. **Install the two engines**: `brew install stockfish lc0`.
+4. **Start Nibbler-NG, or start it again.** As long as no engine has been chosen, Nibbler-NG starts the Lc0 of Homebrew, then asks for the node limit of each of the two, one box per engine, as on Windows and Linux (see [Engines included](#engines-included)). Both are then in Engine > Choose known engine..., as `Lc0 from Homebrew` and `Stockfish from Homebrew`, and `Maia` is in the box of Play > Play against an engine...
+
+Fairy-Stockfish, one of the [extra engines](#extra-engines) of Windows and Linux, is in Homebrew too, in its version 14.0.1, with the same Elo setting, from 500 to 2850. Nibbler-NG does not look for it: show it where it is, once.
+
+1. **Install it**: `brew install fairy-stockfish`.
+2. **Find it.** In Nibbler-NG, choose Engine > Choose engine..., press Shift-Command-G, type `/opt/homebrew/bin` and press Return.
+3. **Open it.** Select `fairy-stockfish`, then click Open. Nibbler-NG asks for its node limit, as for any new engine. It is then in Engine > Choose known engine... and in the box of Play > Play against an engine...
+
+Good to know:
+
+* **Without them**, Nibbler-NG starts without an engine: choose one with Engine > Choose engine...
+* **Updates.** Homebrew keeps them up to date, and their paths do not change, so they keep their settings. To update them: `brew upgrade`. If Nibbler-NG then no longer finds Fairy-Stockfish, choose it again as above.
+* **The network of Lc0.** Homebrew installs a network with Lc0, which Lc0 finds by itself: the line `Found pb network file: ...` names it at startup.
+* **A Mac with an Intel processor.** Homebrew is in `/usr/local` instead of `/opt/homebrew`: Nibbler-NG looks for Lc0 and Stockfish there too, and Fairy-Stockfish is in `/usr/local/bin`. Homebrew has ready-built engines for Apple Silicon only: on Intel, it builds them from their sources, which takes longer.
+* **An older macOS.** Homebrew supports macOS 15 (Sequoia) and later. On macOS 13 or 14, which Nibbler-NG accepts, its installer warns that the installation may not succeed, and Homebrew has no ready-built engines: it builds them from their sources.
+* **To remove them**: `brew uninstall lc0 stockfish fairy-stockfish`, or only those you installed.
 
 ## Extra engines
 
@@ -68,10 +128,10 @@ Good to know:
 * **Where they go.** Into the folder `engines` of your settings folder: `%APPDATA%\Nibbler-NG\engines` on Windows, `~/.config/Nibbler-NG/engines` on Linux. No administrator right is needed, and each user of the computer installs their own.
 * **Nothing to set.** Each engine tells Nibbler-NG the lowest and the highest Elo it accepts, and the box of the game shows them.
 * **An Elo is a rough guide.** Each of these engines has its own scale (see [Play against an engine](README.md#play-against-an-engine) in the README).
-* **A new version of Nibbler-NG** finds the extra engines already installed, since they are in your settings folder. If it comes with other versions of these engines, the box of Engine > Install the extra engines... says so, and Download and install replaces them.
 * **By hand.** The same archives are attached to each release: `nibbler-ng-4.1.0-engines-windows.zip` and `nibbler-ng-4.1.0-engines-linux.tar.gz`. Unpacked into the folder of Nibbler-NG, the one that holds `nibbler-ng.exe` or `nibbler-ng`, an archive gives the same four engines at the next start, to all the users of that installation. On Linux: `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`, or `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng` after `install.sh` for all the users. `install.sh` replaces the folder of the earlier installation, with the engines unpacked there.
-* **To remove an engine**, right-click it in Engine > Choose known engine..., which removes its settings, then delete its folder in `engines`. To remove the four, do the same for each, then delete the folder `engines` of your settings folder.
-* **macOS.** There is no such archive for macOS, and no such entry in the Engine menu.
+* **Updates.** Only stable releases, as for the engines included. A new version of an engine comes with a new release of this fork, whose `engines.json` names it. A new version of Nibbler-NG finds the extra engines already installed, since they are in your settings folder, each with its settings. If it comes with other versions of these engines, the box of Engine > Install the extra engines... says so, and Download and install replaces them. Until then, an engine installed keeps running in its earlier version, under the name that the new `engines.json` gives it: Nibbler-NG never replaces it by itself. An archive unpacked by hand goes with the folder of Nibbler-NG: unpack the one of the new release into the new folder.
+* **To remove an engine**, right-click it in Engine > Choose known engine..., which removes its settings, then delete its folder in `engines`. An extra engine that was never chosen leaves the two lists as soon as its folder is deleted. One that was used also has an entry in the `engines.json` of the settings folder, which keeps it in the lists until that right-click. To remove the four, do the same for each, then delete the folder `engines` of your settings folder.
+* **macOS.** There is no such archive for macOS, and no such entry in the Engine menu. Fairy-Stockfish is in Homebrew (see [macOS](#macos)).
 * **Why these four.** Play > Play against an engine... only handles `UCI_LimitStrength` and `UCI_Elo` (see [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md), so an extra engine must announce both. It must also be free software, in a stable version, built by its author for Windows and for Linux, published at a stable address, and run on any x64 processor. Arasan, Fairy-Stockfish, Gaia and Velvet meet all of that. Engines that set their strength another way, or that are built for one platform only, are left out, whatever their merits: for many more engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **The four engines.** Each one has its folder in `engines`:
 
@@ -98,8 +158,6 @@ Good to know:
 * **What they need.** On Linux, Arasan and Gaia need glibc 2.34 or later and Fairy-Stockfish glibc 2.29 or later, less than the Stockfish included. Arasan also needs the C++ library of the system (`libstdc++.so.6`) and Gaia the ALSA sound library (`libasound.so.2`). Velvet needs nothing. On Windows, the four executables only ask for libraries of Windows itself, so their entries have no `requires`.
 * **Licences and sources.** Arasan is under the MIT licence: its folder holds its licence (`LICENSE`) and the rest of its official archive, and its sources are in its repository. Fairy-Stockfish, Gaia and Velvet are under the GPL v3, like Nibbler-NG: the folder of each holds its sources in `src`, at the commit of the version, with its licence (`src/Copying.txt` for Fairy-Stockfish, `src/LICENSE` for the two others).
 * **Provenance.** As for the engines included, `release.sh` checks the official files against the SHA256 of `files/scripts/engines.lock`, which also gives their official addresses and the commits of the sources (see [Build it yourself](TECHNICAL.md#build-it-yourself) in TECHNICAL.md): this fork vouches for where the engines come from, not for how they were built.
-* **Updates.** Only stable releases, as for the engines included. A new version of an engine comes with a new release of this fork, whose `engines.json` names it. The extra engines installed from the menu stay in the settings folder from one release of Nibbler-NG to the next, each with its settings. `installed.json` keeps the names of the engines installed, versions included: the box of the menu compares them with those of the Nibbler-NG that runs, and says either that the same versions are installed, or that other versions are and that installing replaces them. Until then, an engine installed keeps running in its earlier version, under the name that the new `engines.json` gives it: Nibbler-NG never replaces it by itself. An archive unpacked by hand goes with the folder of Nibbler-NG: unpack the one of the new release into the new folder.
-* **Removing an engine.** An extra engine that was never chosen leaves the two lists as soon as its folder is deleted. One that was used also has an entry in the `engines.json` of the settings folder, which keeps it in the lists: right-click it in Engine > Choose known engine... to remove that entry, then delete its folder. To remove all that the menu installed, do the same for each engine, then delete the `engines` folder of the settings folder.
 * **Nothing leaves your machine.** Gaia announces an option `OnlineTB`, for endgame tablebases read online, off by default. Nibbler-NG does not set it.
 * **More details**, on how Nibbler-NG finds them, the download from the menu and its check, what the installation refuses, another address, and its failures: [Extra engines](TECHNICAL.md#extra-engines) in TECHNICAL.md.
 
@@ -107,21 +165,16 @@ Good to know:
 
 Nibbler-NG comes with the nine networks of [Maia](https://maiachess.com), a project of the University of Toronto. They are networks for Lc0, each trained on the games of Lichess players of one rating, from 1100 to 1900, to play as those players do. Play > Play against an engine... lists them as one more engine, `Maia`, when Nibbler-NG knows an Lc0 (see [Play against an engine](README.md#play-against-an-engine) in the README).
 
-* **Which Lc0.** Lc0 0.31 or later, in a file whose name contains `lc0`: the one included on Windows, the one of Homebrew on macOS, or on Linux, where no Lc0 comes with Nibbler-NG, the one that `install_lc0.sh` builds (see [Lc0 and Maia on Linux](#lc0-and-maia-on-linux)), or your own. With an older Lc0, the box says so after the click on `Maia`.
+* **Which Lc0.** Lc0 0.31 or later, in a file whose name contains `lc0`: the one included on Windows, the one of Homebrew on macOS, or on Linux, where no Lc0 comes with Nibbler-NG, the one that `install_lc0.sh` builds (see [Lc0 and Maia on Linux](#lc0-and-maia-on-linux)), or your own. Maia needs the `ClearTree` option of Lc0, which it has had since version 0.31 and only announces when it is started with `--show-hidden`: Nibbler-NG passes that flag to an engine whose file name contains `lc0`. Lc0 0.32.1 has it: it is the version that comes with the Windows archive, the one that `install_lc0.sh` builds, and that of Homebrew in December 2026. Without `ClearTree`, the box says so after the click on `Maia`, and only offers the other engines.
 * **Which network.** There is one network per hundred, from 1100 to 1900, and the nearest to the Elo you type plays: 1240 gives the network 1200, 1250 the network 1300. The status bar names it.
-* **How they play.** Without any search, as their authors use them: a network gives its move at once, and always the same move in the same position. The opening book varies its first moves, and Play > Temperature the others.
-* **A label, not a rating.** The number of a network is the rating of the players it learnt from, not its own rating. On Lichess, in December 2026, the bot that plays the network 1100 was rated about 1500 in blitz and in rapid, and the one that plays the network 1900 between 1600 and 1800.
+* **How a network plays.** At one node (`go nodes 1`), as its authors say: "a nodes limit of 1 is what we use". The network gives the move it finds the most likely, without any search, so the same position always gets the same move. The opening book varies the first moves. Play > Temperature varies the others, at some cost to their quality: at 1.0, in two series of 16 games, the network 1100 answered 1. e4 with four then five different moves, e5 most often (12 then 6 times), and at 0, with e5 in all 12 games.
+* **A label, not a rating.** The number of a network is the rating of the players it learnt from, not its own rating. The authors add: "the models are also stronger than the rating they are trained on since they make the _average_ move of a player at that rating". On Lichess, their bots `maia1`, `maia5` and `maia9` play the networks 1100, 1500 and 1900 with an opening book: on 12 December 2026, they were rated 1477, 1419 and 1618 in blitz, and 1500, 1644 and 1759 in rapid.
 * **Your network stays yours.** A Maia network is given to Lc0 for the moves of the game only. Before any analysis, Lc0 gets back its own network, the one you chose in Engine > Weights or the one it finds by itself, and no Maia network is ever saved in its settings.
-* **Licence and authors.** The networks are free software under the GPL v3, like Nibbler-NG. They are the work of Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, who publish them in the repository [maia-chess](https://github.com/CSSLab/maia-chess).
 * **Where.** `networks/maia`, in the folder of the application, the one that holds the opening book (see [Opening book included](TECHNICAL.md#opening-book-included) in TECHNICAL.md): the nine networks, `maia-1100.pb.gz` to `maia-1900.pb.gz`, their licence (`LICENSE`) and a `README.md` on their provenance. The box goes by the files named `maia-<number>.pb.gz` that it finds there: their numbers give the bounds of the Elo, and the network that plays.
 * **Out of the reach of Lc0.** Left to itself, Lc0 looks for a network next to its own executable, and takes the most recent file it finds. These ones are kept in the folder of the application, where Lc0 does not look: Lc0 never loads one by itself, and only gets one for the moves of a game against Maia.
-* **Which Lc0.** Maia needs the `ClearTree` option of Lc0, which it has had since version 0.31 and only announces when it is started with `--show-hidden`: Nibbler-NG passes that flag to an engine whose file name contains `lc0`. Lc0 0.32.1 has it: it is the version that comes with the Windows archive, and that of Homebrew in December 2026. On Linux, no Lc0 comes with Nibbler-NG, and Debian has no package of it: `install_lc0.sh` builds that version (see [Installation scripts](TECHNICAL.md#installation-scripts) in TECHNICAL.md), and any other Lc0 from 0.31 will do. Without `ClearTree`, the box says so after the click on `Maia`, and only offers the other engines.
-* **How a network plays.** At one node (`go nodes 1`), as its authors say: "a nodes limit of 1 is what we use". The network gives the move it finds the most likely, without any search, so the same position always gets the same move. The opening book varies the first moves. Play > Temperature varies the others, at some cost to their quality: at 1.0, in two series of 16 games, the network 1100 answered 1. e4 with four then five different moves, e5 most often (12 then 6 times), and at 0, with e5 in all 12 games.
-* **A label, not a rating.** The number of a network is the rating of the Lichess players whose games trained it. The authors add: "the models are also stronger than the rating they are trained on since they make the _average_ move of a player at that rating". On Lichess, their bots `maia1`, `maia5` and `maia9` play the networks 1100, 1500 and 1900 with an opening book: on 12 December 2026, they were rated 1477, 1419 and 1618 in blitz, and 1500, 1644 and 1759 in rapid.
 * **No network under 1100.** Maia has no network for Lc0 under 1100. Maia-2 and Maia-3, the later models of the same team, are not networks for Lc0: they run with Python and PyTorch, which Nibbler-NG does not come with.
 * **Size.** The nine networks weigh 11.6 MB, in the archives as once extracted: they are already compressed.
-* **Licence.** GPL-3.0, the licence of the repository of their authors, whose `LICENSE` file is in the folder, unchanged. That repository also holds the code that trained them.
-* **Authors.** Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, who ask to be cited by their paper: [Aligning Superhuman AI with Human Behavior: Chess as a Model System](https://arxiv.org/abs/2006.01855) (KDD 2020).
+* **Licence and authors.** The networks are free software under the GPL v3, like Nibbler-NG. GPL-3.0 is the licence of the repository of their authors, whose `LICENSE` file is in the folder, unchanged. They are the work of Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, who publish them in the repository [maia-chess](https://github.com/CSSLab/maia-chess). That repository also holds the code that trained them. The authors ask to be cited by their paper: [Aligning Superhuman AI with Human Behavior: Chess as a Model System](https://arxiv.org/abs/2006.01855) (KDD 2020).
 * **Provenance.** The files are those of the release v1.0 of the repository [CSSLab/maia-chess](https://github.com/CSSLab/maia-chess), unchanged, and the same as those of its `maia_weights` folder.
 * **Checksums.** 11,573,815 bytes in all. SHA256:
 
@@ -153,13 +206,41 @@ sha256sum maia-*.pb.gz
 
 The Engine menu covers the common settings: threads, hash, MultiPV, the Syzygy path, the weights file (Lc0 WeightsFile, Stockfish EvalFile), the backend and the other options of Lc0, such as Contempt and Score Type, and the limits. Engine > Limit - normal is that of the analysis (Ctrl/Cmd+U for unlimited), Engine > Limit - auto-eval / play that of automatic analysis and play, in nodes or, with Engine > Limit by time instead of nodes, in milliseconds. A game at a strength you chose has its own limit (see [Play against an engine](README.md#play-against-an-engine) in the README). For a traditional engine such as Stockfish, set MultiPV to 1, and set Threads and Hash (more is better), for maximum strength. With a graphics card, 2 threads are usually enough for Lc0, and more can make it weaker.
 
-Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#settings-files).
+Each engine has its own settings, kept from one start to the next: Engine > Choose known engine... gives each one back its own. An entry of the Engine menu changes the engine in use, and the status bar shows in blue the line sent to it, such as `setoption name Threads value 4`. If that engine does not have the option, nothing is sent, and the status bar says so, such as `Hash not known by this engine`. A submenu without a tick leaves the engine to its own default.
+
+| Entry | What it does |
+| --- | --- |
+| Choose engine... | Starts the engine whose executable you choose, any UCI engine. A new engine gets the box of its node limit |
+| Choose known engine... | Goes back to an engine already used, with its own settings. A right-click removes the settings of an engine |
+| Install the extra engines... | On Windows and Linux, installs four engines to play against (see [Extra engines](#extra-engines)) |
+| Weights | The network of Lc0 (Lc0 WeightsFile..., option `WeightsFile`) or of Stockfish (Stockfish EvalFile..., option `EvalFile`). `Set to <auto>` lets the engine find its own again |
+| Backend | For Lc0, what computes its network: the processor (`blas`, `eigen`, `onednn`) or a graphics card (`cuda`, `dx12`, `metal`, `opencl`...). Each build of Lc0 has only some of them: change it only if you know which one yours needs |
+| Choose Syzygy path... | The folder of your Syzygy tablebases, or several (option `SyzygyPath`, see [Syzygy tablebases](#syzygy-tablebases)). Unset stops using them |
+| Limit - normal | The limit of the analysis: from 1 to 1,000,000,000 nodes, or Unlimited (Ctrl/Cmd+U). Up slightly and Down slightly (Ctrl/Cmd+= and Ctrl/Cmd+-) take the next value |
+| Limit - auto-eval / play | The limit of automatic analysis and of play, from 1 to 1,000,000,000 nodes. Up slightly and Down slightly: Ctrl/Cmd+] and Ctrl/Cmd+[ |
+| Limit by time instead of nodes | Both limits become milliseconds, sent as `go movetime` |
+| Threads | From 1 to 128 (option `Threads`). Warning about threads says why 2 are usually enough for Lc0 with a graphics card |
+| Hash | The memory of the search, from 1 GB to 120 GB, or 0 GB for 1 MB (option `Hash`). I want other hash options! says where to set another value: in `engines.json` |
+| MultiPV | How many lines the engine shows, from 1 to 5 (option `MultiPV`). Not for Lc0, which keeps 500 to show all its moves |
+| Contempt Mode, Contempt | Lc0 only: its WDL contempt, for analysis. Contempt Mode says for which side (White analysis, Black analysis), Contempt the simulated Elo advantage of that side, from -250 to 250 |
+| WDL Calibration Elo | Lc0 only: the rapid Elo of that side, from 2000 to 3600, by which Lc0 adjusts its chances of win, draw and loss. Use default WDL turns this off. It does not weaken Lc0 |
+| WDL Eval Objectivity | Lc0 only: Yes gives an objective evaluation, No the one that Lc0 uses inside, contempt included |
+| Score Type | Lc0 only: what it gives as evaluation, `WDL_mu`, the choice of Nibbler-NG, or `centipawn` |
+| Custom scripts | Sends files of UCI commands of your own to the engine. They are in the `scripts` folder of the settings folder, which Show scripts folder opens |
+| Restart engine | Restarts the engine in use |
+| Soft engine reset | Stops the search and tells the engine that a new game starts (`ucinewgame`), without restarting it |
+
+At its start, Lc0 gets White analysis, a Contempt of 0, Use default WDL and No: no contempt until you set one. For the contempt of Lc0, GM Matthew Sadler explains how he sets it up in Nibbler, in `engines.json`: [Setting up WDL Contempt](https://matthewsadler.me.uk/engine-chess/setting-up-wdl-contempt-for-leela-in-nibbler/) (2024). He explains too that contempt does not change the evaluation of a position by itself: it acts as Lc0 searches deeper, from about 10,000 nodes per move, far above the limit of 1 node that a new engine starts with.
+
+Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#settings-files). The options of Lc0 are listed on its page [Engine parameters](https://lczero.org/play/configuration/flags/), those of Stockfish on [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html).
 
 Lc0 also reads an `lc0.config` file placed in the same folder as its executable, which holds command-line flags, one per line (`#` starts a comment).
 
 **A new engine.** Its entry starts with a limit of 1 node for Engine > Limit - normal (`search_nodes`) and of 10,000 nodes for Engine > Limit - auto-eval / play (`search_nodes_special`). Nibbler-NG treats an engine as Leela-like when the name it gives (UCI `id name`) contains one of the words of the `leelaish_names` key of `config.json`: Lc0, Leela and Ceres. When it starts any other engine whose entry has no MultiPV yet, it sets its MultiPV to 3 and its limit for automatic analysis and play to 10,000,000 nodes. With Engine > Limit by time instead of nodes (`limit_by_time`), both limits are milliseconds, sent to the engine as `go movetime`. A game at a chosen strength has its own limit (see [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md).
 
-* Lc0 can run out of memory if a search goes on for too long. Set a node limit in Engine > Limit - normal, for instance 10,000,000.
+**What the engine is told.** Dev > List sent options lists the options sent to the engine in use, with their values. Dev > Logging > Use logfile... writes the exchanges with the engine to a file, where the lines sent to the engine start with `-->`. Dev > Show error log shows what the engine writes to its error output, with the messages of Nibbler-NG.
+
+**Lc0 and memory.** Lc0 can run out of memory if a search goes on for too long. Set a node limit in Engine > Limit - normal, for instance 10,000,000.
 
 ## To download yourself
 
