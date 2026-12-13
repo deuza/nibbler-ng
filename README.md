@@ -17,13 +17,13 @@
 
 **English** | [Français](README.fr.md)
 
-Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see "To download yourself"). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, and let it play against itself.
+Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see [Other engines](ENGINES.md#other-engines) in ENGINES.md). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, and let it play against itself.
 
 ![Stockfish analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/fork-analysis.png)
 
 *Stockfish 16 analysing the Opera Game (Morphy, Paris 1858) after 9...b5, with the evaluation bar and the coordinates switched on. The graph was filled from the `[%eval]` comments of the PGN file.*
 
-This README explains how to install and use Nibbler-NG. Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, the engines, the opening book and the Maia networks included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
+This README explains how to install and use Nibbler-NG. Its engines, those that come with it and those that you add, are described in [ENGINES.md](ENGINES.md). Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, how Nibbler-NG finds and installs its engines, the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
 
 ## Contents
 
@@ -34,12 +34,8 @@ This README explains how to install and use Nibbler-NG. Its technical details (t
   * [First steps](#first-steps)
   * [What Nibbler-NG can do](#what-nibbler-ng-can-do)
   * [Play against an engine](#play-against-an-engine)
-  * [Engine options](#engine-options)
   * [Tips](#tips)
 * [To download yourself](#to-download-yourself)
-  * [Other engines](#other-engines)
-  * [Networks and builds of Lc0](#networks-and-builds-of-lc0)
-  * [Syzygy tablebases](#syzygy-tablebases)
   * [Other opening books](#other-opening-books)
 * [Optional features](#optional-features)
   * [Evaluation bar](#evaluation-bar)
@@ -53,10 +49,8 @@ This README explains how to install and use Nibbler-NG. Its technical details (t
   * [Load Lichess puzzle of the day](#load-lichess-puzzle-of-the-day)
   * [Opening explorer and frequency arrows](#opening-explorer-and-frequency-arrows)
 * [Safe defaults](#safe-defaults)
-* [Engines included](#engines-included)
-* [Extra engines](#extra-engines)
+* [Engines](#engines)
 * [Opening book included](#opening-book-included)
-* [Maia networks included](#maia-networks-included)
 * [Credits](#credits)
 
 ## Installation
@@ -67,7 +61,7 @@ The archives are attached to each release, in the [Releases](https://github.com/
 * **Linux**: `nibbler-ng-4.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.1.0-linux.tar.gz` and run `nibbler-ng-4.1.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it with a menu entry, as you choose for all the users of the computer (in `/opt/nibbler-ng`, with `sudo`) or for you only (in `~/.local/share/nibbler-ng`). Run it, and Nibbler-NG, from your own account, not as root (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 * **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler-NG.app` on your Mac from the sources of the release and from the official Electron, then puts it, with a link to this repository, as you choose in `/Applications/Nibbler-NG` for all the users of the Mac, with `sudo`, or in `~/Applications/Nibbler-NG` for you only (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 
-The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler-NG uses the Lc0 and Stockfish of Homebrew if they are installed. On Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. See "Engines included". On Windows and Linux, Nibbler-NG can also install four more engines to play against, when you ask for them: see "Extra engines".
+The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler-NG uses the Lc0 and Stockfish of Homebrew if they are installed. On Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. See [Engines included](ENGINES.md#engines-included) in ENGINES.md. On Windows and Linux, Nibbler-NG can also install four more engines to play against, when you ask for them: see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md.
 
 Nibbler-NG is built on Electron 45.7.0, a version that is still supported, and needs a 64-bit system: Windows 10 or later, macOS 13 (Ventura) or later, or Linux. The Windows and Linux archives are built for x64 processors. See [A current Electron](TECHNICAL.md#a-current-electron).
 
@@ -84,7 +78,7 @@ Copy it, paste it in Display > Online API > Set Lichess API token, then click Sa
 
 ### Uninstalling Nibbler-NG
 
-Nibbler-NG has no uninstaller and needs none: it is in two folders. One is the folder it was installed in. The other is the settings folder of your account, which holds your settings, your Lichess API token if you saved one, the extra engines if you installed them (see "Extra engines") and, on Linux, the Lc0 that `install_lc0.sh` built. Close Nibbler-NG, then delete both.
+Nibbler-NG has no uninstaller and needs none: it is in two folders. One is the folder it was installed in. The other is the settings folder of your account, which holds your settings, your Lichess API token if you saved one, the extra engines if you installed them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md) and, on Linux, the Lc0 that `install_lc0.sh` built. Close Nibbler-NG, then delete both.
 
 * **Windows.** Delete the folder that you extracted the archive into, `nibbler-ng-4.1.0-windows`, and any shortcut that you made to it. Then type `%APPDATA%` in the address bar of the File Explorer and delete the folder `Nibbler-NG` there. Nibbler-NG was never installed in the sense of Windows: it is not in its list of installed applications.
 * **Linux, archive extracted by hand.** Delete its folder, `nibbler-ng-4.1.0-linux`, then the settings folder: `rm -r ~/.config/Nibbler-NG`.
@@ -101,7 +95,7 @@ The menu names below are those of the English menus, which are the default.
 
 ### First steps
 
-1. **Set the node limits.** On the first start, Nibbler-NG starts one of the engines it comes with, or on macOS an engine of Homebrew, then asks for the node limit of each of them, one box per engine (see "Engines included"). Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
+1. **Set the node limits.** On the first start, Nibbler-NG starts one of the engines it comes with, or on macOS an engine of Homebrew, then asks for the node limit of each of them, one box per engine (see [Engines included](ENGINES.md#engines-included) in ENGINES.md). Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
 2. **Use the opening book, or not.** After the node limits, Nibbler-NG offers the opening book it comes with (see "Opening book included"). Use this book loads it now and at each start. No book leaves it aside, and Play > Use the bundled book loads it later.
 3. **Choose the language.** The menus are in English at first. The Language menu offers 18 languages: choose yours, then restart Nibbler-NG, as it asks you to.
 4. **Load a game.** File > Open PGN... (Ctrl/Cmd+O), or drop a PGN file on the window, or copy a PGN or a FEN and use File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). A file of several games opens as a list: click a game to load it, and Tree > Show PGN games list (Ctrl/Cmd+P) shows the list again. Games can also come straight from Lichess: see "Lichess".
@@ -119,13 +113,13 @@ The menu names below are those of the English menus, which are the default.
 * **The choices of the engine.** Tree > Play engine choice plays its first to fourth choice (F1 to F4). Analysis > PV clicks sets what a click on a line of the infobox does: nothing, going to its position, or adding it to the game as a variation.
 * **Games and variations.** PGN files, PGN or FEN from the clipboard, variations of any depth, and Chess960 (File > New 960 game, if the engine supports it). The Tree menu returns to the main line (Ctrl/Cmd+R), promotes a variation to the main line (Ctrl/Cmd+L) or by one level (Ctrl/Cmd+Up), and deletes the current move with what follows it (Ctrl/Cmd+Backspace) or the other lines. The list of a file of several games shows them by pages of 100. A saved game keeps the evaluations of the engine (`[%eval]`), which come back onto the graph and the evaluation bar when you open it again.
 * **Playing.** Play > Play against an engine... starts a new game against the engine, at the strength you choose: an Elo for Stockfish and the other engines that have this setting, and for Maia, which Lc0 plays (see "Play against an engine"). Play > Play this colour (F9) and Play > Start self-play (F11) start from any position. With Lc0, Play > Temperature and Play > Temp Decay Moves make its moves less predictable, at some cost to their quality, without changing the analysis.
-* **Engines.** Lc0 and Stockfish come with Nibbler-NG (see "Engines included"), and any UCI engine works: Engine > Choose engine..., then its executable. Nibbler-NG asks for the node limit of each new engine (see "Safe defaults"). Engine > Choose known engine... switches between those you have used, each with its own settings (see "Engine options"). For Lc0, choose its network in Engine > Weights, unless Lc0 already finds one by itself. Engine > Custom scripts sends commands of your own to the engine, and Engine > Restart engine restarts it.
+* **Engines.** Lc0 and Stockfish come with Nibbler-NG (see [Engines included](ENGINES.md#engines-included) in ENGINES.md), and any UCI engine works: Engine > Choose engine..., then its executable. Nibbler-NG asks for the node limit of each new engine (see "Safe defaults"). Engine > Choose known engine... switches between those you have used, each with its own settings (see [Setting up an engine](ENGINES.md#setting-up-an-engine) in ENGINES.md). For Lc0, choose its network in Engine > Weights, unless Lc0 already finds one by itself. Engine > Custom scripts sends commands of your own to the engine, and Engine > Restart engine restarts it.
 * **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once). The opening book of GNU Chess comes with Nibbler-NG (see "Opening book included"), and Play > Use Polyglot book... and Play > Use PGN book... load others, up to Play > Book depth limit, with the arrows of Display > Book frequency arrows. Play > Reload book at startup loads the last book again at each start.
 * **Display.** Display > Flip board (Ctrl/Cmd+F), the coordinates of the board (Display > Coordinates), the type of the arrows (Display > Arrowhead type, F5 to F8) and the moves that get one (Display > Arrow filter (Lc0) and Display > Arrow filter (others)), only the arrows of the piece you click (Display > Piece-click spotlight), the move actually played (Display > Always show actual move (if known)), your own pieces (Display > Pieces > Choose pieces folder...: SVG or PNG files named like `Q.png` for a white queen and `_Q.png` for a black one) and your own background (Display > Background > Choose background image...).
 * **Sizes.** The Sizes menu sets the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
 * **Lichess and online data.** File > Load my Lichess games loads your Lichess games, studies and puzzles, File > Load Lichess game from clipboard a single game from its address, and File > Load Lichess puzzle of the day the puzzle of the day of Lichess, with the game it comes from: Nibbler-NG judges your moves as Lichess does, with no engine until the end, and File > Show puzzle solution gives the solution (see "Lichess"). Display > Online API adds to each move of the infobox a line from an online database: the evaluation of ChessDB.cn, such as `API: +0.35`, or the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop after move 25, unless Display > Allow API after move 25 is ticked.
 * **Languages.** The Language menu offers 18 languages. In French, all the menus are translated. In the other languages, the entries that are not translated yet stay in English. The messages and boxes are in English in every language.
-* **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself: its only download is the one of the extra engines, when you ask for it (see "Extra engines").
+* **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself: its only download is the one of the extra engines, when you ask for it (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md).
 * **Settings.** Your choices are kept from one start to the next. Dev > Show config.json and Dev > Show engines.json open the folder where they are saved, described in [Settings files](TECHNICAL.md#settings-files).
 * **Logs.** Dev > Show error log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file.
 
@@ -133,7 +127,7 @@ The menu names below are those of the English menus, which are the default.
 
 Play > Play against an engine... opens a box that asks three things, then starts a new game:
 
-1. **Which engine.** The box names the engine that is running. Under it come the other engines that Nibbler-NG knows, those of Engine > Choose known engine...: click one to play against it instead, and the box comes back when that engine is ready. When one of them is Lc0, the list starts with one more line, `Maia`: click it to play against the Maia networks, which that Lc0 plays (see "Maia networks included").
+1. **Which engine.** The box names the engine that is running. Under it come the other engines that Nibbler-NG knows, those of Engine > Choose known engine...: click one to play against it instead, and the box comes back when that engine is ready. When one of them is Lc0, the list starts with one more line, `Maia`: click it to play against the Maia networks, which that Lc0 plays (see [Maia networks included](ENGINES.md#maia-networks-included) in ENGINES.md).
 2. **How strong.** With an engine that has an Elo setting, such as Stockfish, type an Elo: the box gives the lowest and the highest that this engine accepts, 1320 and 3190 for Stockfish 19. With Maia, type an Elo in the same way, from 1100 to 1900: the nearest of the nine networks plays. Any other engine, Lc0 itself included, plays at full strength, and the box says so.
 3. **Your colour.** Click White, Black or Random: the game starts at once, on a new board turned to your side. Cancel, or the Escape key, closes the box without starting a game.
 
@@ -143,42 +137,19 @@ Good to know:
 * **Only for the game.** The strength is never saved in the settings of the engine. Before anything else that makes the engine search, such as Analysis > Go or Play > Start self-play, Nibbler-NG gives it back its full strength: an analysis never comes from a weakened engine.
 * **Taking a move back.** The arrow keys work as usual, and the engine stops playing when you move through the game. Play > Play this colour (F9) makes it play again, for the side to move, at the strength of the game. That strength lasts until another game is opened or started.
 * **An Elo is a rough guide.** Each engine has its own scale: the same number does not make two engines equally strong, and it is not a rating among people. Try, and keep for each engine the number that suits you.
-* **Other engines.** Any engine that has the two usual settings for this, `UCI_LimitStrength` and `UCI_Elo`, gets the Elo field with its own bounds. Nibbler-NG installs four of them when you ask for them, on Windows and Linux: Arasan, Fairy-Stockfish, Gaia and Velvet (see "Extra engines"). To add any other engine, see "Other engines".
+* **Other engines.** Any engine that has the two usual settings for this, `UCI_LimitStrength` and `UCI_Elo`, gets the Elo field with its own bounds. Nibbler-NG installs four of them when you ask for them, on Windows and Linux: Arasan, Fairy-Stockfish, Gaia and Velvet (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md). To add any other engine, see [Other engines](ENGINES.md#other-engines) in ENGINES.md.
 * **For more.** Nibbler-NG keeps this simple: no profile of yours, no clock, no rating. For a complete program to play and train, with many engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **More details**, on what the engine is sent and when, the time per move and the limits: [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md.
-
-### Engine options
-
-The Engine menu covers the common settings: threads, hash, MultiPV, the Syzygy path, the weights file (Lc0 WeightsFile, Stockfish EvalFile), the backend and the other options of Lc0, such as Contempt and Score Type, and the limits. Engine > Limit - normal is that of the analysis (Ctrl/Cmd+U for unlimited), Engine > Limit - auto-eval / play that of automatic analysis and play, in nodes or, with Engine > Limit by time instead of nodes, in milliseconds. A game at a strength you chose has its own limit (see "Play against an engine"). For a traditional engine such as Stockfish, set MultiPV to 1, and set Threads and Hash (more is better), for maximum strength. With a graphics card, 2 threads are usually enough for Lc0, and more can make it weaker.
-
-Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#settings-files).
 
 ### Tips
 
 * An engine loses part of what it has computed when the position changes. Display > Draw PV on mouseover (Ctrl/Cmd+D) lets you hover a line of the panel on the right to see it played on the board without changing the position being analysed. You may want to halt the engine while you look, so that the lines do not change under your cursor.
-* Lc0 can run out of memory if a search goes on for too long. Set a node limit in Engine > Limit - normal, for instance 10,000,000.
 
 ## To download yourself
 
 Nibbler-NG comes with what it needs to analyse and to play. These work with it too, but you download them yourself.
 
-### Other engines
-
-Any UCI engine works: Engine > Choose engine..., then its executable. Nibbler-NG installs four of them itself, when you ask for them (see "Extra engines"). A few other free ones, under the GPL v3 licence:
-
-* [Rodent IV](https://chessengeria.eu/post/final-rodent-review), in its final version, for Windows, Linux and macOS: its personalities play in the style of famous players (Tal, Morphy, Petrosian...)
-* [Texel](https://github.com/peterosterlund2/texel), ready-built for Windows and Linux
-* [Berserk](https://github.com/jhonnold/berserk), one of the strongest, ready-built for Windows
-
-To find others, the [CCRL](https://www.computerchess.org.uk/ccrl/4040/) rating list ranks the engines it has tested.
-
-### Networks and builds of Lc0
-
-The Lc0 included runs on the processor, and so does the one that `install_lc0.sh` builds on Linux. The project lists its [best networks](https://lczero.org/play/networks/bestnets/) by size: choose the largest that your hardware supports, knowing that only the medium and small ones suit a processor, then Engine > Weights > Lc0 WeightsFile... With a graphics card, the [releases of Lc0](https://github.com/LeelaChessZero/lc0/releases) offer Windows builds that use it: `gpu-nvidia-cuda` for NVIDIA cards, and `onnx-dml` for any card that supports DirectX 12.
-
-### Syzygy tablebases
-
-[get-tablebases](https://github.com/deuza/get-tablebases), by the maintainer of Nibbler-NG, downloads them from the mirror of Lichess, checks their MD5 and resumes an interrupted download, with a script for PowerShell and one for sh. They take 938 MiB up to 5 pieces, 150 GiB up to 6 pieces, and 16.87 TiB up to 7 pieces. Then choose their folder in Engine > Choose Syzygy path...
+Other engines, networks for Lc0 and Syzygy tablebases: see [To download yourself](ENGINES.md#to-download-yourself) in ENGINES.md.
 
 ### Other opening books
 
@@ -273,54 +244,13 @@ Display > Online API offers None (the default), ChessDB.cn evals, Lichess result
 
 These two are not features you switch on: they set what a new installation, or a new engine, starts with. The values you already have are not changed.
 
-**A new engine does not start an endless search.** A new engine starts with a limit of 1 node, so that its first search stops at once instead of using the processor until you halt it. Nibbler-NG asks for the limit as soon as you add the engine (Engine > Choose engine...), and on the first start for each of the engines it comes with (see "Engines included"): click a value, or Unlimited for a search that never stops by itself. Your choice is saved at once. If you close the box without choosing (Escape), the limit stays at 1. You can change it at any time in Engine > Limit - normal. An engine already listed in `engines.json` keeps its limit.
+**A new engine does not start an endless search.** A new engine starts with a limit of 1 node, so that its first search stops at once instead of using the processor until you halt it. Nibbler-NG asks for the limit as soon as you add the engine (Engine > Choose engine...), and on the first start for each of the engines it comes with (see [Engines included](ENGINES.md#engines-included) in ENGINES.md): click a value, or Unlimited for a search that never stops by itself. Your choice is saved at once. If you close the box without choosing (Escape), the limit stays at 1. You can change it at any time in Engine > Limit - normal. An engine already listed in `engines.json` keeps its limit.
 
 **Hardware acceleration of the interface is off on a new installation**, so that Nibbler-NG can be launched and used on small machines out of the box: the window is drawn without hardware acceleration (the engines are not affected). To use it, untick Dev > Disable hardware acceleration for GUI and restart Nibbler-NG.
 
-## Engines included
+## Engines
 
-The Windows and Linux archives come with engines, so that Nibbler-NG can analyse as soon as it starts. They are the official builds, unchanged, chosen among those that need the least: any x64 processor, no graphics card.
-
-| Archive | Engines | In the `engines` folder |
-| --- | --- | --- |
-| Windows | Lc0 0.32.1, CPU build (DNNL), with the network 791556, and Stockfish 19 | `lc0`, `stockfish` |
-| Linux | Stockfish 19 | `stockfish` |
-
-* **First start.** When no engine has been chosen yet, Nibbler-NG starts the first engine of that list that can run: Lc0 on Windows, Stockfish on Linux. It then asks for the node limit of each engine of the list that can run, one box per engine, starting with the one it has started (see "Safe defaults"): afterwards, you only have to choose one in Engine > Choose known engine..., where each has its name and its folder. An engine you have chosen is never replaced.
-* **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler-NG starts Stockfish instead and says which files are missing. Microsoft provides it on its [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), whose permanent link to the latest x64 version is <https://aka.ms/vc14/vc_redist.x64.exe>. Once it is installed, choose Lc0 in Engine > Choose known engine... An older version of the Redistributable may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
-* **Stockfish on Linux** needs glibc 2.35 or later (`ldd --version` shows yours).
-* **Lc0 on Linux.** The Lc0 project publishes no Linux build, and Debian has no package of it: no Lc0 comes with the Linux archive. `bash files/scripts/install_lc0.sh`, from a clone of this repository, builds Lc0 0.32.1 on your computer in a few minutes, and puts it in your settings folder, in `~/.config/Nibbler-NG/lc0`, with the network 791556. At its next start, Nibbler-NG lists it in Engine > Choose known engine..., and `Maia` in the box of Play > Play against an engine... (see "Maia networks included"). Run the script from your own account, not as root. It installs no package: it says which ones are missing, and on Debian or Ubuntu root installs them all with `apt install git g++ meson ninja-build libopenblas-dev zlib1g-dev curl`. For a stronger network, see "Networks and builds of Lc0".
-* **Your own engines and networks** work too: Engine > Choose engine... and Engine > Weights. In Engine > Choose known engine..., a right-click removes the settings of an engine that comes with Nibbler-NG, as for any other engine, but that engine stays in the list.
-* **macOS.** No engine comes with the macOS version. If [Homebrew](https://brew.sh/) has installed Lc0 or Stockfish (`brew install lc0 stockfish`), Nibbler-NG starts it on the first start, Lc0 first, and lists both in Engine > Choose known engine... Without them, Nibbler-NG starts without an engine: choose one with Engine > Choose engine...
-* **More details**, on the first start, the `engines` folder, updates, Homebrew, licences and sources, and provenance: [Engines included](TECHNICAL.md#engines-included) in TECHNICAL.md.
-
-## Extra engines
-
-On Windows and on Linux, Nibbler-NG can install four more engines. All four are free software and have an Elo setting, so each is one more opponent for Play > Play against an engine... They are the official builds, unchanged, for any x64 processor. They are not in the archive of Nibbler-NG, which stays lighter for those who do not want them: each release has an archive of them for Windows and one for Linux, about 185 MB each.
-
-| Engine | Elo setting | At a chosen Elo | Good to know |
-| --- | --- | --- | --- |
-| [Arasan](https://www.arasanchess.org/) 26.1 | 1000 to 3450 | Takes about its second per move | Nibbler-NG limits it by time: the number of its limit is in milliseconds, not in nodes. Its own opening book is turned off, so that it analyses the openings too |
-| [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) 14 | 500 to 2850 | Takes its second per move | A Stockfish of 2021 that also plays chess variants, with a lower floor than Stockfish |
-| [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 to 2640 | Answers at once | On Linux, needs the ALSA sound library (`libasound.so.2`), which a desktop has |
-| [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 to 3000 | Answers at once | |
-
-To install them:
-
-1. **Choose Engine > Install the extra engines...** A box names the four engines and says what would be downloaded, from where, and into which folder. Nothing is downloaded before you click.
-2. **Click Download and install.** Nibbler-NG downloads the archive of your platform from the release of your version, on GitHub, and shows how far it is. It then checks that the file is exactly the one this version was built with, and unpacks it. A file that fails this check is deleted, and nothing of it is used. Cancel stops at any moment, and nothing is changed.
-3. **That is all.** Without a restart, the four engines are in Engine > Choose known engine... and in the box of Play > Play against an engine... The first time you choose one, Nibbler-NG asks for its node limit, as for any new engine.
-
-Good to know:
-
-* **Where they go.** Into the folder `engines` of your settings folder: `%APPDATA%\Nibbler-NG\engines` on Windows, `~/.config/Nibbler-NG/engines` on Linux. No administrator right is needed, and each user of the computer installs their own.
-* **Nothing to set.** Each engine tells Nibbler-NG the lowest and the highest Elo it accepts, and the box of the game shows them.
-* **An Elo is a rough guide.** Each of these engines has its own scale (see "Play against an engine").
-* **A new version of Nibbler-NG** finds the extra engines already installed, since they are in your settings folder. If it comes with other versions of these engines, the box of Engine > Install the extra engines... says so, and Download and install replaces them.
-* **By hand.** The same archives are attached to each release: `nibbler-ng-4.1.0-engines-windows.zip` and `nibbler-ng-4.1.0-engines-linux.tar.gz`. Unpacked into the folder of Nibbler-NG, the one that holds `nibbler-ng.exe` or `nibbler-ng`, an archive gives the same four engines at the next start, to all the users of that installation. On Linux: `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`, or `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng` after `install.sh` for all the users. `install.sh` replaces the folder of the earlier installation, with the engines unpacked there.
-* **To remove an engine**, right-click it in Engine > Choose known engine..., which removes its settings, then delete its folder in `engines`. To remove the four, do the same for each, then delete the folder `engines` of your settings folder.
-* **macOS.** There is no such archive for macOS, and no such entry in the Engine menu.
-* **More details**, on why these four, their licences and sources, their settings, the download and its check, and what we saw of them: [Extra engines](TECHNICAL.md#extra-engines) in TECHNICAL.md.
+The Windows archive holds Lc0 and Stockfish, the Linux archive Stockfish, and on Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. On macOS, Nibbler-NG uses the Lc0 and Stockfish of Homebrew. On Windows and Linux, Engine > Install the extra engines... adds four engines to play against, at the Elo you choose. And with the nine Maia networks that come with Nibbler-NG, Lc0 plays like Lichess players rated 1100 to 1900. What each engine is, how to install it and set it up, and what you can add: [ENGINES.md](ENGINES.md).
 
 ## Opening book included
 
@@ -333,29 +263,17 @@ Nibbler-NG comes with the opening book of [GNU Chess](https://www.gnu.org/softwa
 * **A new installation.** Nibbler-NG remembers that you use the book included, not where its file is, so it finds it again in the folder of a new installation.
 * **More details**, on the file, its provenance and how to check it: [Opening book included](TECHNICAL.md#opening-book-included) in TECHNICAL.md.
 
-## Maia networks included
-
-Nibbler-NG comes with the nine networks of [Maia](https://maiachess.com), a project of the University of Toronto. They are networks for Lc0, each trained on the games of Lichess players of one rating, from 1100 to 1900, to play as those players do. Play > Play against an engine... lists them as one more engine, `Maia`, when Nibbler-NG knows an Lc0 (see "Play against an engine").
-
-* **Which Lc0.** Lc0 0.31 or later, in a file whose name contains `lc0`: the one included on Windows, the one of Homebrew on macOS, or on Linux, where no Lc0 comes with Nibbler-NG, the one that `install_lc0.sh` builds (see "Engines included"), or your own. With an older Lc0, the box says so after the click on `Maia`.
-* **Which network.** There is one network per hundred, from 1100 to 1900, and the nearest to the Elo you type plays: 1240 gives the network 1200, 1250 the network 1300. The status bar names it.
-* **How they play.** Without any search, as their authors use them: a network gives its move at once, and always the same move in the same position. The opening book varies its first moves, and Play > Temperature the others.
-* **A label, not a rating.** The number of a network is the rating of the players it learnt from, not its own rating. On Lichess, in December 2026, the bot that plays the network 1100 was rated about 1500 in blitz and in rapid, and the one that plays the network 1900 between 1600 and 1800.
-* **Your network stays yours.** A Maia network is given to Lc0 for the moves of the game only. Before any analysis, Lc0 gets back its own network, the one you chose in Engine > Weights or the one it finds by itself, and no Maia network is ever saved in its settings.
-* **Licence and authors.** The networks are free software under the GPL v3, like Nibbler-NG. They are the work of Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, who publish them in the repository [maia-chess](https://github.com/CSSLab/maia-chess).
-* **More details**, on the files, their provenance and how to check them: [Maia networks included](TECHNICAL.md#maia-networks-included) in TECHNICAL.md.
-
 ## Credits
 
 Questions, bug reports and suggestions: <github@deuza.net>.
 
 Nibbler-NG started as a fork of [Nibbler](https://github.com/rooklift/nibbler), created by rooklift, and shares its GPL-3.0 licence. Nibbler-NG is developed by DeuZa.
 
-The engines that come with Nibbler-NG are the work of their own projects, under their own licences (see [Engines included](TECHNICAL.md#engines-included)): Lc0 by the Leela Chess Zero project, Stockfish by the Stockfish developers.
+The engines that come with Nibbler-NG are the work of their own projects, under their own licences (see [Engines included](ENGINES.md#engines-included)): Lc0 by the Leela Chess Zero project, Stockfish by the Stockfish developers.
 
 The opening book that comes with Nibbler-NG is that of GNU Chess, put together by Stuart Cracraft and Simon Waters, in the public domain (see [Opening book included](TECHNICAL.md#opening-book-included)).
 
-The Maia networks that come with Nibbler-NG are the work of Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, under the GPL-3.0 licence (see [Maia networks included](TECHNICAL.md#maia-networks-included)).
+The Maia networks that come with Nibbler-NG are the work of Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, under the GPL-3.0 licence (see [Maia networks included](ENGINES.md#maia-networks-included)).
 
 The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
