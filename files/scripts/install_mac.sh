@@ -219,5 +219,5 @@ fi
 if [[ "$INSTALL_FOR" == 1 ]] && is_nibbler_ng "$OLD_USER_APP"; then
 	msg "Another installation of Nibbler-NG, ${OLD_USER_APP}, is left as it is"
 fi
-# The Finder may be out of reach, over ssh for instance: that is no error.
+# The Finder may be out of reach: that is no error.
 open -R "$DEST_APP" || true
