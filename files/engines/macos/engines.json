@@ -5,10 +5,18 @@
 	"/opt/homebrew/bin/stockfish": {
 		"name": "Stockfish from Homebrew"
 	},
+	"/opt/homebrew/bin/fairy-stockfish": {
+		"name": "Fairy-Stockfish from Homebrew",
+		"extra": true
+	},
 	"/usr/local/bin/lc0": {
 		"name": "Lc0 from Homebrew"
 	},
 	"/usr/local/bin/stockfish": {
 		"name": "Stockfish from Homebrew"
+	},
+	"/usr/local/bin/fairy-stockfish": {
+		"name": "Fairy-Stockfish from Homebrew",
+		"extra": true
 	}
 }

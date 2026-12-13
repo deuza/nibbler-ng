@@ -80,7 +80,7 @@ Good to know:
 
 ## macOS
 
-No engine comes with the macOS version. Install Lc0 and Stockfish with [Homebrew](https://brew.sh/), and Nibbler-NG finds them.
+No engine comes with the macOS version. Install Lc0, Stockfish and Fairy-Stockfish with [Homebrew](https://brew.sh/), and Nibbler-NG finds them.
 
 **Why.** By default, macOS blocks an application downloaded from the internet unless its developer has signed it with an Apple Developer ID and Apple has notarized it: this is Gatekeeper (see [Safely open apps on your Mac](https://support.apple.com/en-us/102445), by Apple). Nibbler-NG has no such signature, which is why `install_mac.sh` builds it on your Mac, and an engine downloaded with a web browser meets the same check. Gatekeeper does not block these engines, which come from Homebrew.
 
@@ -88,21 +88,18 @@ To install them:
 
 1. **Install Homebrew.** In the Terminal, run the command that [brew.sh](https://brew.sh/) gives: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`. It waits for Return before it starts, may ask for your password, and installs the Command Line Tools of Xcode if they are missing.
 2. **Add Homebrew to your `PATH`.** At its end, under `Next steps`, the installer gives the commands that do it: run them. Until then, the Terminal may not find `brew`.
-3. **Install the two engines**: `brew install stockfish lc0`.
-4. **Start Nibbler-NG, or start it again.** As long as no engine has been chosen, Nibbler-NG starts the Lc0 of Homebrew, then asks for the node limit of each of the two, one box per engine, as on Windows and Linux (see [Engines included](#engines-included)). Both are then in Engine > Choose known engine..., as `Lc0 from Homebrew` and `Stockfish from Homebrew`, and `Maia` is in the box of Play > Play against an engine...
+3. **Install the three engines**: `brew install stockfish lc0 fairy-stockfish`.
+4. **Start Nibbler-NG, or start it again.** As long as no engine has been chosen, Nibbler-NG starts the Lc0 of Homebrew, then asks for the node limit of Lc0 and of Stockfish, one box per engine, as on Windows and Linux (see [Engines included](#engines-included)). The three are then in Engine > Choose known engine..., as `Lc0 from Homebrew`, `Stockfish from Homebrew` and `Fairy-Stockfish from Homebrew`, and `Maia` is in the box of Play > Play against an engine...
 
-Fairy-Stockfish, one of the [extra engines](#extra-engines) of Windows and Linux, is in Homebrew too, in its version 14.0.1, with the same Elo setting, from 500 to 2850. Nibbler-NG does not look for it: show it where it is, once.
-
-1. **Install it**: `brew install fairy-stockfish`.
-2. **Find it.** In Nibbler-NG, choose Engine > Choose engine..., press Shift-Command-G, type `/opt/homebrew/bin` and press Return.
-3. **Open it.** Select `fairy-stockfish`, then click Open. Nibbler-NG asks for its node limit, as for any new engine. It is then in Engine > Choose known engine... and in the box of Play > Play against an engine...
+Fairy-Stockfish, one of the [extra engines](#extra-engines) of Windows and Linux, is in Homebrew too, in its version 14.0.1, with the same Elo setting, from 500 to 2850. As on Windows and Linux, Nibbler-NG does not start it by itself, and asks for its node limit the first time you choose it, in Engine > Choose known engine... or in the box of Play > Play against an engine...
 
 Good to know:
 
 * **Without them**, Nibbler-NG starts without an engine: choose one with Engine > Choose engine...
-* **Updates.** Homebrew keeps them up to date, and their paths do not change, so they keep their settings. To update them: `brew upgrade`. If Nibbler-NG then no longer finds Fairy-Stockfish, choose it again as above.
+* **Updates.** Homebrew keeps them up to date, and their paths do not change, so they keep their settings. To update them: `brew upgrade`.
+* **Another engine of Homebrew.** Nibbler-NG does not look for it. Choose Engine > Choose engine..., press Shift-Command-G, type `/opt/homebrew/bin` and press Return, then select the engine and click Open. A link in your home folder works too, since the Finder does not show `/opt`: `ln -s /opt/homebrew/bin/<engine> ~/<engine>`. Either way, Nibbler-NG keeps the path of the file in the folder of its version, under `/opt/homebrew/Cellar`, which `brew upgrade` deletes with the old version: after an update of that engine, choose it again.
 * **The network of Lc0.** Homebrew installs a network with Lc0, which Lc0 finds by itself: the line `Found pb network file: ...` names it at startup.
-* **A Mac with an Intel processor.** Homebrew is in `/usr/local` instead of `/opt/homebrew`: Nibbler-NG looks for Lc0 and Stockfish there too, and Fairy-Stockfish is in `/usr/local/bin`. Homebrew has ready-built engines for Apple Silicon only: on Intel, it builds them from their sources, which takes longer.
+* **A Mac with an Intel processor.** Homebrew is in `/usr/local` instead of `/opt/homebrew`: Nibbler-NG looks for the three engines there too, in `/usr/local/bin`, where the other engines of Homebrew also are. Homebrew has ready-built engines for Apple Silicon only: on Intel, it builds them from their sources, which takes longer.
 * **An older macOS.** Homebrew supports macOS 15 (Sequoia) and later. On macOS 13 or 14, which Nibbler-NG accepts, its installer warns that the installation may not succeed, and Homebrew has no ready-built engines: it builds them from their sources.
 * **To remove them**: `brew uninstall lc0 stockfish fairy-stockfish`, or only those you installed.
 
@@ -131,7 +128,7 @@ Good to know:
 * **By hand.** The same archives are attached to each release: `nibbler-ng-4.1.0-engines-windows.zip` and `nibbler-ng-4.1.0-engines-linux.tar.gz`. Unpacked into the folder of Nibbler-NG, the one that holds `nibbler-ng.exe` or `nibbler-ng`, an archive gives the same four engines at the next start, to all the users of that installation. On Linux: `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`, or `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng` after `install.sh` for all the users. `install.sh` replaces the folder of the earlier installation, with the engines unpacked there.
 * **Updates.** Only stable releases, as for the engines included. A new version of an engine comes with a new release of this fork, whose `engines.json` names it. A new version of Nibbler-NG finds the extra engines already installed, since they are in your settings folder, each with its settings. If it comes with other versions of these engines, the box of Engine > Install the extra engines... says so, and Download and install replaces them. Until then, an engine installed keeps running in its earlier version, under the name that the new `engines.json` gives it: Nibbler-NG never replaces it by itself. An archive unpacked by hand goes with the folder of Nibbler-NG: unpack the one of the new release into the new folder.
 * **To remove an engine**, right-click it in Engine > Choose known engine..., which removes its settings, then delete its folder in `engines`. An extra engine that was never chosen leaves the two lists as soon as its folder is deleted. One that was used also has an entry in the `engines.json` of the settings folder, which keeps it in the lists until that right-click. To remove the four, do the same for each, then delete the folder `engines` of your settings folder.
-* **macOS.** There is no such archive for macOS, and no such entry in the Engine menu. Fairy-Stockfish is in Homebrew (see [macOS](#macos)).
+* **macOS.** There is no such archive for macOS, and no such entry in the Engine menu. Fairy-Stockfish is in Homebrew, and Nibbler-NG finds it there (see [macOS](#macos)).
 * **Why these four.** Play > Play against an engine... only handles `UCI_LimitStrength` and `UCI_Elo` (see [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md), so an extra engine must announce both. It must also be free software, in a stable version, built by its author for Windows and for Linux, published at a stable address, and run on any x64 processor. Arasan, Fairy-Stockfish, Gaia and Velvet meet all of that. Engines that set their strength another way, or that are built for one platform only, are left out, whatever their merits: for many more engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **The four engines.** Each one has its folder in `engines`:
 
