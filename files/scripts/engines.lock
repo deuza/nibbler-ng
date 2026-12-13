@@ -1,5 +1,5 @@
 # Engines that release.sh puts in the Windows and Linux archives of Nibbler,
-# in an engines folder next to the executable (see the README, "Engines
+# in an engines folder next to the executable (see ENGINES.md, "Engines
 # included", and files/engines/<platform>/engines.json).
 #
 # The maintainer chooses the versions, always stable releases (never a release

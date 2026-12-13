@@ -17,13 +17,13 @@
 
 [English](README.md) | **Français**
 
-Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : un moteur tourne en arrière-plan, et Nibbler-NG affiche en permanence ce qu'il pense de la position en cours. Il est prêt dès le premier lancement. Ses moteurs sont fournis : [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) et [Stockfish](https://stockfishchess.org/) sous Windows, Stockfish sous Linux, et sous macOS il utilise ceux de Homebrew. Un livre d'ouverture est fourni aussi, et ses réglages ménagent un ordinateur modeste. Vous pouvez ajouter tout autre moteur UCI, comme Rodent IV, Texel ou Berserk (voir "À télécharger vous-même"). Vous pouvez charger et analyser des parties, faire examiner au moteur des coups précis, jouer contre lui à la force de votre choix, et le laisser jouer contre lui-même.
+Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : un moteur tourne en arrière-plan, et Nibbler-NG affiche en permanence ce qu'il pense de la position en cours. Il est prêt dès le premier lancement. Ses moteurs sont fournis : [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) et [Stockfish](https://stockfishchess.org/) sous Windows, Stockfish sous Linux, et sous macOS il utilise ceux de Homebrew. Un livre d'ouverture est fourni aussi, et ses réglages ménagent un ordinateur modeste. Vous pouvez ajouter tout autre moteur UCI, comme Rodent IV, Texel ou Berserk (voir [D'autres moteurs](ENGINES.fr.md#dautres-moteurs) dans ENGINES.fr.md). Vous pouvez charger et analyser des parties, faire examiner au moteur des coups précis, jouer contre lui à la force de votre choix, et le laisser jouer contre lui-même.
 
 ![Stockfish analysant la partie de l'Opéra, barre d'évaluation et coordonnées activées](files/misc/screenshots/fork-analysis.png)
 
 *Stockfish 16 analyse la partie de l'Opéra (Morphy, Paris 1858) après 9...b5, avec la barre d'évaluation et les coordonnées activées. Le graphique a été rempli à partir des commentaires `[%eval]` du fichier PGN.*
 
-Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, jeton d'API Lichess, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, partie contre un moteur, moteurs, livre d'ouverture et réseaux Maia fournis, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
+Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux qui sont fournis et ceux que vous ajoutez, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, jeton d'API Lichess, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, partie contre un moteur, façon dont Nibbler-NG trouve et installe ses moteurs, livre d'ouverture fourni, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
 
 ## Sommaire
 
@@ -34,12 +34,8 @@ Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techni
   * [Premiers pas](#premiers-pas)
   * [Ce que Nibbler-NG sait faire](#ce-que-nibbler-ng-sait-faire)
   * [Jouer contre un moteur](#jouer-contre-un-moteur)
-  * [Options des moteurs](#options-des-moteurs)
   * [Astuces](#astuces)
 * [À télécharger vous-même](#à-télécharger-vous-même)
-  * [D'autres moteurs](#dautres-moteurs)
-  * [Réseaux et versions de Lc0](#réseaux-et-versions-de-lc0)
-  * [Tables de finales Syzygy](#tables-de-finales-syzygy)
   * [D'autres livres d'ouverture](#dautres-livres-douverture)
 * [Fonctionnalités optionnelles](#fonctionnalités-optionnelles)
   * [Barre d'évaluation](#barre-dévaluation)
@@ -53,10 +49,8 @@ Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techni
   * [Charger le problème du jour Lichess](#charger-le-problème-du-jour-lichess)
   * [Explorateur d'ouvertures et flèches de fréquence](#explorateur-douvertures-et-flèches-de-fréquence)
 * [Réglages par défaut plus sûrs](#réglages-par-défaut-plus-sûrs)
-* [Moteurs fournis](#moteurs-fournis)
-* [Moteurs en plus](#moteurs-en-plus)
+* [Moteurs](#moteurs)
 * [Livre d'ouverture fourni](#livre-douverture-fourni)
-* [Réseaux Maia fournis](#réseaux-maia-fournis)
 * [Crédits](#crédits)
 
 ## Installation
@@ -67,7 +61,7 @@ Les archives sont jointes à chaque version, dans la section [Releases](https://
 * **Linux** : `nibbler-ng-4.1.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-ng-4.1.0-linux.tar.gz` et lancez `nibbler-ng-4.1.0-linux/nibbler-ng`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe avec une entrée de menu, au choix pour tous les utilisateurs de l'ordinateur (dans `/opt/nibbler-ng`, avec `sudo`) ou pour vous seulement (dans `~/.local/share/nibbler-ng`). Lancez-le, ainsi que Nibbler-NG, depuis votre compte, pas en root (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
 * **macOS** : il n'y a pas d'application prête à l'emploi, car macOS bloque une application non signée téléchargée telle quelle. `bash files/scripts/install_mac.sh`, lancé depuis un clone de ce dépôt, construit `Nibbler-NG.app` sur votre Mac à partir des sources de la version et de l'Electron officiel, puis le range, avec un lien vers ce dépôt, au choix dans `/Applications/Nibbler-NG` pour tous les utilisateurs du Mac, avec `sudo`, ou dans `~/Applications/Nibbler-NG` pour vous seulement (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
 
-Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur, mais Nibbler-NG utilise les Lc0 et Stockfish de Homebrew s'ils sont installés. Sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Voir "Moteurs fournis". Sous Windows et Linux, Nibbler-NG peut aussi installer quatre moteurs de plus contre lesquels jouer, quand vous les demandez : voir "Moteurs en plus".
+Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur : installez [Homebrew](https://brew.sh/), puis lancez `brew install stockfish lc0` dans le Terminal, et Nibbler-NG les utilise (voir [macOS](ENGINES.fr.md#macos) dans ENGINES.fr.md). Sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Voir [Moteurs fournis](ENGINES.fr.md#moteurs-fournis) dans ENGINES.fr.md. Sous Windows et Linux, Nibbler-NG peut aussi installer quatre moteurs de plus contre lesquels jouer, quand vous les demandez : voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md.
 
 Nibbler-NG est construit sur Electron 45.7.0, une version toujours maintenue, et demande un système 64 bits : Windows 10 ou plus récent, macOS 13 (Ventura) ou plus récent, ou Linux. Les archives Windows et Linux sont construites pour les processeurs x64. Voir [Un Electron à jour](TECHNICAL.fr.md#un-electron-à-jour).
 
@@ -84,7 +78,7 @@ Copiez-le, collez-le dans Affichage > API en ligne > Définir le jeton API Liche
 
 ### Désinstaller Nibbler-NG
 
-Nibbler-NG n'a pas de désinstalleur et n'en a pas besoin : il tient dans deux dossiers. L'un est le dossier où il a été installé. L'autre est le dossier de réglages de votre compte, qui contient vos réglages, votre jeton d'API Lichess si vous en avez enregistré un, les moteurs en plus si vous les avez installés (voir "Moteurs en plus") et, sous Linux, le Lc0 que `install_lc0.sh` a compilé. Fermez Nibbler-NG, puis supprimez les deux.
+Nibbler-NG n'a pas de désinstalleur et n'en a pas besoin : il tient dans deux dossiers. L'un est le dossier où il a été installé. L'autre est le dossier de réglages de votre compte, qui contient vos réglages, votre jeton d'API Lichess si vous en avez enregistré un, les moteurs en plus si vous les avez installés (voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md) et, sous Linux, le Lc0 que `install_lc0.sh` a compilé. Fermez Nibbler-NG, puis supprimez les deux.
 
 * **Windows.** Supprimez le dossier où vous avez extrait l'archive, `nibbler-ng-4.1.0-windows`, et tout raccourci que vous avez créé vers lui. Tapez ensuite `%APPDATA%` dans la barre d'adresse de l'Explorateur de fichiers et supprimez-y le dossier `Nibbler-NG`. Nibbler-NG n'a jamais été installé au sens de Windows : il ne figure pas dans sa liste des applications installées.
 * **Linux, archive extraite à la main.** Supprimez son dossier, `nibbler-ng-4.1.0-linux`, puis le dossier de réglages : `rm -r ~/.config/Nibbler-NG`.
@@ -92,7 +86,7 @@ Nibbler-NG n'a pas de désinstalleur et n'en a pas besoin : il tient dans deux d
 * **Linux, après `install.sh` pour vous seulement.** `rm -r ~/.local/share/nibbler-ng ~/.local/bin/nibbler-ng ~/.local/share/applications/nibbler-ng.desktop ~/.local/share/icons/hicolor/512x512/apps/nibbler-ng.png ~/.local/share/icons/hicolor/scalable/apps/nibbler-ng.svg ~/.config/Nibbler-NG`.
 * **macOS.** Mettez à la corbeille le dossier `Nibbler-NG` de `/Applications`, ou celui de `~/Applications`. Puis, dans le Finder, choisissez Aller > Aller au dossier..., tapez `~/Library/Application Support`, et mettez à la corbeille son dossier `Nibbler-NG`. macOS lui-même peut aussi garder un petit fichier de préférences pour l'application, qui peut aller à la corbeille lui aussi : `~/Library/Preferences/com.deuza.nibbler-ng.plist`.
 * **Un ordinateur partagé.** Chaque compte qui a lancé Nibbler-NG a son propre dossier de réglages : chaque utilisateur supprime le sien.
-* **Ce qui n'est pas à Nibbler-NG reste** : les réseaux, les tables de finales et les livres que vous avez téléchargés vous-même, les fichiers PGN que vous avez enregistrés, sous macOS, les moteurs de Homebrew (`brew uninstall lc0 stockfish` les retire) et, sous Linux, les paquets que root a installés pour `install_lc0.sh`. Un jeton d'API Lichess reste valable sur Lichess : supprimez-le là aussi, dans la liste de vos jetons (`https://lichess.org/account/oauth/token`).
+* **Ce qui n'est pas à Nibbler-NG reste** : les réseaux, les tables de finales et les livres que vous avez téléchargés vous-même, les fichiers PGN que vous avez enregistrés, sous macOS, les moteurs de Homebrew (`brew uninstall lc0 stockfish` les retire, et `brew uninstall fairy-stockfish` si vous l'avez installé) et, sous Linux, les paquets que root a installés pour `install_lc0.sh`. Un jeton d'API Lichess reste valable sur Lichess : supprimez-le là aussi, dans la liste de vos jetons (`https://lichess.org/account/oauth/token`).
 * **Pour garder vos réglages** pour une autre fois, copiez `config.json` et `engines.json` hors du dossier de réglages avant de le supprimer.
 
 ## Utiliser Nibbler-NG
@@ -101,7 +95,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 
 ### Premiers pas
 
-1. **Régler les limites de nœuds.** Au premier lancement, Nibbler-NG démarre l'un des moteurs qu'il fournit, ou sous macOS un moteur de Homebrew, puis demande la limite de nœuds de chacun d'eux, une boîte par moteur (voir "Moteurs fournis"). Unlimited donne une analyse qui dure jusqu'à ce que vous l'arrêtiez, un nombre de nœuds donne une recherche qui s'arrête d'elle-même. Vous pourrez la modifier ensuite dans Moteur > Limite - normal.
+1. **Régler les limites de nœuds.** Au premier lancement, Nibbler-NG démarre l'un des moteurs qu'il fournit, ou sous macOS un moteur de Homebrew, puis demande la limite de nœuds de chacun d'eux, une boîte par moteur (voir [Moteurs fournis](ENGINES.fr.md#moteurs-fournis) dans ENGINES.fr.md). Unlimited donne une analyse qui dure jusqu'à ce que vous l'arrêtiez, un nombre de nœuds donne une recherche qui s'arrête d'elle-même. Vous pourrez la modifier ensuite dans Moteur > Limite - normal.
 2. **Utiliser le livre d'ouverture, ou non.** Après les limites de nœuds, Nibbler-NG propose le livre d'ouverture qu'il fournit (voir "Livre d'ouverture fourni"). Use this book le charge maintenant et à chaque démarrage. No book le laisse de côté, et Jouer > Utiliser la bibliothèque fournie permet de le charger plus tard.
 3. **Choisir la langue.** Les menus sont d'abord en anglais. Le menu Language propose 18 langues : choisissez Français, puis relancez Nibbler-NG, comme il vous le demande.
 4. **Charger une partie.** Fichier > Ouvrir PGN... (Ctrl/Cmd+O), ou déposez un fichier PGN sur la fenêtre, ou copiez un PGN ou une FEN et utilisez Fichier > Charger FEN / PGN du presse-papiers (Ctrl/Cmd+Shift+V). Un fichier de plusieurs parties s'ouvre sous forme de liste : cliquez sur une partie pour la charger, et Arbre > Afficher la liste des parties PGN (Ctrl/Cmd+P) affiche de nouveau la liste. Les parties peuvent aussi venir directement de Lichess : voir "Lichess".
@@ -119,13 +113,13 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 * **Les choix du moteur.** Arbre > Jouer le choix du moteur joue son premier à son quatrième choix (F1 à F4). Analyse > Clics PV règle ce que fait un clic sur une ligne de l'infobox : rien, aller à sa position, ou l'ajouter à la partie comme variante.
 * **Parties et variantes.** Fichiers PGN, PGN ou FEN du presse-papiers, variantes de toute profondeur, et Chess960 (Fichier > Nouvelle partie 960, si le moteur le gère). Le menu Arbre revient à la ligne principale (Ctrl/Cmd+R), promeut une variante en ligne principale (Ctrl/Cmd+L) ou d'un niveau (Ctrl/Cmd+Up), et supprime le coup en cours avec sa suite (Ctrl/Cmd+Backspace) ou les autres lignes. La liste d'un fichier de plusieurs parties les présente par pages de 100. Une partie enregistrée garde les évaluations du moteur (`[%eval]`), qui reviennent sur le graphique et sur la barre d'évaluation quand vous la rouvrez.
 * **Jouer.** Jouer > Jouer contre un moteur... lance une nouvelle partie contre le moteur, à la force de votre choix : un Elo pour Stockfish et les autres moteurs qui ont ce réglage, et pour Maia, que joue Lc0 (voir "Jouer contre un moteur"). Jouer > Jouer cette couleur (F9) et Jouer > Démarrer auto-jeu (F11) partent de n'importe quelle position. Avec Lc0, Jouer > Température et Jouer > Décroissance temp. coups rendent ses coups moins prévisibles, au prix d'une partie de leur qualité, sans changer l'analyse.
-* **Moteurs.** Lc0 et Stockfish sont fournis avec Nibbler-NG (voir "Moteurs fournis"), et tout moteur UCI fonctionne : Moteur > Choisir moteur..., puis son exécutable. Nibbler-NG demande la limite de nœuds de chaque nouveau moteur (voir "Réglages par défaut plus sûrs"). Moteur > Choisir moteur connu... passe de l'un à l'autre de ceux que vous avez utilisés, chacun avec ses propres réglages (voir "Options des moteurs"). Pour Lc0, choisissez son réseau dans Moteur > Poids, sauf si Lc0 en trouve déjà un de lui-même. Moteur > Scripts personnalisés envoie au moteur des commandes à vous, et Moteur > Redémarrer moteur le redémarre.
+* **Moteurs.** Lc0 et Stockfish sont fournis avec Nibbler-NG (voir [Moteurs fournis](ENGINES.fr.md#moteurs-fournis) dans ENGINES.fr.md), et tout moteur UCI fonctionne : Moteur > Choisir moteur..., puis son exécutable. Nibbler-NG demande la limite de nœuds de chaque nouveau moteur (voir "Réglages par défaut plus sûrs"). Moteur > Choisir moteur connu... passe de l'un à l'autre de ceux que vous avez utilisés, chacun avec ses propres réglages (voir [Régler un moteur](ENGINES.fr.md#régler-un-moteur) dans ENGINES.fr.md). Pour Lc0, choisissez son réseau dans Moteur > Poids, sauf si Lc0 en trouve déjà un de lui-même. Moteur > Scripts personnalisés envoie au moteur des commandes à vous, et Moteur > Redémarrer moteur le redémarre.
 * **Tables de finales et livres.** Moteur > Choisir chemin Syzygy... (plusieurs dossiers peuvent être sélectionnés à la fois). Le livre d'ouverture de GNU Chess est fourni avec Nibbler-NG (voir "Livre d'ouverture fourni"), et Jouer > Utiliser bibliothèque Polyglot... et Jouer > Utiliser bibliothèque PGN... en chargent d'autres, jusqu'à Jouer > Limite profondeur bibliothèque, avec les flèches d'Affichage > Flèches fréquence bibliothèque. Jouer > Recharger la bibliothèque au démarrage recharge le dernier livre à chaque démarrage.
 * **Affichage.** Affichage > Retourner l'échiquier (Ctrl/Cmd+F), les coordonnées de l'échiquier (Affichage > Coordonnées), le type des flèches (Affichage > Type de flèche, F5 à F8) et les coups qui en reçoivent une (Affichage > Filtre flèches (Lc0) et Affichage > Filtre flèches (autres)), les seules flèches de la pièce sur laquelle vous cliquez (Affichage > Surbrillance pièce-clic), le coup réellement joué (Affichage > Toujours montrer le coup joué (si connu)), vos propres pièces (Affichage > Pièces > Choisir dossier pièces... : fichiers SVG ou PNG nommés comme `Q.png` pour une dame blanche et `_Q.png` pour une dame noire) et votre propre arrière-plan (Affichage > Arrière-plan > Choisir image d'arrière-plan...).
 * **Tailles.** Le menu Tailles règle l'échiquier (de 416 à 1280 pixels), les polices de l'infobox et de la liste des coups, les flèches et le graphique (0 le masque). Des valeurs plus fines se règlent dans `config.json` (voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages)).
 * **Lichess et données en ligne.** Fichier > Charger mes parties Lichess charge vos parties, vos études et vos problèmes Lichess, Fichier > Charger une partie Lichess du presse-papiers une seule partie à partir de son adresse, et Fichier > Charger le problème du jour Lichess le problème du jour de Lichess, avec la partie dont il est tiré : Nibbler-NG juge vos coups comme Lichess, sans moteur jusqu'à la fin, et Fichier > Afficher la solution du problème donne la solution (voir "Lichess"). Affichage > API en ligne ajoute à chaque coup de l'infobox une ligne tirée d'une base en ligne : l'évaluation de ChessDB.cn, comme `API: +0.35`, ou les résultats de l'explorateur d'ouvertures de Lichess, pour les parties des maîtres ou de tous ses joueurs. Les coups que le moteur n'a pas encore examinés sont classés selon ces données. Les recherches s'arrêtent après le coup 25, sauf si Affichage > Autoriser API après coup 25 est coché.
 * **Langues.** Le menu Langue (Language en anglais) propose 18 langues. En français, tous les menus sont traduits. Dans les autres langues, les entrées qui ne sont pas encore traduites restent en anglais. Les messages et les boîtes sont en anglais dans toutes les langues.
-* **Mises à jour.** Au démarrage, Nibbler-NG demande à GitHub si une nouvelle version est sortie, et propose alors d'ouvrir sa page (voir "Recherche d'une nouvelle version"). Il ne télécharge et n'installe jamais rien de lui-même : son seul téléchargement est celui des moteurs en plus, quand vous le demandez (voir "Moteurs en plus").
+* **Mises à jour.** Au démarrage, Nibbler-NG demande à GitHub si une nouvelle version est sortie, et propose alors d'ouvrir sa page (voir "Recherche d'une nouvelle version"). Il ne télécharge et n'installe jamais rien de lui-même : son seul téléchargement est celui des moteurs en plus, quand vous le demandez (voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md).
 * **Réglages.** Vos choix sont conservés d'un démarrage à l'autre. Dev > Afficher config.json et Dev > Afficher engines.json ouvrent le dossier où ils sont enregistrés, décrit dans [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages).
 * **Journaux.** Dev > Afficher journal erreurs affiche les messages du moteur et de Nibbler-NG. Dev > Journalisation > Utiliser fichier journal... écrit les échanges avec le moteur dans un fichier.
 
@@ -133,7 +127,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 
 Jouer > Jouer contre un moteur... ouvre une boîte qui demande trois choses, puis lance une nouvelle partie :
 
-1. **Quel moteur.** La boîte nomme le moteur en service. En dessous viennent les autres moteurs que Nibbler-NG connaît, ceux de Moteur > Choisir moteur connu... : cliquez sur l'un d'eux pour jouer contre lui à la place, et la boîte revient quand ce moteur est prêt. Quand l'un d'eux est Lc0, la liste commence par une ligne de plus, `Maia` : cliquez dessus pour jouer contre les réseaux Maia, que joue ce Lc0 (voir "Réseaux Maia fournis").
+1. **Quel moteur.** La boîte nomme le moteur en service. En dessous viennent les autres moteurs que Nibbler-NG connaît, ceux de Moteur > Choisir moteur connu... : cliquez sur l'un d'eux pour jouer contre lui à la place, et la boîte revient quand ce moteur est prêt. Quand l'un d'eux est Lc0, la liste commence par une ligne de plus, `Maia` : cliquez dessus pour jouer contre les réseaux Maia, que joue ce Lc0 (voir [Réseaux Maia fournis](ENGINES.fr.md#réseaux-maia-fournis) dans ENGINES.fr.md).
 2. **Quelle force.** Avec un moteur qui a un réglage d'Elo, comme Stockfish, tapez un Elo : la boîte donne le plus bas et le plus haut que ce moteur accepte, 1320 et 3190 pour Stockfish 19. Avec Maia, tapez un Elo de la même façon, de 1100 à 1900 : le plus proche des neuf réseaux joue. Tout autre moteur, Lc0 lui-même compris, joue à pleine force, et la boîte le dit.
 3. **Votre couleur.** Cliquez sur White (les Blancs), Black (les Noirs) ou Random (au hasard) : la partie commence aussitôt, sur un nouvel échiquier tourné de votre côté. Cancel, ou la touche Échap, ferme la boîte sans lancer de partie.
 
@@ -143,42 +137,19 @@ Jouer > Jouer contre un moteur... ouvre une boîte qui demande trois choses, pui
 * **Seulement pour la partie.** La force n'est jamais enregistrée dans les réglages du moteur. Avant toute autre recherche du moteur, comme Analyse > Démarrer ou Jouer > Démarrer auto-jeu, Nibbler-NG lui rend sa pleine force : une analyse ne vient jamais d'un moteur affaibli.
 * **Reprendre un coup.** Les flèches du clavier fonctionnent comme d'habitude, et le moteur cesse de jouer quand vous parcourez la partie. Jouer > Jouer cette couleur (F9) le fait rejouer, pour le camp qui a le trait, à la force de la partie. Cette force dure jusqu'à ce qu'une autre partie soit ouverte ou lancée.
 * **Un Elo est un repère approximatif.** Chaque moteur a sa propre échelle : le même nombre ne donne pas la même force à deux moteurs, et ce n'est pas un classement parmi des joueurs humains. Essayez, et gardez pour chaque moteur le nombre qui vous convient.
-* **D'autres moteurs.** Tout moteur qui a les deux réglages habituels pour cela, `UCI_LimitStrength` et `UCI_Elo`, reçoit le champ Elo avec ses propres bornes. Nibbler-NG en installe quatre quand vous les demandez, sous Windows et Linux : Arasan, Fairy-Stockfish, Gaia et Velvet (voir "Moteurs en plus"). Pour ajouter tout autre moteur, voir "D'autres moteurs".
+* **D'autres moteurs.** Tout moteur qui a les deux réglages habituels pour cela, `UCI_LimitStrength` et `UCI_Elo`, reçoit le champ Elo avec ses propres bornes. Nibbler-NG en installe quatre quand vous les demandez, sous Windows et Linux : Arasan, Fairy-Stockfish, Gaia et Velvet (voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md). Pour ajouter tout autre moteur, voir [D'autres moteurs](ENGINES.fr.md#dautres-moteurs) dans ENGINES.fr.md.
 * **Pour aller plus loin.** Nibbler-NG fait simple : ni profil de joueur, ni pendule, ni classement. Pour un programme complet de jeu et d'entraînement, avec de nombreux moteurs de tous niveaux, voyez [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **Plus de détails**, sur ce que le moteur reçoit et quand, le temps par coup et les limites : [Jouer contre un moteur](TECHNICAL.fr.md#jouer-contre-un-moteur) dans TECHNICAL.fr.md.
-
-### Options des moteurs
-
-Le menu Moteur couvre les réglages courants : threads, hash, MultiPV, chemin Syzygy, fichier de réseau (Lc0 WeightsFile, Stockfish EvalFile), backend et autres options de Lc0, comme Contempt et Score Type, et les limites. Moteur > Limite - normal est celle de l'analyse (Ctrl/Cmd+U pour illimitée), Moteur > Limite - auto-éval / jeu celle de l'analyse automatique et du jeu, en nœuds ou, avec Moteur > Limiter par temps au lieu des nœuds, en millisecondes. Une partie à la force que vous avez choisie a sa propre limite (voir "Jouer contre un moteur"). Pour un moteur classique comme Stockfish, réglez MultiPV sur 1, et réglez Threads et Hash (plus c'est grand, mieux c'est), pour obtenir la force maximale. Avec une carte graphique, 2 threads suffisent en général à Lc0, et davantage peut l'affaiblir.
-
-Toute autre option UCI se règle dans `engines.json` : voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages).
 
 ### Astuces
 
 * Un moteur perd une partie de ce qu'il a calculé quand la position change. Affichage > Afficher PV au survol (Ctrl/Cmd+D) permet de survoler une ligne du panneau de droite pour la voir jouée sur l'échiquier sans changer la position analysée. Vous pouvez arrêter le moteur pendant ce temps, pour que les lignes ne changent pas sous votre curseur.
-* Lc0 peut manquer de mémoire si une recherche dure trop longtemps. Fixez une limite de nœuds dans Moteur > Limite - normal, par exemple 10 000 000.
 
 ## À télécharger vous-même
 
 Nibbler-NG est fourni avec ce qu'il lui faut pour analyser et pour jouer. Ce qui suit fonctionne aussi avec lui, mais se télécharge à part.
 
-### D'autres moteurs
-
-Tout moteur UCI fonctionne : Moteur > Choisir moteur..., puis son exécutable. Nibbler-NG en installe quatre lui-même, quand vous les demandez (voir "Moteurs en plus"). Quelques autres moteurs libres, sous licence GPL v3 :
-
-* [Rodent IV](https://chessengeria.eu/post/final-rodent-review), dans sa version finale, pour Windows, Linux et macOS : ses personnalités jouent dans le style de joueurs célèbres (Tal, Morphy, Petrosian...)
-* [Texel](https://github.com/peterosterlund2/texel), prêt à l'emploi pour Windows et Linux
-* [Berserk](https://github.com/jhonnold/berserk), l'un des plus forts, prêt à l'emploi pour Windows
-
-Pour en trouver d'autres, la liste [CCRL](https://www.computerchess.org.uk/ccrl/4040/) classe les moteurs qu'elle a testés.
-
-### Réseaux et versions de Lc0
-
-Le Lc0 fourni tourne sur le processeur, comme celui que `install_lc0.sh` compile sous Linux. Le projet liste ses [meilleurs réseaux](https://lczero.org/play/networks/bestnets/) par taille : choisissez le plus grand que votre matériel supporte, sachant que seuls les moyens et les petits conviennent à un processeur, puis Moteur > Poids > Fichier poids Lc0... Avec une carte graphique, les [versions publiées de Lc0](https://github.com/LeelaChessZero/lc0/releases) proposent des versions Windows qui s'en servent : `gpu-nvidia-cuda` pour les cartes NVIDIA, et `onnx-dml` pour toute carte qui gère DirectX 12.
-
-### Tables de finales Syzygy
-
-[get-tablebases](https://github.com/deuza/get-tablebases), du mainteneur de Nibbler-NG, les télécharge depuis le miroir de Lichess, vérifie leur MD5 et reprend un téléchargement interrompu, avec un script pour PowerShell et un pour sh. Elles occupent 938 Mio jusqu'à 5 pièces, 150 Gio jusqu'à 6 pièces, et 16,87 Tio jusqu'à 7 pièces. Choisissez ensuite leur dossier dans Moteur > Choisir chemin Syzygy...
+D'autres moteurs, des réseaux pour Lc0 et les tables de finales Syzygy : voir [À télécharger vous-même](ENGINES.fr.md#à-télécharger-vous-même) dans ENGINES.fr.md.
 
 ### D'autres livres d'ouverture
 
@@ -273,54 +244,13 @@ Affichage > API en ligne propose Aucun (par défaut), Évals ChessDB.cn, Résult
 
 Ce ne sont pas des fonctionnalités que l'on active : ils fixent ce avec quoi démarre une nouvelle installation, ou un nouveau moteur. Les valeurs que vous avez déjà ne sont pas modifiées.
 
-**Un nouveau moteur ne lance pas de recherche sans fin.** Un nouveau moteur démarre avec une limite de 1 nœud, de sorte que sa première recherche s'arrête aussitôt au lieu d'occuper le processeur jusqu'à ce que vous l'arrêtiez. Nibbler-NG vous demande la limite dès que vous ajoutez le moteur (Moteur > Choisir moteur...), et, au premier lancement, pour chacun des moteurs qu'il fournit (voir "Moteurs fournis") : cliquez sur une valeur, ou sur Unlimited pour une recherche qui ne s'arrête jamais d'elle-même. Votre choix est enregistré aussitôt. Si vous fermez la boîte sans choisir (Échap), la limite reste à 1. Vous pouvez la modifier à tout moment dans Moteur > Limite - normal. Un moteur déjà présent dans `engines.json` garde sa limite.
+**Un nouveau moteur ne lance pas de recherche sans fin.** Un nouveau moteur démarre avec une limite de 1 nœud, de sorte que sa première recherche s'arrête aussitôt au lieu d'occuper le processeur jusqu'à ce que vous l'arrêtiez. Nibbler-NG vous demande la limite dès que vous ajoutez le moteur (Moteur > Choisir moteur...), et, au premier lancement, pour chacun des moteurs qu'il fournit (voir [Moteurs fournis](ENGINES.fr.md#moteurs-fournis) dans ENGINES.fr.md) : cliquez sur une valeur, ou sur Unlimited pour une recherche qui ne s'arrête jamais d'elle-même. Votre choix est enregistré aussitôt. Si vous fermez la boîte sans choisir (Échap), la limite reste à 1. Vous pouvez la modifier à tout moment dans Moteur > Limite - normal. Un moteur déjà présent dans `engines.json` garde sa limite.
 
 **L'accélération matérielle de l'interface est désactivée sur une nouvelle installation**, afin que Nibbler-NG puisse être lancé et utilisé d'emblée sur de petites machines : la fenêtre est dessinée sans accélération matérielle (les moteurs ne sont pas concernés). Pour l'utiliser, décochez Dev > Désactiver accélération matérielle GUI, puis relancez Nibbler-NG.
 
-## Moteurs fournis
+## Moteurs
 
-Les archives Windows et Linux contiennent des moteurs, pour que Nibbler-NG puisse analyser dès son démarrage. Ce sont les versions officielles, inchangées, choisies parmi les moins exigeantes : n'importe quel processeur x64, sans carte graphique.
-
-| Archive | Moteurs | Dans le dossier `engines` |
-| --- | --- | --- |
-| Windows | Lc0 0.32.1, version CPU (DNNL), avec le réseau 791556, et Stockfish 19 | `lc0`, `stockfish` |
-| Linux | Stockfish 19 | `stockfish` |
-
-* **Premier lancement.** Tant qu'aucun moteur n'a été choisi, Nibbler-NG démarre le premier moteur de cette liste qui peut fonctionner : Lc0 sous Windows, Stockfish sous Linux. Il demande ensuite la limite de nœuds de chaque moteur de la liste qui peut fonctionner, une boîte par moteur, en commençant par celui qu'il a démarré (voir "Réglages par défaut plus sûrs") : il vous suffit ensuite d'en choisir un dans Moteur > Choisir moteur connu..., où chacun figure avec son nom et son dossier. Un moteur que vous avez choisi n'est jamais remplacé.
-* **Lc0 sous Windows** a besoin du Microsoft Visual C++ Redistributable (x64). Sans lui, Nibbler-NG démarre Stockfish à la place et indique les fichiers manquants. Microsoft le propose sur sa [page de téléchargement](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), dont le lien permanent vers la dernière version x64 est <https://aka.ms/vc14/vc_redist.x64.exe>. Une fois qu'il est installé, choisissez Lc0 dans Moteur > Choisir moteur connu... Une version plus ancienne du Redistributable peut être trop ancienne pour Lc0 : si Lc0 ne démarre toujours pas, installez la plus récente depuis la même page.
-* **Stockfish sous Linux** a besoin de glibc 2.35 ou plus récente (`ldd --version` affiche la vôtre).
-* **Lc0 sous Linux.** Le projet Lc0 ne publie aucune version pour Linux, et Debian n'en a pas de paquet : aucun Lc0 n'est fourni dans l'archive Linux. `bash files/scripts/install_lc0.sh`, depuis un clone de ce dépôt, compile Lc0 0.32.1 sur votre ordinateur en quelques minutes, et le range dans votre dossier de réglages, dans `~/.config/Nibbler-NG/lc0`, avec le réseau 791556. À son lancement suivant, Nibbler-NG l'affiche dans Moteur > Choisir moteur connu..., et `Maia` dans la boîte de Jouer > Jouer contre un moteur... (voir "Réseaux Maia fournis"). Lancez le script depuis votre compte, pas en root. Il n'installe aucun paquet : il dit lesquels manquent, et sous Debian ou Ubuntu root les installe tous avec `apt install git g++ meson ninja-build libopenblas-dev zlib1g-dev curl`. Pour un réseau plus fort, voir "Réseaux et versions de Lc0".
-* **Vos propres moteurs et réseaux** fonctionnent aussi : Moteur > Choisir moteur... et Moteur > Poids. Dans Moteur > Choisir moteur connu..., un clic droit retire les réglages d'un moteur fourni avec Nibbler-NG, comme pour tout autre moteur, mais ce moteur reste dans la liste.
-* **macOS.** Aucun moteur n'est fourni avec la version macOS. Si [Homebrew](https://brew.sh/) a installé Lc0 ou Stockfish (`brew install lc0 stockfish`), Nibbler-NG le démarre au premier lancement, Lc0 d'abord, et affiche les deux dans Moteur > Choisir moteur connu... Sans eux, Nibbler-NG démarre sans moteur : choisissez-en un avec Moteur > Choisir moteur...
-* **Plus de détails**, sur le premier lancement, le dossier `engines`, les mises à jour, Homebrew, les licences et les sources, et la provenance : [Moteurs fournis](TECHNICAL.fr.md#moteurs-fournis) dans TECHNICAL.fr.md.
-
-## Moteurs en plus
-
-Sous Windows et sous Linux, Nibbler-NG peut installer quatre moteurs de plus. Tous les quatre sont des logiciels libres et ont un réglage d'Elo : chacun est donc un adversaire de plus pour Jouer > Jouer contre un moteur... Ce sont les versions officielles, inchangées, pour n'importe quel processeur x64. Ils ne sont pas dans l'archive de Nibbler-NG, qui reste plus légère pour ceux qui n'en veulent pas : chaque version en propose une archive pour Windows et une pour Linux, d'environ 185 Mo chacune.
-
-| Moteur | Réglage d'Elo | À un Elo choisi | À savoir |
-| --- | --- | --- | --- |
-| [Arasan](https://www.arasanchess.org/) 26.1 | 1000 à 3450 | Prend à peu près sa seconde par coup | Nibbler-NG le limite au temps : le nombre de sa limite est en millisecondes, pas en nœuds. Son propre livre d'ouverture est coupé, pour qu'il analyse aussi les ouvertures |
-| [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) 14 | 500 à 2850 | Prend sa seconde par coup | Un Stockfish de 2021 qui joue aussi des variantes des échecs, avec un plancher plus bas que Stockfish |
-| [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 à 2640 | Répond aussitôt | Sous Linux, demande la bibliothèque de son ALSA (`libasound.so.2`), présente sur un poste de bureau |
-| [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 à 3000 | Répond aussitôt | |
-
-Pour les installer :
-
-1. **Choisissez Moteur > Installer les moteurs en plus...** Une boîte nomme les quatre moteurs et dit ce qui serait téléchargé, d'où, et dans quel dossier. Rien n'est téléchargé avant votre clic.
-2. **Cliquez sur Download and install.** Nibbler-NG télécharge l'archive de votre plateforme depuis la release de votre version, sur GitHub, et montre où il en est. Il vérifie ensuite que le fichier est exactement celui avec lequel cette version a été construite, puis l'extrait. Un fichier qui échoue à ce contrôle est supprimé, et rien n'en est utilisé. Cancel arrête à tout moment, et rien n'est changé.
-3. **C'est tout.** Sans relance, les quatre moteurs sont dans Moteur > Choisir moteur connu... et dans la boîte de Jouer > Jouer contre un moteur... La première fois que vous en choisissez un, Nibbler-NG demande sa limite de nœuds, comme pour tout nouveau moteur.
-
-À savoir :
-
-* **Où ils vont.** Dans le dossier `engines` de votre dossier de réglages : `%APPDATA%\Nibbler-NG\engines` sous Windows, `~/.config/Nibbler-NG/engines` sous Linux. Aucun droit d'administrateur n'est nécessaire, et chaque utilisateur de l'ordinateur installe les siens.
-* **Rien à régler.** Chaque moteur indique à Nibbler-NG l'Elo le plus bas et le plus haut qu'il accepte, et la boîte de la partie les affiche.
-* **Un Elo est un repère approximatif.** Chacun de ces moteurs a sa propre échelle (voir "Jouer contre un moteur").
-* **Une nouvelle version de Nibbler-NG** retrouve les moteurs en plus déjà installés, puisqu'ils sont dans votre dossier de réglages. Si elle vient avec d'autres versions de ces moteurs, la boîte de Moteur > Installer les moteurs en plus... le dit, et Download and install les remplace.
-* **À la main.** Les mêmes archives sont jointes à chaque version : `nibbler-ng-4.1.0-engines-windows.zip` et `nibbler-ng-4.1.0-engines-linux.tar.gz`. Extraite dans le dossier de Nibbler-NG, celui qui contient `nibbler-ng.exe` ou `nibbler-ng`, une archive donne les quatre mêmes moteurs au démarrage suivant, à tous les utilisateurs de cette installation. Sous Linux : `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`, ou `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng` après `install.sh` pour tous les utilisateurs. `install.sh` remplace le dossier de l'installation précédente, avec les moteurs qui y ont été extraits.
-* **Pour retirer un moteur**, faites un clic droit sur lui dans Moteur > Choisir moteur connu..., ce qui retire ses réglages, puis supprimez son dossier dans `engines`. Pour retirer les quatre, faites de même pour chacun, puis supprimez le dossier `engines` de votre dossier de réglages.
-* **macOS.** Il n'y a pas d'archive de ce genre pour macOS, ni d'entrée de ce genre dans le menu Moteur.
-* **Plus de détails**, sur le choix de ces quatre moteurs, leurs licences et leurs sources, leurs réglages, le téléchargement et son contrôle, et ce que nous en avons vu : [Moteurs en plus](TECHNICAL.fr.md#moteurs-en-plus) dans TECHNICAL.fr.md.
+L'archive Windows contient Lc0 et Stockfish, l'archive Linux Stockfish, et sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Sous macOS, Nibbler-NG utilise les Lc0 et Stockfish de Homebrew. Sous Windows et Linux, Moteur > Installer les moteurs en plus... ajoute quatre moteurs contre lesquels jouer, à l'Elo de votre choix. Sous macOS, Homebrew en propose un, Fairy-Stockfish. Et avec les neuf réseaux Maia fournis avec Nibbler-NG, Lc0 joue comme des joueurs de Lichess classés de 1100 à 1900. Ce qu'est chaque moteur, comment l'installer et le régler, et ce que vous pouvez ajouter : [ENGINES.fr.md](ENGINES.fr.md).
 
 ## Livre d'ouverture fourni
 
@@ -333,29 +263,17 @@ Nibbler-NG est fourni avec le livre d'ouverture de [GNU Chess](https://www.gnu.o
 * **Une nouvelle installation.** Nibbler-NG retient que vous utilisez le livre fourni, pas l'emplacement de son fichier : il le retrouve donc dans le dossier d'une nouvelle installation.
 * **Plus de détails**, sur le fichier, sa provenance et sa vérification : [Livre d'ouverture fourni](TECHNICAL.fr.md#livre-douverture-fourni) dans TECHNICAL.fr.md.
 
-## Réseaux Maia fournis
-
-Nibbler-NG est fourni avec les neuf réseaux de [Maia](https://maiachess.com), un projet de l'université de Toronto. Ce sont des réseaux pour Lc0, chacun entraîné sur les parties de joueurs de Lichess d'un même classement, de 1100 à 1900, pour jouer comme ces joueurs. Jouer > Jouer contre un moteur... les liste comme un moteur de plus, `Maia`, quand Nibbler-NG connaît un Lc0 (voir "Jouer contre un moteur").
-
-* **Quel Lc0.** Lc0 0.31 ou plus récent, dans un fichier dont le nom contient `lc0` : celui qui est fourni sous Windows, celui de Homebrew sous macOS, ou sous Linux, où aucun Lc0 n'est fourni avec Nibbler-NG, celui que `install_lc0.sh` compile (voir "Moteurs fournis"), ou le vôtre. Avec un Lc0 plus ancien, la boîte le dit après le clic sur `Maia`.
-* **Quel réseau.** Il y a un réseau par centaine, de 1100 à 1900, et le plus proche de l'Elo que vous tapez joue : 1240 donne le réseau 1200, 1250 le réseau 1300. La barre d'état le nomme.
-* **Comment ils jouent.** Sans aucune recherche, comme leurs auteurs les utilisent : un réseau donne son coup aussitôt, et toujours le même coup dans la même position. Le livre d'ouverture varie ses premiers coups, et Jouer > Température les suivants.
-* **Une étiquette, pas un classement.** Le nombre d'un réseau est le classement des joueurs dont il a appris, pas son propre classement. Sur Lichess, en décembre 2026, le bot qui joue le réseau 1100 était classé vers 1500 en blitz et en rapide, et celui qui joue le réseau 1900 entre 1600 et 1800.
-* **Votre réseau reste le vôtre.** Un réseau Maia n'est donné à Lc0 que pour les coups de la partie. Avant toute analyse, Lc0 retrouve son propre réseau, celui que vous avez choisi dans Moteur > Poids ou celui qu'il trouve de lui-même, et aucun réseau Maia n'est jamais enregistré dans ses réglages.
-* **Licence et auteurs.** Les réseaux sont des logiciels libres sous licence GPL v3, comme Nibbler-NG. Ils sont l'œuvre de Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg et Ashton Anderson, qui les publient dans le dépôt [maia-chess](https://github.com/CSSLab/maia-chess).
-* **Plus de détails**, sur les fichiers, leur provenance et leur vérification : [Réseaux Maia fournis](TECHNICAL.fr.md#réseaux-maia-fournis) dans TECHNICAL.fr.md.
-
 ## Crédits
 
 Questions, signalements de bogues et suggestions : <github@deuza.net>.
 
 Nibbler-NG est initialement un fork de [Nibbler](https://github.com/rooklift/nibbler), créé par rooklift, dont il partage la licence GPL-3.0. Nibbler-NG est développé par DeuZa.
 
-Les moteurs fournis avec Nibbler-NG sont l'œuvre de leurs propres projets, sous leurs propres licences (voir [Moteurs fournis](TECHNICAL.fr.md#moteurs-fournis)) : Lc0 par le projet Leela Chess Zero, Stockfish par les développeurs de Stockfish.
+Les moteurs fournis avec Nibbler-NG sont l'œuvre de leurs propres projets, sous leurs propres licences (voir [Moteurs fournis](ENGINES.fr.md#moteurs-fournis)) : Lc0 par le projet Leela Chess Zero, Stockfish par les développeurs de Stockfish.
 
 Le livre d'ouverture fourni avec Nibbler-NG est celui de GNU Chess, constitué par Stuart Cracraft et Simon Waters, dans le domaine public (voir [Livre d'ouverture fourni](TECHNICAL.fr.md#livre-douverture-fourni)).
 
-Les réseaux Maia fournis avec Nibbler-NG sont l'œuvre de Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg et Ashton Anderson, sous licence GPL-3.0 (voir [Réseaux Maia fournis](TECHNICAL.fr.md#réseaux-maia-fournis)).
+Les réseaux Maia fournis avec Nibbler-NG sont l'œuvre de Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg et Ashton Anderson, sous licence GPL-3.0 (voir [Réseaux Maia fournis](ENGINES.fr.md#réseaux-maia-fournis)).
 
 Les pièces viennent de Lichess ([lichess.org](https://lichess.org)). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 
