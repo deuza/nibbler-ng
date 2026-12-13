@@ -191,6 +191,9 @@ linux_engines=nibbler-ng-$version-engines-linux
 # names them too, so each of its entries must exist in one of the two folders,
 # each extra engine must be named by it, and its entry must say "extra": true,
 # which is how Nibbler-NG tells an extra engine from one that comes with it.
+# An entry that says "built": true is the exception: no archive holds its
+# engine, which a script builds on the computer of the user (install_lc0.sh),
+# so it must be in neither folder.
 for group in windows-extra linux-extra windows linux; do
 	platform=${group%-extra}
 	if [ "$group" = "$platform" ]; then
@@ -268,7 +271,11 @@ else:
 	python3 -I -c 'import json, os, sys
 folder, extra = sys.argv[1], sys.argv[2]
 entries = json.load(open(os.path.join(folder, "engines.json")))
-keys = [key for key in entries if not os.path.isabs(key)]
+built = [key for key in entries if entries[key].get("built") is True]
+for key in built:
+    if os.path.isabs(key) or entries[key].get("extra") is True or os.path.isfile(os.path.join(folder, key)) or os.path.isfile(os.path.join(extra, key)):
+        sys.exit("engines.json: the field built of " + key + " is for an engine that no archive holds, under a relative path")
+keys = [key for key in entries if not os.path.isabs(key) and key not in built]
 for key in keys:
     if not os.path.isfile(os.path.join(folder, key)) and not os.path.isfile(os.path.join(extra, key)):
         sys.exit("engines.json names " + key + ", which is neither in " + folder + " nor in " + extra)
