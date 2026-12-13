@@ -2041,13 +2041,14 @@ let hub_props = {
 		// engine_start() clears the log. The node limit of each other engine that can run is then asked, one box per
 		// engine, after the box of the engine started, so that they are ready when chosen (see show_next_node_limit_chooser()).
 		// An extra engine is left alone: it is neither started here nor asked about, and gets its box when first chosen.
+		// So is an engine that the user built with a script of Nibbler-NG.
 
 		let skipped = [];
 		let tried = false;
 		let started = false;
 
 		for (let o of bundled_engines.list()) {
-			if (o.extra) {
+			if (o.extra || o.built) {
 				continue;
 			}
 			if (bundled_engines.missing_files(o.filepath).length > 0) {

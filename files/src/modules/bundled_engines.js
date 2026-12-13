@@ -4,7 +4,7 @@
 //
 // The folder "engines" holds an engines.json in the format of the one in the settings folder: each key is the path of
 // an executable, each value its entry (args, options, node limits...). A relative key is a path inside the folder, an
-// absolute key is used as it is (the macOS file lists the usual places of Homebrew). Three fields exist only in this
+// absolute key is used as it is (the macOS file lists the usual places of Homebrew). Four fields exist only in this
 // file, and are never copied to the settings:
 //
 //		"name"			shown next to the engine in Engine > Choose known engine...
@@ -12,11 +12,17 @@
 //						engine or in System32, or else Nibbler does not start the engine and says why.
 //		"extra"			true for an extra engine: one that is not in the archive of Nibbler-NG, but in the archive of
 //						extra engines of the same release.
+//		"built"			true for an engine that no archive holds: a script of Nibbler-NG builds it on the computer of
+//						the user (install_lc0.sh, on Linux).
 //
 // An extra engine is looked for in two places: the folder "engines" above, where its archive can be unpacked by hand,
 // then the folder "engines" of the settings folder, where Engine > Install the extra engines... puts it (see
 // extra_engines.js). It is never started by itself and its node limit is not asked on the first start: it gets its
 // entry, and its node limit box, the first time it is chosen.
+//
+// A built engine has one place: its key is a path inside the settings folder itself, where the script puts it, since
+// Engine > Install the extra engines... replaces the whole folder "engines" of the settings folder. Like an extra
+// engine, it is never started by itself, and gets its node limit box the first time it is chosen.
 //
 // The folder is next to the executable on Windows and Linux, and in the Resources folder of the application on macOS:
 // main.js passes its path in the query. Only the engines whose executable exists are listed, in the order of the file.
@@ -39,7 +45,11 @@ exports.dirpath = (global.location && querystring.parse(global.location.search.s
 exports.user_dirpath = (global.location && querystring.parse(global.location.search.slice(1))["user_data_path"]) ?
 		path.join(querystring.parse(global.location.search.slice(1))["user_data_path"], "engines") : "";
 
-let manifest = null;		// Array of {filepath, alt, name, requires, extra, entry}, made once by read_manifest().
+// The settings folder itself, where a built engine is.
+
+exports.settings_dirpath = (global.location && querystring.parse(global.location.search.slice(1))["user_data_path"]) || "";
+
+let manifest = null;		// Array of {filepath, alt, name, requires, extra, built, entry}, made once by read_manifest().
 
 function read_manifest() {
 
@@ -80,15 +90,22 @@ function read_manifest() {
 		delete entry.name;
 		delete entry.requires;
 		delete entry.extra;
+		delete entry.built;
 
 		let extra = value.extra === true;
+		let built = value.built === true;
+
+		if (built && (!exports.settings_dirpath || path.isAbsolute(key))) {
+			continue;												// A built engine is in the settings folder, or nowhere.
+		}
 
 		manifest.push({
-			filepath: path.resolve(exports.dirpath, key),			// An absolute key stays as it is.
+			filepath: path.resolve(built ? exports.settings_dirpath : exports.dirpath, key),		// An absolute key stays as it is.
 			alt: (extra && exports.user_dirpath && !path.isAbsolute(key)) ? path.resolve(exports.user_dirpath, key) : "",
 			name: typeof value.name === "string" ? value.name : "",
 			requires: Array.isArray(value.requires) ? value.requires.filter(s => typeof s === "string") : [],
 			extra: extra,
+			built: built,
 			entry: entry,
 		});
 	}
