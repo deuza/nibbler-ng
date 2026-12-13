@@ -166,6 +166,7 @@ let translations = {
 		"Engine": "Moteur",
 			"Choose engine...": "Choisir moteur...",
 			"Choose known engine...": "Choisir moteur connu...",
+			"Install the extra engines...": "Installer les moteurs en plus...",
 			"Weights": "Poids",
 				"Lc0 WeightsFile...": "Fichier poids Lc0...",
 				"Stockfish EvalFile...": "Fichier éval Stockfish...",

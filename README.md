@@ -29,6 +29,7 @@ This README explains how to install and use Nibbler-NG. Its technical details (t
 
 * [Installation](#installation)
   * [Your Lichess API token (optional)](#your-lichess-api-token-optional)
+  * [Uninstalling Nibbler-NG](#uninstalling-nibbler-ng)
 * [Using Nibbler-NG](#using-nibbler-ng)
   * [First steps](#first-steps)
   * [What Nibbler-NG can do](#what-nibbler-ng-can-do)
@@ -66,7 +67,7 @@ The archives are attached to each release, in the [Releases](https://github.com/
 * **Linux**: `nibbler-ng-4.1.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.1.0-linux.tar.gz` and run `nibbler-ng-4.1.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it with a menu entry, as you choose for all the users of the computer (in `/opt/nibbler-ng`, with `sudo`) or for you only (in `~/.local/share/nibbler-ng`). Run it, and Nibbler-NG, from your own account, not as root (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 * **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler-NG.app` on your Mac from the sources of the release and from the official Electron, then puts it, with a link to this repository, as you choose in `/Applications/Nibbler-NG` for all the users of the Mac, with `sudo`, or in `~/Applications/Nibbler-NG` for you only (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 
-The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler-NG uses the Lc0 and Stockfish of Homebrew if they are installed. See "Engines included". For Windows and Linux, each release also has an archive of four more engines to play against: see "Extra engines".
+The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine, but Nibbler-NG uses the Lc0 and Stockfish of Homebrew if they are installed. See "Engines included". On Windows and Linux, Nibbler-NG can also install four more engines to play against, when you ask for them: see "Extra engines".
 
 Nibbler-NG is built on Electron 45.7.0, a version that is still supported, and needs a 64-bit system: Windows 10 or later, macOS 13 (Ventura) or later, or Linux. The Windows and Linux archives are built for x64 processors. See [A current Electron](TECHNICAL.md#a-current-electron).
 
@@ -80,6 +81,19 @@ Load my Lichess games needs a personal API token of Lichess, and the opening exp
 * [Token with the two permissions already ticked](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), for Studies and Puzzles as well
 
 Copy it, paste it in Display > Online API > Set Lichess API token, then click Save. Keep it as secret as a password. All the details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
+
+### Uninstalling Nibbler-NG
+
+Nibbler-NG has no uninstaller and needs none: it is in two folders. One is the folder it was installed in. The other is the settings folder of your account, which holds your settings, your Lichess API token if you saved one, and the extra engines if you installed them (see "Extra engines"). Close Nibbler-NG, then delete both.
+
+* **Windows.** Delete the folder that you extracted the archive into, `nibbler-ng-4.1.0-windows`, and any shortcut that you made to it. Then type `%APPDATA%` in the address bar of the File Explorer and delete the folder `Nibbler-NG` there. Nibbler-NG was never installed in the sense of Windows: it is not in its list of installed applications.
+* **Linux, archive extracted by hand.** Delete its folder, `nibbler-ng-4.1.0-linux`, then the settings folder: `rm -r ~/.config/Nibbler-NG`.
+* **Linux, after `install.sh` for all the users.** `sudo rm -r /opt/nibbler-ng /usr/local/bin/nibbler-ng /usr/local/share/applications/nibbler-ng.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler-ng.png /usr/local/share/icons/hicolor/scalable/apps/nibbler-ng.svg`, then, for each user, `rm -r ~/.config/Nibbler-NG`.
+* **Linux, after `install.sh` for you only.** `rm -r ~/.local/share/nibbler-ng ~/.local/bin/nibbler-ng ~/.local/share/applications/nibbler-ng.desktop ~/.local/share/icons/hicolor/512x512/apps/nibbler-ng.png ~/.local/share/icons/hicolor/scalable/apps/nibbler-ng.svg ~/.config/Nibbler-NG`.
+* **macOS.** Move the folder `Nibbler-NG` of `/Applications`, or of `~/Applications`, to the Trash. Then, in the Finder, choose Go > Go to Folder..., type `~/Library/Application Support`, and move its folder `Nibbler-NG` to the Trash. macOS itself may keep small files about the application, such as the place of its window, which can go to the Trash too: `~/Library/Preferences/com.deuza.nibbler-ng.plist` and `~/Library/Saved Application State/com.deuza.nibbler-ng.savedState`.
+* **A shared computer.** Each account that has started Nibbler-NG has its own settings folder: each user deletes theirs.
+* **What is not Nibbler-NG's stays**: the networks, tablebases and books that you downloaded yourself, the PGN files that you saved and, on macOS, the engines of Homebrew (`brew uninstall lc0 stockfish` removes them). A Lichess API token stays valid on Lichess: delete it there too, in the list of your tokens (`https://lichess.org/account/oauth/token`).
+* **To keep your settings** for another time, copy `config.json` and `engines.json` out of the settings folder before you delete it.
 
 ## Using Nibbler-NG
 
@@ -111,7 +125,7 @@ The menu names below are those of the English menus, which are the default.
 * **Sizes.** The Sizes menu sets the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
 * **Lichess and online data.** File > Load my Lichess games loads your Lichess games, studies and puzzles, File > Load Lichess game from clipboard a single game from its address, and File > Load Lichess puzzle of the day the puzzle of the day of Lichess, with the game it comes from: Nibbler-NG judges your moves as Lichess does, with no engine until the end, and File > Show puzzle solution gives the solution (see "Lichess"). Display > Online API adds to each move of the infobox a line from an online database: the evaluation of ChessDB.cn, such as `API: +0.35`, or the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop after move 25, unless Display > Allow API after move 25 is ticked.
 * **Languages.** The Language menu offers 18 languages. In French, all the menus are translated. In the other languages, the entries that are not translated yet stay in English. The messages and boxes are in English in every language.
-* **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself.
+* **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself: its only download is the one of the extra engines, when you ask for it (see "Extra engines").
 * **Settings.** Your choices are kept from one start to the next. Dev > Show config.json and Dev > Show engines.json open the folder where they are saved, described in [Settings files](TECHNICAL.md#settings-files).
 * **Logs.** Dev > Show error log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file.
 
@@ -129,7 +143,7 @@ Good to know:
 * **Only for the game.** The strength is never saved in the settings of the engine. Before anything else that makes the engine search, such as Analysis > Go or Play > Start self-play, Nibbler-NG gives it back its full strength: an analysis never comes from a weakened engine.
 * **Taking a move back.** The arrow keys work as usual, and the engine stops playing when you move through the game. Play > Play this colour (F9) makes it play again, for the side to move, at the strength of the game. That strength lasts until another game is opened or started.
 * **An Elo is a rough guide.** Each engine has its own scale: the same number does not make two engines equally strong, and it is not a rating among people. Try, and keep for each engine the number that suits you.
-* **Other engines.** Any engine that has the two usual settings for this, `UCI_LimitStrength` and `UCI_Elo`, gets the Elo field with its own bounds. Four of them are ready to add, for Windows and Linux: Arasan, Fairy-Stockfish, Gaia and Velvet (see "Extra engines"). To add any other engine, see "Other engines".
+* **Other engines.** Any engine that has the two usual settings for this, `UCI_LimitStrength` and `UCI_Elo`, gets the Elo field with its own bounds. Nibbler-NG installs four of them when you ask for them, on Windows and Linux: Arasan, Fairy-Stockfish, Gaia and Velvet (see "Extra engines"). To add any other engine, see "Other engines".
 * **For more.** Nibbler-NG keeps this simple: no profile of yours, no clock, no rating. For a complete program to play and train, with many engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **More details**, on what the engine is sent and when, the time per move and the limits: [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md.
 
@@ -150,7 +164,7 @@ Nibbler-NG comes with what it needs to analyse and to play. These work with it t
 
 ### Other engines
 
-Any UCI engine works: Engine > Choose engine..., then its executable. Four come ready to add, in an archive of each release (see "Extra engines"). A few other free ones, under the GPL v3 licence:
+Any UCI engine works: Engine > Choose engine..., then its executable. Nibbler-NG installs four of them itself, when you ask for them (see "Extra engines"). A few other free ones, under the GPL v3 licence:
 
 * [Rodent IV](https://chessengeria.eu/post/final-rodent-review), in its final version, for Windows, Linux and macOS: its personalities play in the style of famous players (Tal, Morphy, Petrosian...)
 * [Texel](https://github.com/peterosterlund2/texel), ready-built for Windows and Linux
@@ -281,7 +295,7 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 
 ## Extra engines
 
-For Windows and for Linux, each release also has an archive of four more engines. All four are free software and have an Elo setting, so each is one more opponent for Play > Play against an engine... They are the official builds, unchanged, for any x64 processor.
+On Windows and on Linux, Nibbler-NG can install four more engines. All four are free software and have an Elo setting, so each is one more opponent for Play > Play against an engine... They are the official builds, unchanged, for any x64 processor. They are not in the archive of Nibbler-NG, which stays lighter for those who do not want them: each release has an archive of them for Windows and one for Linux, about 185 MB each.
 
 | Engine | Elo setting | At a chosen Elo | Good to know |
 | --- | --- | --- | --- |
@@ -290,22 +304,22 @@ For Windows and for Linux, each release also has an archive of four more engines
 | [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 to 2640 | Answers at once | On Linux, needs the ALSA sound library (`libasound.so.2`), which a desktop has |
 | [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 to 3000 | Answers at once | |
 
-To add them:
+To install them:
 
-1. **Download** the archive of your platform, from the same release as your Nibbler-NG: `nibbler-ng-4.1.0-engines-windows.zip` or `nibbler-ng-4.1.0-engines-linux.tar.gz`, about 185 MB each.
-2. **Unpack it into the folder of Nibbler-NG**, the one that holds `nibbler-ng.exe` or `nibbler-ng`. The archive holds a single folder, `engines`, whose content joins the `engines` folder that is already there.
-   * **Windows**: extract the zip into that folder, `nibbler-ng-4.1.0-windows`.
-   * **Linux**: `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`. After `install.sh`, the folder is `~/.local/share/nibbler-ng` for you only, or `/opt/nibbler-ng` for all the users: `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng`.
-3. **Start Nibbler-NG again.** The four engines are now in Engine > Choose known engine... and in the box of Play > Play against an engine... The first time you choose one, Nibbler-NG asks for its node limit, as for any new engine.
+1. **Choose Engine > Install the extra engines...** A box names the four engines and says what would be downloaded, from where, and into which folder. Nothing is downloaded before you click.
+2. **Click Download and install.** Nibbler-NG downloads the archive of your platform from the release of your version, on GitHub, and shows how far it is. It then checks that the file is exactly the one this version was built with, and unpacks it. A file that fails this check is deleted, and nothing of it is used. Cancel stops at any moment, and nothing is changed.
+3. **That is all.** Without a restart, the four engines are in Engine > Choose known engine... and in the box of Play > Play against an engine... The first time you choose one, Nibbler-NG asks for its node limit, as for any new engine.
 
 Good to know:
 
+* **Where they go.** Into the folder `engines` of your settings folder: `%APPDATA%\Nibbler-NG\engines` on Windows, `~/.config/Nibbler-NG/engines` on Linux. No administrator right is needed, and each user of the computer installs their own.
 * **Nothing to set.** Each engine tells Nibbler-NG the lowest and the highest Elo it accepts, and the box of the game shows them.
 * **An Elo is a rough guide.** Each of these engines has its own scale (see "Play against an engine").
-* **A new version of Nibbler-NG** comes with its own archive of extra engines: unpack that one into the new folder. `install.sh` replaces the folder of the earlier installation, extra engines included.
-* **To remove an engine**, right-click it in Engine > Choose known engine..., which removes its settings, then delete its folder in `engines`.
-* **macOS.** There is no such archive for macOS.
-* **More details**, on why these four, their licences and sources, their settings, and what we saw of them: [Extra engines](TECHNICAL.md#extra-engines) in TECHNICAL.md.
+* **A new version of Nibbler-NG** finds the extra engines already installed, since they are in your settings folder. If it comes with other versions of these engines, the box of Engine > Install the extra engines... says so, and Download and install replaces them.
+* **By hand.** The same archives are attached to each release: `nibbler-ng-4.1.0-engines-windows.zip` and `nibbler-ng-4.1.0-engines-linux.tar.gz`. Unpacked into the folder of Nibbler-NG, the one that holds `nibbler-ng.exe` or `nibbler-ng`, an archive gives the same four engines at the next start, to all the users of that installation. On Linux: `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`, or `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng` after `install.sh` for all the users. `install.sh` replaces the folder of the earlier installation, with the engines unpacked there.
+* **To remove an engine**, right-click it in Engine > Choose known engine..., which removes its settings, then delete its folder in `engines`. To remove the four, do the same for each, then delete the folder `engines` of your settings folder.
+* **macOS.** There is no such archive for macOS, and no such entry in the Engine menu.
+* **More details**, on why these four, their licences and sources, their settings, the download and its check, and what we saw of them: [Extra engines](TECHNICAL.md#extra-engines) in TECHNICAL.md.
 
 ## Opening book included
 

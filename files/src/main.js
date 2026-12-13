@@ -31,6 +31,7 @@ if (config.disable_hw_accel) {
 const alert = require("./modules/alert_main");
 const custom_uci = require("./modules/custom_uci");
 const engineconfig_io = require("./modules/engineconfig_io");
+const extra_engines = require("./modules/extra_engines");
 const messages = require("./modules/messages");
 const path = require("path");
 const running_as_electron = require("./modules/running_as_electron");
@@ -233,6 +234,18 @@ function startup() {
 		set_one_check(msg ? true : false, "Engine", "Limit by time instead of nodes");
 	});
 
+	// Fork: the box of Engine > Install the extra engines... asks for the download, or for its end.
+
+	electron.ipcMain.on("extra_engines_install", () => {
+		install_extra_engines();
+	});
+
+	electron.ipcMain.on("extra_engines_cancel", () => {
+		if (extra_engines_abort) {
+			extra_engines_abort.abort();
+		}
+	});
+
 	electron.ipcMain.on("ack_setoption", (event, msg) => {
 
 		// These are received whenever the renderer actually sends a setoption UCI command.
@@ -346,16 +359,98 @@ function startup() {
 	query.user_data_path = electron.app.getPath("userData");
 	query.zoomfactor = desired_zoomfactor;
 
-	// Fork: the folder of the engines that come with Nibbler (see modules/bundled_engines.js): next to the
-	// executable on Windows and Linux, in the Resources folder of the application on macOS.
+	query.bundled_engines_path = bundled_engines_path();
 
-	query.bundled_engines_path = path.join(process.platform === "darwin" ?
-		process.resourcesPath : path.dirname(electron.app.getPath("exe")), "engines");
+	extra_engines.remove_leftovers(query.user_data_path);			// Fork: what an installation cut short left behind, if anything
 
 	win.loadFile(
 		path.join(__dirname, "nibbler.html"),
 		{query: query}
 	);
+}
+
+// Fork: the folder of the engines that come with Nibbler (see modules/bundled_engines.js): next to the executable on
+// Windows and Linux, in the Resources folder of the application on macOS.
+
+function bundled_engines_path() {
+	return path.join(process.platform === "darwin" ? process.resourcesPath : path.dirname(electron.app.getPath("exe")), "engines");
+}
+
+// Fork: Engine > Install the extra engines... (see modules/extra_engines.js). The menu entry opens a box in the
+// renderer, which says what would be downloaded and waits for a click. Nothing is asked of the network before that
+// click. The download then runs here, and the box is told how far it is, a few times per second at most.
+
+let extra_engines_abort = null;						// The AbortController of the installation that is running, or null
+
+function extra_engines_state() {
+
+	// What the box needs to know, or null if this Nibbler-NG has no archive of extra engines to install.
+
+	let info = extra_engines.info(bundled_engines_path());
+
+	if (!info) {
+		return null;
+	}
+
+	let user_data_path = electron.app.getPath("userData");
+
+	return {
+		info: info,
+		names: extra_engines.names(bundled_engines_path()),
+		version: electron.app.getVersion(),
+		url: extra_engines.url(info, electron.app.getVersion(), config.extra_engines_url),
+		dirpath: extra_engines.dirpath(user_data_path),
+		installed: extra_engines.installed(user_data_path),
+		running: extra_engines_abort !== null,
+	};
+}
+
+function extra_engines_send(o) {
+	if (win && !win.isDestroyed()) {
+		win.webContents.send("call", {
+			fn: "extra_engines_event",
+			args: [o],
+		});
+	}
+}
+
+function install_extra_engines() {
+
+	let state = extra_engines_state();
+
+	if (!state || state.running) {
+		return;
+	}
+
+	let controller = new AbortController();
+	let last_sent = 0;
+
+	extra_engines_abort = controller;
+
+	extra_engines.install({
+		info: state.info,
+		names: state.names,
+		url: state.url,
+		version: state.version,
+		user_data_path: electron.app.getPath("userData"),
+		// The network stack of Chromium, system proxy included. Without credentials: no cookie is sent, none is kept.
+		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit"}, options)),
+		signal: controller.signal,
+		progress: (o) => {
+			let now = Date.now();
+			if (o.stage === "check" || now - last_sent >= 200) {
+				last_sent = now;
+				extra_engines_send(o);
+			}
+		},
+	}).then(result => {
+		extra_engines_abort = null;
+		extra_engines_send({stage: "done", files: result.files});
+	}).catch(err => {
+		extra_engines_abort = null;
+		console.log(`Extra engines: ${err}`);
+		extra_engines_send({stage: "failed", message: (err && err.message) ? err.message : String(err)});
+	});
 }
 
 // Fork: once per start, ask GitHub for the latest release of Nibbler-NG, and offer its download page if it is newer than this
@@ -2522,6 +2617,17 @@ function menu_build() {
 					label: translate.t("Choose known engine..."),
 					click: () => {
 						win.webContents.send("call", "show_fast_engine_chooser");
+					}
+				},
+				{
+					// Fork: only where this Nibbler-NG names an archive of extra engines (see extra_engines.js)
+					label: translate.t("Install the extra engines..."),
+					visible: extra_engines.info(bundled_engines_path()) !== null,
+					click: () => {
+						win.webContents.send("call", {
+							fn: "show_extra_engines_box",
+							args: [extra_engines_state()],
+						});
 					}
 				},
 				{
