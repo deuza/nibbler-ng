@@ -4,12 +4,19 @@
 //
 // The folder "engines" holds an engines.json in the format of the one in the settings folder: each key is the path of
 // an executable, each value its entry (args, options, node limits...). A relative key is a path inside the folder, an
-// absolute key is used as it is (the macOS file lists the usual places of Homebrew). Two fields exist only in this file,
-// and are never copied to the settings:
+// absolute key is used as it is (the macOS file lists the usual places of Homebrew). Three fields exist only in this
+// file, and are never copied to the settings:
 //
 //		"name"			shown next to the engine in Engine > Choose known engine...
 //		"requires"		DLLs that the engine cannot start without (Windows). Each one must be in the folder of the
 //						engine or in System32, or else Nibbler does not start the engine and says why.
+//		"extra"			true for an extra engine: one that is not in the archive of Nibbler-NG, but in the archive of
+//						extra engines of the same release.
+//
+// An extra engine is looked for in two places: the folder "engines" above, where its archive can be unpacked by hand,
+// then the folder "engines" of the settings folder, where Engine > Install the extra engines... puts it (see
+// extra_engines.js). It is never started by itself and its node limit is not asked on the first start: it gets its
+// entry, and its node limit box, the first time it is chosen.
 //
 // The folder is next to the executable on Windows and Linux, and in the Resources folder of the application on macOS:
 // main.js passes its path in the query. Only the engines whose executable exists are listed, in the order of the file.
@@ -27,7 +34,12 @@ exports.filename = "engines.json";
 
 exports.dirpath = (global.location && querystring.parse(global.location.search.slice(1))["bundled_engines_path"]) || "";
 
-let manifest = null;		// Array of {filepath, name, requires, entry}, made once by read_manifest().
+// The folder of the extra engines installed by Nibbler-NG itself, in the settings folder (main.js passes its path too).
+
+exports.user_dirpath = (global.location && querystring.parse(global.location.search.slice(1))["user_data_path"]) ?
+		path.join(querystring.parse(global.location.search.slice(1))["user_data_path"], "engines") : "";
+
+let manifest = null;		// Array of {filepath, alt, name, requires, extra, entry}, made once by read_manifest().
 
 function read_manifest() {
 
@@ -67,11 +79,16 @@ function read_manifest() {
 		let entry = Object.assign({}, value);
 		delete entry.name;
 		delete entry.requires;
+		delete entry.extra;
+
+		let extra = value.extra === true;
 
 		manifest.push({
 			filepath: path.resolve(exports.dirpath, key),			// An absolute key stays as it is.
+			alt: (extra && exports.user_dirpath && !path.isAbsolute(key)) ? path.resolve(exports.user_dirpath, key) : "",
 			name: typeof value.name === "string" ? value.name : "",
 			requires: Array.isArray(value.requires) ? value.requires.filter(s => typeof s === "string") : [],
+			extra: extra,
 			entry: entry,
 		});
 	}
@@ -80,14 +97,25 @@ function read_manifest() {
 }
 
 function find(filepath) {
-	return read_manifest().find(o => o.filepath === filepath);
+	return read_manifest().find(o => o.filepath === filepath || (o.alt !== "" && o.alt === filepath));
 }
 
 exports.list = () => {
 
-	// The engines whose executable exists now, in the order of the file.
+	// The engines whose executable exists now, in the order of the file. An extra engine that is in both of its places
+	// is listed once, where it was unpacked by hand.
 
-	return read_manifest().filter(o => fs.existsSync(o.filepath));
+	let ret = [];
+
+	for (let o of read_manifest()) {
+		if (fs.existsSync(o.filepath)) {
+			ret.push(o);
+		} else if (o.alt !== "" && fs.existsSync(o.alt)) {
+			ret.push(Object.assign({}, o, {filepath: o.alt}));
+		}
+	}
+
+	return ret;
 };
 
 exports.name = (filepath) => {
@@ -136,6 +164,6 @@ exports.missing_files = (filepath) => {
 	let system32 = path.join(process.env.SystemRoot || "C:\\Windows", "System32");
 
 	return o.requires.filter(dll => {
-		return fs.existsSync(path.join(path.dirname(o.filepath), dll)) === false && fs.existsSync(path.join(system32, dll)) === false;
+		return fs.existsSync(path.join(path.dirname(filepath), dll)) === false && fs.existsSync(path.join(system32, dll)) === false;
 	});
 };

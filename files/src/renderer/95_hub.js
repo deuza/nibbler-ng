@@ -20,6 +20,7 @@ function NewHub() {
 	hub.node_limit_chooser_path = null;					// Engine that show_node_limit_chooser() was last shown for.
 	hub.node_limit_queue = [];							// Fork: engines whose node limit box shows next, on the first start.
 	hub.bundled_book_question = false;					// Fork: whether the box of the bundled book shows after those, on the first start.
+	hub.extra_engines = null;							// Fork: what the box of Engine > Install the extra engines... knows: {state, stage, ...}.
 	hub.fullbox_config_item = null;						// Name of config item currently being edited in fullbox.
 	hub.fullbox_web_link = null;						// Web link which can be clicked on in the config editor.
 	hub.pgn_choices_start = 0;							// Where we are in the PGN Chooser screen.
@@ -1979,12 +1980,16 @@ let hub_props = {
 		// does. An engine that lacks a runtime is skipped, and the reason is shown after the start, since a successful
 		// engine_start() clears the log. The node limit of each other engine that can run is then asked, one box per
 		// engine, after the box of the engine started, so that they are ready when chosen (see show_next_node_limit_chooser()).
+		// An extra engine is left alone: it is neither started here nor asked about, and gets its box when first chosen.
 
 		let skipped = [];
 		let tried = false;
 		let started = false;
 
 		for (let o of bundled_engines.list()) {
+			if (o.extra) {
+				continue;
+			}
 			if (bundled_engines.missing_files(o.filepath).length > 0) {
 				skipped.push(o.filepath);
 				continue;
@@ -3699,6 +3704,29 @@ let hub_props = {
 			}
 			return;
 		}
+
+		// Fork: the box of Engine > Install the extra engines...
+
+		if (EventPathString(event, "extra_engines_go") !== null) {
+			if (event.button !== 2) {
+				this.extra_engines_go();
+			}
+			return;
+		}
+
+		if (EventPathString(event, "extra_engines_cancel") !== null) {
+			if (event.button !== 2) {
+				ipcRenderer.send("extra_engines_cancel");			// The box says so when the main process has stopped.
+			}
+			return;
+		}
+
+		if (EventPathString(event, "extra_engines_close") !== null) {
+			if (event.button !== 2) {
+				this.hide_fullbox();
+			}
+			return;
+		}
 	},
 
 	promotiontable_click: function(event) {
@@ -4402,6 +4430,180 @@ let hub_props = {
 
 		fullbox_content.innerHTML = divs.join("");
 		this.show_fullbox();
+	},
+
+	// Fork: Engine > Install the extra engines... The main process holds what there is to know (see extra_engines.js and
+	// main.js): the archive of extra engines that this Nibbler-NG names, its address, the folder it goes to, and what is
+	// installed there. The box only shows it and waits for a click: nothing is asked of the network before. The download
+	// runs in the main process, which reports through extra_engines_event(). Closing the box does not stop it, the entry
+	// of the menu shows where it is.
+	// Short lines: the box does not wrap text (white-space: pre) and hides what overflows.
+
+	show_extra_engines_box: function(state) {
+
+		if (!state) {
+			return;
+		}
+
+		if (this.extra_engines && (state.running || this.extra_engines.unseen)) {
+			this.extra_engines.state = state;				// The box comes back during a download, or after a failure
+			this.extra_engines.unseen = false;				// that it did not show: keep what there is to show.
+		} else {
+			this.extra_engines = {state: state, stage: "idle"};
+		}
+
+		this.draw_extra_engines_box();
+	},
+
+	extra_engines_box_showing: function() {					// Whether the box on screen is this one.
+		return fullbox.style.display === "block" && document.getElementById("extra_engines_status") !== null;
+	},
+
+	extra_engines_status_html: function() {
+
+		let o = this.extra_engines;
+		let megabytes = n => Math.round(n / 1000000).toString();
+
+		switch (o.stage) {
+
+		case "download":
+			return `<span class="yellow">Downloading: ${megabytes(o.done)} MB of ${megabytes(o.total)} MB ` +
+				   `(${Math.floor(100 * o.done / o.total)} %)</span>`;
+		case "check":
+			return `<span class="yellow">Checking the SHA256 of the file received...</span>`;
+		case "unpack":
+			return `<span class="yellow">Unpacking: ${o.files} files</span>`;
+		case "done":
+			return `<span class="green">Done: ${o.files} files unpacked.</span><br>` +
+				   `The engines are now in Engine > Choose known engine...<br>` +
+				   `and in the box of Play > Play against an engine...`;
+		case "failed":
+			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span><br>Nothing was changed.`;
+		case "engine_running":
+			return `<span class="red">The engine running now is one of the extra engines installed.<br>` +
+				   `Choose another one first (Engine > Choose known engine...).</span>`;
+		default:
+			if (!o.state.installed) {
+				return "They are not installed yet.";
+			}
+			if (o.state.installed.sha256 === o.state.info.sha256) {
+				return `<span class="green">They are installed.</span> Installing again replaces them with the same files.`;
+			}
+
+			// Installed by another version of Nibbler-NG. The names carry the versions of the engines.
+
+			let by = typeof o.state.installed.version === "string" ? ` by Nibbler-NG ${SafeStringHTML(o.state.installed.version)}` : "";
+
+			if (Array.isArray(o.state.installed.names) && o.state.installed.names.join("\n") === o.state.names.join("\n")) {
+				return `<span class="green">They are installed</span>${by}, in the same versions as above.<br>` +
+					   `There is no need to install them again.`;
+			}
+			return `<span class="yellow">Other versions of these engines are installed</span>${by}.<br>` +
+				   `Installing replaces them with the versions above.`;
+		}
+	},
+
+	extra_engines_buttons_html: function() {
+
+		switch (this.extra_engines.stage) {
+
+		case "download":
+		case "check":
+		case "unpack":
+			return `<span id="extra_engines_cancel" class="red">Cancel</span>`;
+		case "done":
+			return `<span id="extra_engines_close" class="blue">Close</span>`;
+		case "failed":
+			return `<span id="extra_engines_go" class="blue">Try again</span> | <span id="extra_engines_close" class="red">Close</span>`;
+		default:
+			return `<span id="extra_engines_go" class="blue">Download and install</span> | <span id="extra_engines_close" class="red">Cancel</span>`;
+		}
+	},
+
+	draw_extra_engines_box: function() {
+
+		let o = this.extra_engines;
+
+		let names = o.state.names.map(s => `    ${SafeStringHTML(s)}`).join("<br>");
+
+		let divs = [];
+
+		divs.push(`<div class="infoline green">Install the extra engines</div>`);
+
+		divs.push(`<div class="infoline">More engines to play against, each with an Elo setting:<br><span class="gray">${names}</span></div>`);
+
+		divs.push(`<div class="infoline">One download of ${Math.round(o.state.info.size / 1000000)} MB, only when you click below, from:<br>` +
+				  `<span class="gray">    ${SafeStringHTML(o.state.url)}</span></div>`);
+
+		divs.push(`<div class="infoline">Nibbler-NG checks the file against the SHA256 it came with, then unpacks it into:<br>` +
+				  `<span class="gray">    ${SafeStringHTML(o.state.dirpath)}</span></div>`);
+
+		divs.push(`<div id="extra_engines_status" class="infoline">${this.extra_engines_status_html()}</div>`);
+
+		divs.push(`<div id="extra_engines_buttons" class="infoline">${this.extra_engines_buttons_html()}</div>`);
+
+		fullbox_content.innerHTML = divs.join("");
+		this.show_fullbox();
+	},
+
+	extra_engines_go: function() {
+
+		let o = this.extra_engines;
+
+		if (!o || ["download", "check", "unpack"].includes(o.stage)) {
+			return;
+		}
+
+		// An engine that runs from the folder to replace would keep its files open (Windows refuses to move them).
+
+		if (this.engine.filepath && this.engine.filepath.startsWith(o.state.dirpath + path.sep)) {
+			o.stage = "engine_running";
+			this.draw_extra_engines_box();
+			return;
+		}
+
+		o.stage = "download";
+		o.done = 0;
+		o.total = o.state.info.size;
+		this.draw_extra_engines_box();
+
+		ipcRenderer.send("extra_engines_install");
+	},
+
+	extra_engines_event: function(msg) {
+
+		// From the main process: {stage: "download", done, total}, {stage: "check"}, {stage: "unpack", files},
+		// {stage: "done", files} or {stage: "failed", message}.
+
+		let o = this.extra_engines;
+
+		if (!o || typeof msg !== "object" || msg === null) {
+			return;
+		}
+
+		let stage_changed = o.stage !== msg.stage;
+
+		Object.assign(o, msg);
+
+		if (msg.stage === "done") {
+			o.state.installed = {file: o.state.info.file, sha256: o.state.info.sha256, version: o.state.version, names: o.state.names};
+		}
+
+		if (this.extra_engines_box_showing() === false) {
+			if (msg.stage === "done") {
+				this.set_special_message("Extra engines installed", "green", 5000);
+			} else if (msg.stage === "failed") {
+				o.unseen = true;
+				this.set_special_message("Extra engines not installed (see Engine > Install the extra engines...)", "red", 5000);
+			}
+			return;
+		}
+
+		if (stage_changed) {
+			document.getElementById("extra_engines_buttons").innerHTML = this.extra_engines_buttons_html();
+		}
+
+		document.getElementById("extra_engines_status").innerHTML = this.extra_engines_status_html();
 	},
 
 	show_node_limit_chooser: function(filepath) {

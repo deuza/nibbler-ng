@@ -27,11 +27,15 @@
 #      the folder of Nibbler-NG, they join the engines that come with it.
 #   6. Normalises what could differ from one build to another (dates, file
 #      permissions, file order, owners) and creates:
-#          files/scripts/dist/nibbler-ng-<version>-windows.zip
-#          files/scripts/dist/nibbler-ng-<version>-linux.tar.gz
 #          files/scripts/dist/nibbler-ng-<version>-engines-windows.zip
 #          files/scripts/dist/nibbler-ng-<version>-engines-linux.tar.gz
+#          files/scripts/dist/nibbler-ng-<version>-windows.zip
+#          files/scripts/dist/nibbler-ng-<version>-linux.tar.gz
 #          files/scripts/dist/SHA256SUMS
+#      The archives of extra engines come first: the engines folder of each
+#      version of Nibbler-NG gets a file extra.json with the name, the size
+#      and the SHA256 of the archive of extra engines of its platform, which
+#      Engine > Install the extra engines... downloads and checks against it.
 #
 # All dates are set to SOURCE_DATE_EPOCH, see
 # https://reproducible-builds.org/specs/source-date-epoch/
@@ -185,7 +189,8 @@ linux_engines=nibbler-ng-$version-engines-linux
 # The extra engines of a platform (windows-extra, linux-extra) come first, in
 # an engines folder of their own, without engines.json: the one of the build
 # names them too, so each of its entries must exist in one of the two folders,
-# and each extra engine must be named by it.
+# each extra engine must be named by it, and its entry must say "extra": true,
+# which is how Nibbler-NG tells an extra engine from one that comes with it.
 for group in windows-extra linux-extra windows linux; do
 	platform=${group%-extra}
 	if [ "$group" = "$platform" ]; then
@@ -262,10 +267,13 @@ else:
 	cp "files/engines/$platform/engines.json" "$engines_dir/engines.json"
 	python3 -I -c 'import json, os, sys
 folder, extra = sys.argv[1], sys.argv[2]
-keys = [key for key in json.load(open(os.path.join(folder, "engines.json"))) if not os.path.isabs(key)]
+entries = json.load(open(os.path.join(folder, "engines.json")))
+keys = [key for key in entries if not os.path.isabs(key)]
 for key in keys:
     if not os.path.isfile(os.path.join(folder, key)) and not os.path.isfile(os.path.join(extra, key)):
         sys.exit("engines.json names " + key + ", which is neither in " + folder + " nor in " + extra)
+    if (entries[key].get("extra") is True) != os.path.isfile(os.path.join(extra, key)):
+        sys.exit("engines.json: the field extra of " + key + " must be true for an extra engine, and only for one")
 for name in sorted(os.listdir(extra)):
     if not any(key.split("/")[0] == name and os.path.isfile(os.path.join(extra, key)) for key in keys):
         sys.exit("engines.json names no engine of " + os.path.join(extra, name))' \
@@ -273,38 +281,57 @@ for name in sorted(os.listdir(extra)):
 		die "the engines.json of $platform does not match engines.lock"
 done
 
-for build in "$windows" "$linux" "$windows_engines" "$linux_engines"; do
-	[ -d "$dist_dir/$build" ] || die "$build was not created"
-	# Same permissions whatever the umask of the clone: read for everyone,
-	# write for the owner only, execute only where the file already had it.
-	chmod -R u+rwX,go+rX,go-w "$dist_dir/$build"
-	# Same date for every file and directory.
-	find "$dist_dir/$build" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-done
+# normalise BUILD: the same permissions whatever the umask of the clone (read
+# for everyone, write for the owner only, execute only where the file already
+# had it), and the same date for every file and directory.
+normalise() {
+	[ -d "$dist_dir/$1" ] || die "$1 was not created"
+	chmod -R u+rwX,go+rX,go-w "$dist_dir/$1"
+	find "$dist_dir/$1" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+}
+
+# extra_json ARCHIVE BUILD: writes in the engines folder of BUILD the file
+# extra.json, with the name, the size in bytes and the SHA256 of ARCHIVE, the
+# archive of extra engines of the same platform. Nibbler-NG downloads that
+# archive on request, and installs nothing that does not match this file.
+extra_json() {
+	printf '{\n\t"file": "%s",\n\t"size": %s,\n\t"sha256": "%s"\n}\n' \
+		"$1" "$(wc -c <"$1" | tr -d ' ')" "$(sha256sum <"$1" | cut -d' ' -f1)" >"$2/engines/extra.json"
+}
 
 cd "$dist_dir"
 
+# The extra engines first, since each version of Nibbler-NG names the archive
+# of its platform. The archives hold the engines folder itself, with no folder
+# above it, so that unpacking them in the folder of Nibbler-NG adds the extra
+# engines to its engines folder.
+#
 # Windows: zip, files only (-D, no directory entries), in sorted order, with no
 # extra field (-X: no uid, gid or extended timestamps).
-info "Creating $windows.zip"
-find "$windows" ! -type d | sort | zip -q -X -D -9 "$windows.zip" -@
+normalise "$windows_engines"
+info "Creating $windows_engines.zip"
+(cd "$windows_engines" && find engines ! -type d | sort | zip -q -X -D -9 "../$windows_engines.zip" -@)
 
 # Linux: tar keeps the executable permissions that a zip extracted by most
 # tools would lose. Sorted names, numeric owner 0:0, fixed dates, and gzip -n
 # so that gzip does not store its own name and date.
-info "Creating $linux.tar.gz"
-tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \
-	--mtime="@$SOURCE_DATE_EPOCH" -cf - "$linux" | gzip -9 -n >"$linux.tar.gz"
-
-# The extra engines: same tools and same options, but the archives hold the
-# engines folder itself, with no folder above it, so that unpacking them in the
-# folder of Nibbler-NG adds the extra engines to its engines folder.
-info "Creating $windows_engines.zip"
-(cd "$windows_engines" && find engines ! -type d | sort | zip -q -X -D -9 "../$windows_engines.zip" -@)
-
+normalise "$linux_engines"
 info "Creating $linux_engines.tar.gz"
 tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \
 	--mtime="@$SOURCE_DATE_EPOCH" -C "$linux_engines" -cf - engines | gzip -9 -n >"$linux_engines.tar.gz"
+
+# Nibbler-NG itself: same tools and same options, with the folder of the
+# version at the top of each archive.
+extra_json "$windows_engines.zip" "$windows"
+normalise "$windows"
+info "Creating $windows.zip"
+find "$windows" ! -type d | sort | zip -q -X -D -9 "$windows.zip" -@
+
+extra_json "$linux_engines.tar.gz" "$linux"
+normalise "$linux"
+info "Creating $linux.tar.gz"
+tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \
+	--mtime="@$SOURCE_DATE_EPOCH" -cf - "$linux" | gzip -9 -n >"$linux.tar.gz"
 
 sha256sum "$windows.zip" "$linux.tar.gz" "$windows_engines.zip" "$linux_engines.tar.gz" >SHA256SUMS
 

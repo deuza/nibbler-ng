@@ -150,6 +150,7 @@ exports.defaults = {
 
 	"play_elo": 1500,			// Fork: strength last chosen in Play > Play against an engine... (an Elo, or the level of a Maia network).
 	"play_movetime": 1000,		// Fork: time the engine takes for each of its moves, in ms, in a game at a chosen Elo.
+	"extra_engines_url": "",	// Fork: address to download the archive of extra engines from, in place of the release of this version. No menu.
 
 	"save_enabled": false,
 	"override_piece_directory": null,

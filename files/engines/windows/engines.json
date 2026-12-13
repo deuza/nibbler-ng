@@ -8,18 +8,22 @@
 	},
 	"arasan/arasanx-64.exe": {
 		"name": "Arasan 26.1, extra engine for Nibbler-NG",
+		"extra": true,
 		"options": {"OwnBook": false, "MultiPV": 3},
 		"limit_by_time": true,
 		"search_nodes_special": 10000
 	},
 	"fairy-stockfish/fairy-stockfish.exe": {
-		"name": "Fairy-Stockfish 14, extra engine for Nibbler-NG"
+		"name": "Fairy-Stockfish 14, extra engine for Nibbler-NG",
+		"extra": true
 	},
 	"gaia/gaiachess.exe": {
 		"name": "Gaia 4.5.1, extra engine for Nibbler-NG",
+		"extra": true,
 		"args": ["--no-gui"]
 	},
 	"velvet/velvet.exe": {
-		"name": "Velvet 8.1.1, extra engine for Nibbler-NG"
+		"name": "Velvet 8.1.1, extra engine for Nibbler-NG",
+		"extra": true
 	}
 }

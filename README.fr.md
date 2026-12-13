@@ -29,6 +29,7 @@ Ce README explique comment installer et utiliser Nibbler-NG. Ses détails techni
 
 * [Installation](#installation)
   * [Votre jeton d'API Lichess (facultatif)](#votre-jeton-dapi-lichess-facultatif)
+  * [Désinstaller Nibbler-NG](#désinstaller-nibbler-ng)
 * [Utiliser Nibbler-NG](#utiliser-nibbler-ng)
   * [Premiers pas](#premiers-pas)
   * [Ce que Nibbler-NG sait faire](#ce-que-nibbler-ng-sait-faire)
@@ -66,7 +67,7 @@ Les archives sont jointes à chaque version, dans la section [Releases](https://
 * **Linux** : `nibbler-ng-4.1.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-ng-4.1.0-linux.tar.gz` et lancez `nibbler-ng-4.1.0-linux/nibbler-ng`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe avec une entrée de menu, au choix pour tous les utilisateurs de l'ordinateur (dans `/opt/nibbler-ng`, avec `sudo`) ou pour vous seulement (dans `~/.local/share/nibbler-ng`). Lancez-le, ainsi que Nibbler-NG, depuis votre compte, pas en root (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
 * **macOS** : il n'y a pas d'application prête à l'emploi, car macOS bloque une application non signée téléchargée telle quelle. `bash files/scripts/install_mac.sh`, lancé depuis un clone de ce dépôt, construit `Nibbler-NG.app` sur votre Mac à partir des sources de la version et de l'Electron officiel, puis le range, avec un lien vers ce dépôt, au choix dans `/Applications/Nibbler-NG` pour tous les utilisateurs du Mac, avec `sudo`, ou dans `~/Applications/Nibbler-NG` pour vous seulement (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
 
-Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur, mais Nibbler-NG utilise les Lc0 et Stockfish de Homebrew s'ils sont installés. Voir "Moteurs fournis". Pour Windows et Linux, chaque version propose aussi une archive de quatre moteurs de plus contre lesquels jouer : voir "Moteurs en plus".
+Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur, mais Nibbler-NG utilise les Lc0 et Stockfish de Homebrew s'ils sont installés. Voir "Moteurs fournis". Sous Windows et Linux, Nibbler-NG peut aussi installer quatre moteurs de plus contre lesquels jouer, quand vous les demandez : voir "Moteurs en plus".
 
 Nibbler-NG est construit sur Electron 45.7.0, une version toujours maintenue, et demande un système 64 bits : Windows 10 ou plus récent, macOS 13 (Ventura) ou plus récent, ou Linux. Les archives Windows et Linux sont construites pour les processeurs x64. Voir [Un Electron à jour](TECHNICAL.fr.md#un-electron-à-jour).
 
@@ -80,6 +81,19 @@ Charger mes parties Lichess a besoin d'un jeton d'API personnel de Lichess, et l
 * [Jeton avec les deux permissions déjà cochées](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), pour Études et Problèmes en plus
 
 Copiez-le, collez-le dans Affichage > API en ligne > Définir le jeton API Lichess, puis cliquez sur Save. Gardez-le aussi secret qu'un mot de passe. Tous les détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
+
+### Désinstaller Nibbler-NG
+
+Nibbler-NG n'a pas de désinstalleur et n'en a pas besoin : il tient dans deux dossiers. L'un est le dossier où il a été installé. L'autre est le dossier de réglages de votre compte, qui contient vos réglages, votre jeton d'API Lichess si vous en avez enregistré un, et les moteurs en plus si vous les avez installés (voir "Moteurs en plus"). Fermez Nibbler-NG, puis supprimez les deux.
+
+* **Windows.** Supprimez le dossier où vous avez extrait l'archive, `nibbler-ng-4.1.0-windows`, et tout raccourci que vous avez créé vers lui. Tapez ensuite `%APPDATA%` dans la barre d'adresse de l'Explorateur de fichiers et supprimez-y le dossier `Nibbler-NG`. Nibbler-NG n'a jamais été installé au sens de Windows : il ne figure pas dans sa liste des applications installées.
+* **Linux, archive extraite à la main.** Supprimez son dossier, `nibbler-ng-4.1.0-linux`, puis le dossier de réglages : `rm -r ~/.config/Nibbler-NG`.
+* **Linux, après `install.sh` pour tous les utilisateurs.** `sudo rm -r /opt/nibbler-ng /usr/local/bin/nibbler-ng /usr/local/share/applications/nibbler-ng.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler-ng.png /usr/local/share/icons/hicolor/scalable/apps/nibbler-ng.svg`, puis, pour chaque utilisateur, `rm -r ~/.config/Nibbler-NG`.
+* **Linux, après `install.sh` pour vous seulement.** `rm -r ~/.local/share/nibbler-ng ~/.local/bin/nibbler-ng ~/.local/share/applications/nibbler-ng.desktop ~/.local/share/icons/hicolor/512x512/apps/nibbler-ng.png ~/.local/share/icons/hicolor/scalable/apps/nibbler-ng.svg ~/.config/Nibbler-NG`.
+* **macOS.** Mettez à la corbeille le dossier `Nibbler-NG` de `/Applications`, ou celui de `~/Applications`. Puis, dans le Finder, choisissez Aller > Aller au dossier..., tapez `~/Library/Application Support`, et mettez à la corbeille son dossier `Nibbler-NG`. macOS lui-même peut aussi garder un petit fichier de préférences pour l'application, qui peut aller à la corbeille lui aussi : `~/Library/Preferences/com.deuza.nibbler-ng.plist`.
+* **Un ordinateur partagé.** Chaque compte qui a lancé Nibbler-NG a son propre dossier de réglages : chaque utilisateur supprime le sien.
+* **Ce qui n'est pas à Nibbler-NG reste** : les réseaux, les tables de finales et les livres que vous avez téléchargés vous-même, les fichiers PGN que vous avez enregistrés et, sous macOS, les moteurs de Homebrew (`brew uninstall lc0 stockfish` les retire). Un jeton d'API Lichess reste valable sur Lichess : supprimez-le là aussi, dans la liste de vos jetons (`https://lichess.org/account/oauth/token`).
+* **Pour garder vos réglages** pour une autre fois, copiez `config.json` et `engines.json` hors du dossier de réglages avant de le supprimer.
 
 ## Utiliser Nibbler-NG
 
@@ -111,7 +125,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 * **Tailles.** Le menu Tailles règle l'échiquier (de 416 à 1280 pixels), les polices de l'infobox et de la liste des coups, les flèches et le graphique (0 le masque). Des valeurs plus fines se règlent dans `config.json` (voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages)).
 * **Lichess et données en ligne.** Fichier > Charger mes parties Lichess charge vos parties, vos études et vos problèmes Lichess, Fichier > Charger une partie Lichess du presse-papiers une seule partie à partir de son adresse, et Fichier > Charger le problème du jour Lichess le problème du jour de Lichess, avec la partie dont il est tiré : Nibbler-NG juge vos coups comme Lichess, sans moteur jusqu'à la fin, et Fichier > Afficher la solution du problème donne la solution (voir "Lichess"). Affichage > API en ligne ajoute à chaque coup de l'infobox une ligne tirée d'une base en ligne : l'évaluation de ChessDB.cn, comme `API: +0.35`, ou les résultats de l'explorateur d'ouvertures de Lichess, pour les parties des maîtres ou de tous ses joueurs. Les coups que le moteur n'a pas encore examinés sont classés selon ces données. Les recherches s'arrêtent après le coup 25, sauf si Affichage > Autoriser API après coup 25 est coché.
 * **Langues.** Le menu Langue (Language en anglais) propose 18 langues. En français, tous les menus sont traduits. Dans les autres langues, les entrées qui ne sont pas encore traduites restent en anglais. Les messages et les boîtes sont en anglais dans toutes les langues.
-* **Mises à jour.** Au démarrage, Nibbler-NG demande à GitHub si une nouvelle version est sortie, et propose alors d'ouvrir sa page (voir "Recherche d'une nouvelle version"). Il ne télécharge et n'installe jamais rien de lui-même.
+* **Mises à jour.** Au démarrage, Nibbler-NG demande à GitHub si une nouvelle version est sortie, et propose alors d'ouvrir sa page (voir "Recherche d'une nouvelle version"). Il ne télécharge et n'installe jamais rien de lui-même : son seul téléchargement est celui des moteurs en plus, quand vous le demandez (voir "Moteurs en plus").
 * **Réglages.** Vos choix sont conservés d'un démarrage à l'autre. Dev > Afficher config.json et Dev > Afficher engines.json ouvrent le dossier où ils sont enregistrés, décrit dans [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages).
 * **Journaux.** Dev > Afficher journal erreurs affiche les messages du moteur et de Nibbler-NG. Dev > Journalisation > Utiliser fichier journal... écrit les échanges avec le moteur dans un fichier.
 
@@ -129,7 +143,7 @@ Jouer > Jouer contre un moteur... ouvre une boîte qui demande trois choses, pui
 * **Seulement pour la partie.** La force n'est jamais enregistrée dans les réglages du moteur. Avant toute autre recherche du moteur, comme Analyse > Démarrer ou Jouer > Démarrer auto-jeu, Nibbler-NG lui rend sa pleine force : une analyse ne vient jamais d'un moteur affaibli.
 * **Reprendre un coup.** Les flèches du clavier fonctionnent comme d'habitude, et le moteur cesse de jouer quand vous parcourez la partie. Jouer > Jouer cette couleur (F9) le fait rejouer, pour le camp qui a le trait, à la force de la partie. Cette force dure jusqu'à ce qu'une autre partie soit ouverte ou lancée.
 * **Un Elo est un repère approximatif.** Chaque moteur a sa propre échelle : le même nombre ne donne pas la même force à deux moteurs, et ce n'est pas un classement parmi des joueurs humains. Essayez, et gardez pour chaque moteur le nombre qui vous convient.
-* **D'autres moteurs.** Tout moteur qui a les deux réglages habituels pour cela, `UCI_LimitStrength` et `UCI_Elo`, reçoit le champ Elo avec ses propres bornes. Quatre d'entre eux sont prêts à ajouter, pour Windows et Linux : Arasan, Fairy-Stockfish, Gaia et Velvet (voir "Moteurs en plus"). Pour ajouter tout autre moteur, voir "D'autres moteurs".
+* **D'autres moteurs.** Tout moteur qui a les deux réglages habituels pour cela, `UCI_LimitStrength` et `UCI_Elo`, reçoit le champ Elo avec ses propres bornes. Nibbler-NG en installe quatre quand vous les demandez, sous Windows et Linux : Arasan, Fairy-Stockfish, Gaia et Velvet (voir "Moteurs en plus"). Pour ajouter tout autre moteur, voir "D'autres moteurs".
 * **Pour aller plus loin.** Nibbler-NG fait simple : ni profil de joueur, ni pendule, ni classement. Pour un programme complet de jeu et d'entraînement, avec de nombreux moteurs de tous niveaux, voyez [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **Plus de détails**, sur ce que le moteur reçoit et quand, le temps par coup et les limites : [Jouer contre un moteur](TECHNICAL.fr.md#jouer-contre-un-moteur) dans TECHNICAL.fr.md.
 
@@ -150,7 +164,7 @@ Nibbler-NG est fourni avec ce qu'il lui faut pour analyser et pour jouer. Ce qui
 
 ### D'autres moteurs
 
-Tout moteur UCI fonctionne : Moteur > Choisir moteur..., puis son exécutable. Quatre sont prêts à ajouter, dans une archive de chaque version (voir "Moteurs en plus"). Quelques autres moteurs libres, sous licence GPL v3 :
+Tout moteur UCI fonctionne : Moteur > Choisir moteur..., puis son exécutable. Nibbler-NG en installe quatre lui-même, quand vous les demandez (voir "Moteurs en plus"). Quelques autres moteurs libres, sous licence GPL v3 :
 
 * [Rodent IV](https://chessengeria.eu/post/final-rodent-review), dans sa version finale, pour Windows, Linux et macOS : ses personnalités jouent dans le style de joueurs célèbres (Tal, Morphy, Petrosian...)
 * [Texel](https://github.com/peterosterlund2/texel), prêt à l'emploi pour Windows et Linux
@@ -281,7 +295,7 @@ Les archives Windows et Linux contiennent des moteurs, pour que Nibbler-NG puiss
 
 ## Moteurs en plus
 
-Pour Windows et pour Linux, chaque version propose aussi une archive de quatre moteurs de plus. Tous les quatre sont des logiciels libres et ont un réglage d'Elo : chacun est donc un adversaire de plus pour Jouer > Jouer contre un moteur... Ce sont les versions officielles, inchangées, pour n'importe quel processeur x64.
+Sous Windows et sous Linux, Nibbler-NG peut installer quatre moteurs de plus. Tous les quatre sont des logiciels libres et ont un réglage d'Elo : chacun est donc un adversaire de plus pour Jouer > Jouer contre un moteur... Ce sont les versions officielles, inchangées, pour n'importe quel processeur x64. Ils ne sont pas dans l'archive de Nibbler-NG, qui reste plus légère pour ceux qui n'en veulent pas : chaque version en propose une archive pour Windows et une pour Linux, d'environ 185 Mo chacune.
 
 | Moteur | Réglage d'Elo | À un Elo choisi | À savoir |
 | --- | --- | --- | --- |
@@ -290,22 +304,22 @@ Pour Windows et pour Linux, chaque version propose aussi une archive de quatre m
 | [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 à 2640 | Répond aussitôt | Sous Linux, demande la bibliothèque de son ALSA (`libasound.so.2`), présente sur un poste de bureau |
 | [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 à 3000 | Répond aussitôt | |
 
-Pour les ajouter :
+Pour les installer :
 
-1. **Téléchargez** l'archive de votre plateforme, dans la même version que votre Nibbler-NG : `nibbler-ng-4.1.0-engines-windows.zip` ou `nibbler-ng-4.1.0-engines-linux.tar.gz`, environ 185 Mo chacune.
-2. **Extrayez-la dans le dossier de Nibbler-NG**, celui qui contient `nibbler-ng.exe` ou `nibbler-ng`. L'archive contient un seul dossier, `engines`, dont le contenu rejoint le dossier `engines` déjà présent.
-   * **Windows** : extrayez le zip dans ce dossier, `nibbler-ng-4.1.0-windows`.
-   * **Linux** : `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`. Après `install.sh`, le dossier est `~/.local/share/nibbler-ng` pour vous seulement, ou `/opt/nibbler-ng` pour tous les utilisateurs : `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng`.
-3. **Relancez Nibbler-NG.** Les quatre moteurs sont maintenant dans Moteur > Choisir moteur connu... et dans la boîte de Jouer > Jouer contre un moteur... La première fois que vous en choisissez un, Nibbler-NG demande sa limite de nœuds, comme pour tout nouveau moteur.
+1. **Choisissez Moteur > Installer les moteurs en plus...** Une boîte nomme les quatre moteurs et dit ce qui serait téléchargé, d'où, et dans quel dossier. Rien n'est téléchargé avant votre clic.
+2. **Cliquez sur Download and install.** Nibbler-NG télécharge l'archive de votre plateforme depuis la release de votre version, sur GitHub, et montre où il en est. Il vérifie ensuite que le fichier est exactement celui avec lequel cette version a été construite, puis l'extrait. Un fichier qui échoue à ce contrôle est supprimé, et rien n'en est utilisé. Cancel arrête à tout moment, et rien n'est changé.
+3. **C'est tout.** Sans relance, les quatre moteurs sont dans Moteur > Choisir moteur connu... et dans la boîte de Jouer > Jouer contre un moteur... La première fois que vous en choisissez un, Nibbler-NG demande sa limite de nœuds, comme pour tout nouveau moteur.
 
 À savoir :
 
+* **Où ils vont.** Dans le dossier `engines` de votre dossier de réglages : `%APPDATA%\Nibbler-NG\engines` sous Windows, `~/.config/Nibbler-NG/engines` sous Linux. Aucun droit d'administrateur n'est nécessaire, et chaque utilisateur de l'ordinateur installe les siens.
 * **Rien à régler.** Chaque moteur indique à Nibbler-NG l'Elo le plus bas et le plus haut qu'il accepte, et la boîte de la partie les affiche.
 * **Un Elo est un repère approximatif.** Chacun de ces moteurs a sa propre échelle (voir "Jouer contre un moteur").
-* **Une nouvelle version de Nibbler-NG** vient avec sa propre archive de moteurs en plus : extrayez celle-là dans le nouveau dossier. `install.sh` remplace le dossier de l'installation précédente, moteurs en plus compris.
-* **Pour retirer un moteur**, faites un clic droit sur lui dans Moteur > Choisir moteur connu..., ce qui retire ses réglages, puis supprimez son dossier dans `engines`.
-* **macOS.** Il n'y a pas d'archive de ce genre pour macOS.
-* **Plus de détails**, sur le choix de ces quatre moteurs, leurs licences et leurs sources, leurs réglages, et ce que nous en avons vu : [Moteurs en plus](TECHNICAL.fr.md#moteurs-en-plus) dans TECHNICAL.fr.md.
+* **Une nouvelle version de Nibbler-NG** retrouve les moteurs en plus déjà installés, puisqu'ils sont dans votre dossier de réglages. Si elle vient avec d'autres versions de ces moteurs, la boîte de Moteur > Installer les moteurs en plus... le dit, et Download and install les remplace.
+* **À la main.** Les mêmes archives sont jointes à chaque version : `nibbler-ng-4.1.0-engines-windows.zip` et `nibbler-ng-4.1.0-engines-linux.tar.gz`. Extraite dans le dossier de Nibbler-NG, celui qui contient `nibbler-ng.exe` ou `nibbler-ng`, une archive donne les quatre mêmes moteurs au démarrage suivant, à tous les utilisateurs de cette installation. Sous Linux : `tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C nibbler-ng-4.1.0-linux`, ou `sudo tar -xzf nibbler-ng-4.1.0-engines-linux.tar.gz -C /opt/nibbler-ng` après `install.sh` pour tous les utilisateurs. `install.sh` remplace le dossier de l'installation précédente, avec les moteurs qui y ont été extraits.
+* **Pour retirer un moteur**, faites un clic droit sur lui dans Moteur > Choisir moteur connu..., ce qui retire ses réglages, puis supprimez son dossier dans `engines`. Pour retirer les quatre, faites de même pour chacun, puis supprimez le dossier `engines` de votre dossier de réglages.
+* **macOS.** Il n'y a pas d'archive de ce genre pour macOS, ni d'entrée de ce genre dans le menu Moteur.
+* **Plus de détails**, sur le choix de ces quatre moteurs, leurs licences et leurs sources, leurs réglages, le téléchargement et son contrôle, et ce que nous en avons vu : [Moteurs en plus](TECHNICAL.fr.md#moteurs-en-plus) dans TECHNICAL.fr.md.
 
 ## Livre d'ouverture fourni
 
