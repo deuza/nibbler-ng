@@ -11,7 +11,8 @@
 //		"requires"		DLLs that the engine cannot start without (Windows). Each one must be in the folder of the
 //						engine or in System32, or else Nibbler does not start the engine and says why.
 //		"extra"			true for an extra engine: one that is not in the archive of Nibbler-NG, but in the archive of
-//						extra engines of the same release.
+//						extra engines of the same release. On macOS, the Fairy-Stockfish of Homebrew has it too,
+//						so that it is treated as on Windows and Linux.
 //		"built"			true for an engine that no archive holds: a script of Nibbler-NG builds it on the computer of
 //						the user (install_lc0.sh, on Linux).
 //
