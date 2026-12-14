@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-14
+
 ### Added
 
 - Play > Play against an engine... starts a new game against an engine, at the strength you choose. Its box names the engine that is running, lists the other engines that Nibbler-NG knows, so that one of them can be chosen instead, then asks for the strength of the engine and for your colour: White, Black or Random. An engine that announces `UCI_LimitStrength` and `UCI_Elo`, such as Stockfish (1320 to 3190), gets an Elo field with its own bounds, and plays in one second per move (`play_movetime` in `config.json`). Maia is in the list as one more engine, as soon as Nibbler-NG knows an Lc0: a click on it starts that Lc0, which must be 0.31 or later, and the box asks for an Elo in the same way, from 1100 to 1900. The nearest of the nine Maia networks plays, at one node. Any other engine, Lc0 itself included, plays at full strength, and the box says so. The strength is that of the moves of the game: the status bar shows it, such as `Elo 1500` or `Maia 1300`, it is never saved in `engines.json`, and before any other search, an analysis or a self-play, the engine gets back its full strength, or its own network. It lasts until another game is opened or started. The entry is translated into French (Jouer > Jouer contre un moteur...), and `config.json` gets two keys, `play_elo` and `play_movetime`. README: a section "Play against an engine". `TECHNICAL.md`: a section of the same name, on what the engine is sent and when, on why only these two UCI options are handled, and on why an Elo is a rough guide.
