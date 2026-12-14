@@ -332,7 +332,7 @@ Le [README](README.fr.md#jouer-contre-un-moteur) présente Jouer > Jouer contre 
 [ENGINES.fr.md](ENGINES.fr.md#moteurs-en-plus) présente les quatre moteurs en plus : pourquoi ces quatre, comment les installer, leurs réglages, ce dont ils ont besoin, leurs licences, leurs mises à jour et ce que nous en avons vu. Sous le capot :
 
 * **Comment Nibbler-NG les trouve.** L'`engines.json` du dossier `engines`, fourni avec Nibbler-NG, nomme déjà les quatre, chacun avec `"extra": true`, et Nibbler-NG ne liste que les moteurs dont l'exécutable existe (voir [Moteurs fournis](#moteurs-fournis)). Il cherche un moteur en plus à deux endroits : le dossier `engines` de Nibbler-NG, où l'archive peut être extraite à la main, puis le dossier `engines` du dossier de réglages, où le menu le place. Un moteur présent aux deux endroits est listé une fois, depuis le dossier de Nibbler-NG. Sans l'archive, rien ne s'affiche. L'archive contient le seul dossier `engines`, avec un dossier par moteur et sans `engines.json`.
-* **L'installation depuis le menu.** `release.sh` construit d'abord les archives de moteurs en plus, puis écrit le fichier `extra.json` dans le dossier `engines` de chaque Nibbler-NG : le nom, la taille et le SHA256 de l'archive de moteurs en plus de la même plateforme. Moteur > Installer les moteurs en plus... n'existe que là où ce fichier existe, donc ni sous macOS ni quand Nibbler-NG est lancé depuis ses sources. Sa boîte ne demande rien au réseau. Sur Download and install, le processus principal d'Electron demande `https://github.com/deuza/nibbler-ng/releases/download/v4.1.0/nibbler-ng-4.1.0-engines-linux.tar.gz` (pour la version 4.1.0 sous Linux), par le proxy du système s'il y en a un, sans aucun cookie, et écrit ce qui arrive dans le dossier `engines.download` du dossier de réglages. Il s'arrête s'il arrive plus que la taille attendue. Il compare ensuite la taille et le SHA256 du fichier à ceux d'`extra.json`, et supprime le fichier si l'un des deux diffère : rien n'en est extrait. Il extrait le fichier dans `engines.download`, y écrit `installed.json`, puis met le dossier extrait à la place du dossier `engines` du dossier de réglages, en le renommant : les moteurs qui s'y trouvent sont les anciens ou les nouveaux, jamais un mélange. `engines.download` est retiré quoi qu'il arrive, ou au démarrage suivant de Nibbler-NG s'il a été fermé entre-temps.
+* **L'installation depuis le menu.** `release.sh` construit d'abord les archives de moteurs en plus, puis écrit le fichier `extra.json` dans le dossier `engines` de chaque Nibbler-NG : le nom, la taille et le SHA256 de l'archive de moteurs en plus de la même plateforme. Moteur > Installer les moteurs en plus... n'existe que là où ce fichier existe, donc ni sous macOS ni quand Nibbler-NG est lancé depuis ses sources. Sa boîte ne demande rien au réseau. Sur Download and install, le processus principal d'Electron demande `https://github.com/deuza/nibbler-ng/releases/download/v4.2.0/nibbler-ng-4.2.0-engines-linux.tar.gz` (pour la version 4.2.0 sous Linux), par le proxy du système s'il y en a un, sans aucun cookie, et écrit ce qui arrive dans le dossier `engines.download` du dossier de réglages. Il s'arrête s'il arrive plus que la taille attendue. Il compare ensuite la taille et le SHA256 du fichier à ceux d'`extra.json`, et supprime le fichier si l'un des deux diffère : rien n'en est extrait. Il extrait le fichier dans `engines.download`, y écrit `installed.json`, puis met le dossier extrait à la place du dossier `engines` du dossier de réglages, en le renommant : les moteurs qui s'y trouvent sont les anciens ou les nouveaux, jamais un mélange. `engines.download` est retiré quoi qu'il arrive, ou au démarrage suivant de Nibbler-NG s'il a été fermé entre-temps.
 * **Mises à jour.** `installed.json` garde les noms des moteurs installés, versions comprises : la boîte du menu les compare à ceux du Nibbler-NG en service, et dit soit que les mêmes versions sont installées, soit que d'autres versions le sont et qu'installer les remplace.
 * **Ce qu'il refuse.** Nibbler-NG extrait l'archive lui-même (`files/src/modules/unpack.js`), sans programme extérieur, et ne lit que ce que `release.sh` écrit : des fichiers ordinaires et des dossiers, à l'intérieur du dossier `engines`. Un lien, un nom qui sort de ce dossier, un fichier qui vient deux fois, une entrée chiffrée ou abîmée, ou tout autre format arrête l'installation, et rien n'est gardé. Il ne remplace jamais un dossier `engines` du dossier de réglages qu'il n'a pas fait lui-même : il vous demande de le déplacer. Et il n'installe pas tant que le moteur en service est l'un de ceux de ce dossier : choisissez d'abord un autre moteur.
 * **Rien n'est lancé.** L'installation ne démarre aucun moteur. Un moteur installé démarre quand vous le choisissez, comme tout autre.
@@ -382,7 +382,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-`gpg --verify` doit annoncer une signature valide de `root@deuza.net`, faite par la clé dont l'empreinte figure ci-dessus, et `sha256sum` doit afficher `OK` pour l'archive que vous avez téléchargée. Sous Windows, `Get-FileHash nibbler-ng-4.1.0-windows.zip -Algorithm SHA256` dans PowerShell donne la somme à comparer avec la ligne de `SHA256SUMS`, et Gpg4win fournit `gpg`.
+`gpg --verify` doit annoncer une signature valide de `root@deuza.net`, faite par la clé dont l'empreinte figure ci-dessus, et `sha256sum` doit afficher `OK` pour l'archive que vous avez téléchargée. Sous Windows, `Get-FileHash nibbler-ng-4.2.0-windows.zip -Algorithm SHA256` dans PowerShell donne la somme à comparer avec la ligne de `SHA256SUMS`, et Gpg4win fournit `gpg`.
 
 gpg peut ajouter un avertissement indiquant que la clé "n'est pas certifiée par une signature de confiance". Il ne concerne pas la signature, qui est valide : il signifie que rien, sur votre machine, n'atteste encore que cette clé appartient bien au mainteneur, puisque n'importe qui peut créer une clé à n'importe quel nom. C'est à cela que sert l'empreinte. Comparez celle qu'affiche gpg avec celle donnée ci-dessus, qui figure aussi dans les notes de la version. Si elles concordent et que vous avez vous-même une clé OpenPGP, vous pouvez certifier cette clé sur votre seule machine, et l'avertissement disparaît :
 
@@ -399,8 +399,8 @@ Vous n'êtes pas non plus obligé de croire les archives sur parole : vous pouve
 ```bash
 git clone https://github.com/deuza/nibbler-ng.git
 cd nibbler-ng
-git verify-tag v4.1.0
-git checkout v4.1.0
+git verify-tag v4.2.0
+git checkout v4.2.0
 sh files/scripts/release.sh
 ```
 
@@ -410,7 +410,7 @@ sh files/scripts/release.sh
 gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91AD62A5CB89279
 ```
 
-Relancez ensuite `git verify-tag v4.1.0`. Il doit annoncer une signature valide de `root@deuza.net`. S'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée plus haut. Comme `gpg --verify`, il affiche aussi l'avertissement sur la certification, pour la même raison.
+Relancez ensuite `git verify-tag v4.2.0`. Il doit annoncer une signature valide de `root@deuza.net`. S'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée plus haut. Comme `gpg --verify`, il affiche aussi l'avertissement sur la certification, pour la même raison.
 
 Si la version fournit des moteurs, c'est-à-dire si son `files/scripts/engines.lock` en décrit, déposez leurs archives officielles dans `files/scripts/engines_zipped` avant de lancer `release.sh`, qui les vérifie mais ne les télécharge jamais. Il en va de même pour les moteurs en plus, dont certains sont publiés sous la forme d'un simple exécutable. Depuis la racine du clone :
 
@@ -431,8 +431,8 @@ Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archiv
 
 ```bash
 mkdir publiee locale
-tar -xzf /chemin/vers/nibbler-ng-4.1.0-linux.tar.gz -C publiee
-tar -xzf files/scripts/dist/nibbler-ng-4.1.0-linux.tar.gz -C locale
+tar -xzf /chemin/vers/nibbler-ng-4.2.0-linux.tar.gz -C publiee
+tar -xzf files/scripts/dist/nibbler-ng-4.2.0-linux.tar.gz -C locale
 diff -r publiee locale && echo "Contenus identiques"
 ```
 
