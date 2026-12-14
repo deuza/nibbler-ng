@@ -11,6 +11,17 @@ zips = {
 # Create a folder at scripts/electron_zipped and place the Electron asset in it
 # Run ./builder.py
 
+# The licence of Nibbler-NG and its documentation, copied from the root of the repository next to the
+# executable: the GPL asks that a copy of the licence comes with the program, and the documentation says
+# what it is, what changed and when, and where its sources are. release.sh checks the same list.
+docs = [
+	"LICENSE.md",
+	"README.md", "README.fr.md",
+	"CHANGELOG.md",
+	"ENGINES.md", "ENGINES.fr.md",
+	"TECHNICAL.md", "TECHNICAL.fr.md",
+]
+
 os.chdir(os.path.dirname(os.path.realpath(__file__)))		# Ensure we're in builder.py's directory.
 os.chdir("..")												# Then come up one level.
 
@@ -54,3 +65,13 @@ for key, value in zips.items():
 	# rename the Windows Error Reporting helper too: Electron looks for it as <executable name>_wer.dll
 	if os.path.exists(os.path.join(build_dir, "electron_wer.dll")):
 		os.rename(os.path.join(build_dir, "electron_wer.dll"), os.path.join(build_dir, "nibbler-ng_wer.dll"))
+
+	# the licence of Electron (MIT), which its archive names LICENSE: next to the executable, it would pass for
+	# that of Nibbler-NG, so it keeps its place under a name that says whose it is, as electron-builder does.
+	# LICENSES.chromium.html, the licences of Chromium and of the libraries it uses, stays as it is.
+	if os.path.exists(os.path.join(build_dir, "LICENSE")):
+		os.rename(os.path.join(build_dir, "LICENSE"), os.path.join(build_dir, "LICENSE.electron.txt"))
+
+	# the licence and the documentation of Nibbler-NG, the same files as in the repository
+	for name in docs:
+		shutil.copyfile(os.path.join("..", name), os.path.join(build_dir, name))

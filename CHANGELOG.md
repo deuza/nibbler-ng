@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `files/src/package.json` names its author only, with no contributor: the credits of the README say where Nibbler-NG comes from.
 - `files/scripts/builder.py` drops a note written for Electron 9.4.4 about the glitches of later versions: Nibbler-NG uses the latest stable Electron. The comment of `generate_simple_book`, in `files/src/renderer/95_hub.js`, says what the function does instead of giving the address of another project.
+- The licence of Electron, at the top of the Windows and Linux folders, is now named `LICENSE.electron.txt`, as electron-builder does, so that it does not pass for that of Nibbler-NG.
+
+### Fixed
+
+- The Windows and Linux archives come with the licence of Nibbler-NG, `LICENSE.md` (GPL v3), which they lacked since 3.0.0, and with its documentation: `README.md`, `ENGINES.md`, `TECHNICAL.md`, their French versions and `CHANGELOG.md`.
+- ENGINES.md no longer says that the sources of Stockfish included are complete: its network is built into the executable and downloaded by its build. It also says which two files are built into the executable of Gaia without being in its sources, and where its author publishes them.
 
 ## [4.2.0] - 2026-12-14
 
