@@ -17,13 +17,13 @@
 
 **English** | [Français](README.fr.md)
 
-Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see [Other engines](ENGINES.md#other-engines) in ENGINES.md). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, and let it play against itself.
+Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see [Other engines](ENGINES.md#other-engines) in ENGINES.md). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, let it play against itself, and solve mate puzzles taken from Lichess.
 
 ![Lc0 analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/en/analysis.png)
 
 *Lc0 0.32.1, with the network 791556, analysing the Opera Game (Morphy, Paris 1858) after 8...c6: its first choice, 9. Bg5, is the move that Morphy played. The evaluation bar and the coordinates are switched on, and the graph was filled from the `[%eval]` comments of the PGN file.*
 
-This README explains how to install and use Nibbler-NG. Its engines, those that come with it and those that you add, are described in [ENGINES.md](ENGINES.md). Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, how Nibbler-NG finds and installs its engines, the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
+This README explains how to install and use Nibbler-NG. Its engines, those that come with it and those that you add, are described in [ENGINES.md](ENGINES.md). Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, the mate puzzles, how Nibbler-NG finds and installs its engines, the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
 
 ## Contents
 
@@ -34,6 +34,7 @@ This README explains how to install and use Nibbler-NG. Its engines, those that 
   * [First steps](#first-steps)
   * [What Nibbler-NG can do](#what-nibbler-ng-can-do)
   * [Play against an engine](#play-against-an-engine)
+  * [Mate puzzles](#mate-puzzles)
   * [Tips](#tips)
 * [To download yourself](#to-download-yourself)
   * [Other opening books](#other-opening-books)
@@ -63,6 +64,8 @@ The archives are attached to each release, in the [Releases](https://github.com/
 
 The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine: install [Homebrew](https://brew.sh/), then run `brew install stockfish lc0 fairy-stockfish` in the Terminal, and Nibbler-NG uses them (see [macOS](ENGINES.md#macos) in ENGINES.md). On Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. See [Engines included](ENGINES.md#engines-included) in ENGINES.md. On Windows and Linux, Nibbler-NG can also install four more engines to play against, when you ask for them: see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md.
 
+On every system, macOS included, Nibbler-NG can also install a database of mate puzzles, when you ask for it: see "Mate puzzles".
+
 Nibbler-NG is built on Electron 45.7.0, a version that is still supported, and needs a 64-bit system: Windows 10 or later, macOS 13 (Ventura) or later, or Linux. The Windows and Linux archives are built for x64 processors. See [A current Electron](TECHNICAL.md#a-current-electron).
 
 Each release comes with the list of the checksums of its archives, signed by the OpenPGP key of the maintainer ([Verifying a release](TECHNICAL.md#verifying-a-release)), and its archives can be rebuilt identical from the sources ([Build it yourself](TECHNICAL.md#build-it-yourself)).
@@ -78,7 +81,7 @@ Copy it, paste it in Display > Online API > Set Lichess API token, then click Sa
 
 ### Uninstalling Nibbler-NG
 
-Nibbler-NG has no uninstaller and needs none: it is in two folders. One is the folder it was installed in. The other is the settings folder of your account, which holds your settings, your Lichess API token if you saved one, the extra engines if you installed them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md) and, on Linux, the Lc0 that `install_lc0.sh` built. Close Nibbler-NG, then delete both.
+Nibbler-NG has no uninstaller and needs none: it is in two folders. One is the folder it was installed in. The other is the settings folder of your account, which holds your settings, your Lichess API token if you saved one, the extra engines if you installed them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md), the mate puzzles if you installed them (see "Mate puzzles") and, on Linux, the Lc0 that `install_lc0.sh` built. Close Nibbler-NG, then delete both.
 
 * **Windows.** Delete the folder that you extracted the archive into, `nibbler-ng-4.2.0-windows`, and any shortcut that you made to it. Then type `%APPDATA%` in the address bar of the File Explorer and delete the folder `Nibbler-NG` there. Nibbler-NG was never installed in the sense of Windows: it is not in its list of installed applications.
 * **Linux, archive extracted by hand.** Delete its folder, `nibbler-ng-4.2.0-linux`, then the settings folder: `rm -r ~/.config/Nibbler-NG`.
@@ -127,14 +130,14 @@ The menu names below are those of the English menus, which are the default.
 * **Automatic analysis.** Analysis > Auto-evaluate line (F12) evaluates the current position, then moves to the next one, up to the end of the line. Analysis > Auto-evaluate line, backwards (Shift+F12) goes the other way. Each position gets the limit of Engine > Limit - auto-eval / play.
 * **The choices of the engine.** Tree > Play engine choice plays its first to fourth choice (F1 to F4). Analysis > PV clicks sets what a click on a line of the infobox does: nothing, going to its position, or adding it to the game as a variation.
 * **Games and variations.** PGN files, PGN or FEN from the clipboard, variations of any depth, and Chess960 (File > New 960 game, if the engine supports it). The Tree menu returns to the main line (Ctrl/Cmd+R), promotes a variation to the main line (Ctrl/Cmd+L) or by one level (Ctrl/Cmd+Up), and deletes the current move with what follows it (Ctrl/Cmd+Backspace) or the other lines. The list of a file of several games shows them by pages of 100. A saved game keeps the evaluations of the engine (`[%eval]`), which come back onto the graph and the evaluation bar when you open it again.
-* **Playing.** Play > Play against an engine... starts a new game against the engine, at the strength you choose: an Elo for Stockfish and the other engines that have this setting, and for Maia, which Lc0 plays (see "Play against an engine"). Play > Play this colour (F9) and Play > Start self-play (F11) start from any position. With Lc0, Play > Temperature and Play > Temp Decay Moves make its moves less predictable, at some cost to their quality, without changing the analysis.
+* **Playing.** Play > Play against an engine... starts a new game against the engine, at the strength you choose: an Elo for Stockfish and the other engines that have this setting, and for Maia, which Lc0 plays (see "Play against an engine"). Play > Play this colour (F9) and Play > Start self-play (F11) start from any position. With Lc0, Play > Temperature and Play > Temp Decay Moves make its moves less predictable, at some cost to their quality, without changing the analysis. Play > Mate puzzles gives mate puzzles taken from Lichess, from mate in 1 to mate in 5 or more, or at a level kept secret (see "Mate puzzles").
 * **Engines.** Lc0 and Stockfish come with Nibbler-NG (see [Engines included](ENGINES.md#engines-included) in ENGINES.md), and any UCI engine works: Engine > Choose engine..., then its executable. Nibbler-NG asks for the node limit of each new engine (see "Safe defaults"). Engine > Choose known engine... switches between those you have used, each with its own settings (see [Setting up an engine](ENGINES.md#setting-up-an-engine) in ENGINES.md). For Lc0, choose its network in Engine > Weights, unless Lc0 already finds one by itself. Engine > Custom scripts sends commands of your own to the engine, and Engine > Restart engine restarts it.
 * **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once). The opening book of GNU Chess comes with Nibbler-NG (see "Opening book included"), and Play > Use Polyglot book... and Play > Use PGN book... load others, up to Play > Book depth limit, with the arrows of Display > Book frequency arrows. Play > Reload book at startup loads the last book again at each start.
 * **Display.** Display > Flip board (Ctrl/Cmd+F), the coordinates of the board (Display > Coordinates), the type of the arrows (Display > Arrowhead type, F5 to F8) and the moves that get one (Display > Arrow filter (Lc0) and Display > Arrow filter (others)), only the arrows of the piece you click (Display > Piece-click spotlight), the move actually played (Display > Always show actual move (if known)), your own pieces (Display > Pieces > Choose pieces folder...: SVG or PNG files named like `Q.png` for a white queen and `_Q.png` for a black one) and your own background (Display > Background > Choose background image...).
 * **Sizes.** The Sizes menu sets the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
 * **Lichess and online data.** File > Load my Lichess games loads your Lichess games, studies and puzzles, File > Load Lichess game from clipboard a single game from its address, and File > Load Lichess puzzle of the day the puzzle of the day of Lichess, with the game it comes from: Nibbler-NG judges your moves as Lichess does, with no engine until the end, and File > Show puzzle solution gives the solution (see "Lichess"). Display > Online API adds to each move of the infobox a line from an online database: the evaluation of ChessDB.cn, such as `API: +0.35`, or the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop after move 25, unless Display > Allow API after move 25 is ticked.
 * **Languages.** The Language menu offers 18 languages. In French, all the menus are translated. In the other languages, the entries that are not translated yet stay in English. The messages and boxes are in English in every language, except the message that follows a change of language and, in French, the question before leaving a game against an engine.
-* **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself: its only download is the one of the extra engines, when you ask for it (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md).
+* **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself: it only downloads the extra engines and the mate puzzles, when you ask for them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md, and "Mate puzzles").
 * **Settings.** Your choices are kept from one start to the next. Dev > Show config.json and Dev > Show engines.json open the folder where they are saved, described in [Settings files](TECHNICAL.md#settings-files).
 * **Logs.** Dev > Show error log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file.
 
@@ -159,13 +162,32 @@ Good to know:
 
 * **Nothing of what the engine thinks.** During the game, the evaluation bar shows its stripes, no arrow is drawn, neither those of the engine nor those of the book or of Lichess, and the infobox and the graph stay empty. All of it comes back as soon as the game is over or you leave it.
 * **Settings of the engine.** Engine > MultiPV, Engine > Threads, Engine > Hash and the other settings of the engine do not end the game: the engine gets them before its next move.
-* **Leaving the game.** What would end the game asks first, in a box of your system, with the buttons OK and Cancel, or their names in the language of your system: `Leave the game against the engine?` That is: moving through the game (arrow keys, Tree menu, a click in the moves or on the graph, the mouse wheel), a new game or any game or position that you open (File menu, the FEN under the board, a file dropped on the window, Lichess), Analysis > Go, Analysis > Halt, Play > Halt, Play > Start self-play, another engine, or the engine restarted. OK leaves the game: the engine stops, and its analysis shows again. Cancel, or the Escape key, goes on with the game where it was. Once the game is over, nothing is asked.
+* **Leaving the game.** What would end the game asks first, in a box of your system, with the buttons OK and Cancel, or their names in the language of your system: `Leave the game against the engine?` That is: moving through the game (arrow keys, Tree menu, a click in the moves or on the graph, the mouse wheel), a new game or any game or position that you open (File menu, Play > Mate puzzles > New puzzle, the FEN under the board, a file dropped on the window, Lichess), Analysis > Go, Analysis > Halt, Play > Halt, Play > Start self-play, another engine, or the engine restarted. OK leaves the game: the engine stops, and its analysis shows again. Cancel, or the Escape key, goes on with the game where it was. Once the game is over, nothing is asked.
 * **Only for the game.** The strength is never saved in the settings of the engine. Before anything else that makes the engine search, such as Analysis > Go or Play > Start self-play, Nibbler-NG gives it back its full strength: an analysis never comes from a weakened engine.
 * **Taking a move back.** Once you have left the game, the arrow keys work as usual. Play > Play this colour (F9) makes the engine play again, for the side to move, at the strength of the game, and hides its analysis again. That strength lasts until another game is opened or started. A game that you start with Play > Play this colour alone, without this box, shows the analysis and asks nothing.
 * **An Elo is a rough guide.** Each engine has its own scale: the same number does not make two engines equally strong, and it is not a rating among people. Try, and keep for each engine the number that suits you.
 * **Other engines.** Any engine that has the two usual settings for this, `UCI_LimitStrength` and `UCI_Elo`, gets the Elo field with its own bounds. Nibbler-NG installs four of them when you ask for them, on Windows and Linux: Arasan, Fairy-Stockfish, Gaia and Velvet (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md). To add any other engine, see [Other engines](ENGINES.md#other-engines) in ENGINES.md.
 * **For more.** Nibbler-NG keeps this simple: no profile of yours, no clock, no rating. For a complete program to play and train, with many engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **More details**, on what the engine is sent and when, the time per move and the limits: [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md.
+
+### Mate puzzles
+
+Play > Mate puzzles gives you positions where you have a mate to find: the puzzles of the puzzle database of Lichess that end in a mate, nearly two million, taken from games played on Lichess, from mate in 1 to mate in 5 or more.
+
+1. **Install the database, once.** Play > Mate puzzles > Install the puzzle database... opens a box that says what it would download, from where, and into which folder: about 70 MB, from the release of your version of Nibbler-NG, on GitHub, into its settings folder, where the database takes about 160 MB. Nothing is downloaded before you click Download and install. Until then, New puzzle and the levels are greyed. It works on Windows, Linux and macOS, with or without an engine.
+2. **Choose a level.** Tick Mate in 1, Mate in 2, Mate in 3, Mate in 4, Mate in 5 or more, or Mystery level. Mate in 1 is ticked at first, and Nibbler-NG keeps your choice.
+3. **New puzzle.** Play > Mate puzzles > New puzzle loads a puzzle of that level, drawn at random. The game starts just before the last move of your opponent, which comes first in the move list: the board opens after it, turned to your side, and it is your turn. The status bar gives the level and the side to play, such as "Mate in 2, White to play.". New puzzle again draws another one.
+4. **Find the mate.** Play your moves on the board, as for the puzzle of the day (see "Load Lichess puzzle of the day"): a right move gets "Correct, keep going." and the reply of your opponent, a wrong move gets "Not the move, try again." and is taken back, and the mate gets "Puzzle solved!". Any move that gives checkmate solves the puzzle, even if it is not the one of Lichess. As on Lichess, no engine helps you until the end.
+
+Good to know:
+
+* **Mystery level.** Nibbler-NG first draws one of the five levels, each with the same chance, and the status bar says "Mate in ?". You learn the length of the mate at the end: "Puzzle solved! It was a mate in 3.", or "It was a mate in 3." if you show the solution. Mate in 5 or more also gives the length of the mate at the end.
+* **Giving up.** Play > Mate puzzles > Show the solution does what File > Show puzzle solution does: the solution is added at the position of the puzzle, and the right arrow plays it move by move. Either entry works for both kinds of puzzles.
+* **The puzzle on Lichess.** Once the puzzle is over, solved or its solution shown, Play > Mate puzzles > See the puzzle on Lichess opens its page on Lichess in your browser. Until then the entry is greyed. It works for the puzzle of the day too.
+* **The game.** A puzzle replaces the game that was open, with no confirmation. Its header gives the ID of the puzzle on Lichess, its level and its rating there, which the mystery level only gives at the end. Once the puzzle is over, the game is an ordinary game: you can analyse it, or save it.
+* **Nothing kept.** Nibbler-NG keeps no history and no score of your puzzles: no file is written as you play them.
+* **A new version of Nibbler-NG.** Each release comes with the puzzle database of Lichess of the time. The puzzles installed keep working after an update. To get the new ones, install the database again: the box says which database you have.
+* **More details**, on the database, the download and its checks, and how the puzzles are drawn: [Mate puzzles](TECHNICAL.md#mate-puzzles) in TECHNICAL.md.
 
 ### Tips
 
@@ -225,13 +247,14 @@ At startup, Nibbler-NG asks GitHub which release of Nibbler-NG is the latest. If
 
 ## Lichess
 
-Nibbler-NG uses Lichess in five places.
+Nibbler-NG uses Lichess in six places.
 
 | Function | Where | Lichess API token | Contacts Lichess |
 | --- | --- | --- | --- |
 | Load my Lichess games | File > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported, Studies, Puzzles | required, with one permission for Studies and another for Puzzles | when you run the command |
 | Load Lichess game from clipboard | File > Load Lichess game from clipboard | not needed | when you run the command |
 | Load Lichess puzzle of the day | File > Load Lichess puzzle of the day | not needed | when you run the command |
+| Mate puzzles (see "Mate puzzles") | Play > Mate puzzles | not needed | never: the puzzles come from the release of Nibbler-NG on GitHub, and See the puzzle on Lichess opens the page in your browser |
 | Opening explorer, Lichess results (masters) and (plebs) | Display > Online API | sent if you have one, and Nibbler-NG warns that it likely will not work without | at startup and at every new position, once you have chosen one |
 | Lichess frequency arrows | Display > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
 
@@ -272,7 +295,7 @@ Play your moves on the board, as on Lichess. After a right move, the status bar 
 
 ![The same puzzle after a right move, and the reply of the solution](files/misc/screenshots/en/puzzle-correct.png)
 
-To give up, run File > Show puzzle solution. The solution is added at the position of the puzzle, as the main line, and the board goes back there: the right arrow then plays it move by move. Your tries stay in the move list, as variations, and the moves you played that start the solution are kept. Show puzzle solution asks nothing of Lichess. Details: [Load Lichess puzzle of the day](TECHNICAL.md#load-lichess-puzzle-of-the-day).
+To give up, run File > Show puzzle solution. The solution is added at the position of the puzzle, as the main line, and the board goes back there: the right arrow then plays it move by move. Your tries stay in the move list, as variations, and the moves you played that start the solution are kept. Show puzzle solution asks nothing of Lichess. Once the puzzle is over, Play > Mate puzzles > See the puzzle on Lichess opens its page on Lichess, in your browser. Details: [Load Lichess puzzle of the day](TECHNICAL.md#load-lichess-puzzle-of-the-day).
 
 ### Opening explorer and frequency arrows
 
@@ -323,6 +346,8 @@ The engines that come with Nibbler-NG are the work of their own projects, under 
 The opening book that comes with Nibbler-NG is that of GNU Chess, put together by Stuart Cracraft and Simon Waters, in the public domain (see [Opening book included](TECHNICAL.md#opening-book-included)).
 
 The Maia networks that come with Nibbler-NG are the work of Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, under the GPL-3.0 licence (see [Maia networks included](ENGINES.md#maia-networks-included)).
+
+The mate puzzles come from the [puzzle database of Lichess](https://database.lichess.org/#puzzles), under the Creative Commons CC0 licence (see "Mate puzzles").
 
 The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 

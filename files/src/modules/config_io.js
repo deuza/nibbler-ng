@@ -151,6 +151,8 @@ exports.defaults = {
 	"play_elo": 1500,			// Fork: strength last chosen in Play > Play against an engine... (the Elo typed, for an engine or for Maia).
 	"play_movetime": 1000,		// Fork: time the engine takes for each of its moves, in ms, in a game at a chosen Elo.
 	"extra_engines_url": "",	// Fork: address to download the archive of extra engines from, in place of the release of this version. No menu.
+	"mate_puzzles_level": "1",	// Fork: level checked in Play > Mate puzzles: "1" to "4", "5" (mate in 5 or more) or "mystery".
+	"mate_puzzles_url": "",		// Fork: address to download the package of mate puzzles from, in place of the release of this version. No menu.
 
 	"save_enabled": false,
 	"override_piece_directory": null,

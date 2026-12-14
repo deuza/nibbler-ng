@@ -41,6 +41,7 @@ const engineconfig_io = require("./modules/engineconfig_io");
 const fs = require("fs");
 const images = require("./modules/images");
 const ipcRenderer = require("electron").ipcRenderer;
+const mate_puzzles = require("./modules/mate_puzzles");
 const messages = require("./modules/messages");
 const path = require("path");
 const querystring = require("querystring");

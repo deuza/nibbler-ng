@@ -1,0 +1,7 @@
+{
+	"size": 71475255,
+	"sha256": "fc016f1e7f063ca570ffcbe25b21f42c0cad23bab3be06dfb409d75caaa35021",
+	"source": "https://database.lichess.org/lichess_db_puzzle.csv.zst",
+	"source_sha256": "5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a",
+	"source_date": "2026-12-01"
+}
