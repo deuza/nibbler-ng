@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- README and ENGINES: screenshots of what Nibbler-NG does, taken on Linux with Nibbler-NG 4.2.0: the first start, the list of the games of a PGN file, the focus and the statistics of the infobox, the Play menu, the box of Play > Play against an engine... with Stockfish and with Maia, a game at an Elo of 1500, the evaluations kept in the PGN, the book reloaded at startup, the box of a new version, the Lichess games, the puzzle of the day, the opening explorer, the known engines, the arrows of the book and the box of Engine > Install the extra engines... The French README and ENGINES show the French menus. The images are in `files/misc/screenshots`: five shared by both languages, 15 in `en` and 15 in `fr`. The Lichess account of the screenshots, "Nibbler Fan", is made up, and its games are famous games played from 1851 to 1925.
+
 ### Changed
 
+- The README is titled "Nibbler: The Next Generation", in English and in French, NG standing for Next Generation. Its first screenshot shows Lc0 0.32.1 with the network 791556 analysing the Opera Game, in place of Stockfish 16, and its credits describe the new screenshots. The three screenshots of Stockfish 16, `fork-analysis.png`, `fork-pgn-eval.png` and `fork-book-reload.png`, are removed: the new ones replace them.
 - `files/src/package.json` names its author only, with no contributor: the credits of the README say where Nibbler-NG comes from.
 - `files/scripts/builder.py` drops a note written for Electron 9.4.4 about the glitches of later versions: Nibbler-NG uses the latest stable Electron. The comment of `generate_simple_book`, in `files/src/renderer/95_hub.js`, says what the function does instead of giving the address of another project.
 - The licence of Electron, at the top of the Windows and Linux folders, is now named `LICENSE.electron.txt`, as electron-builder does, so that it does not pass for that of Nibbler-NG.

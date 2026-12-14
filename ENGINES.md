@@ -117,8 +117,16 @@ On Windows and on Linux, Nibbler-NG can install four more engines. All four are 
 To install them:
 
 1. **Choose Engine > Install the extra engines...** A box names the four engines and says what would be downloaded, from where, and into which folder. Nothing is downloaded before you click.
+
+   ![The box of Engine > Install the extra engines..., before the download](files/misc/screenshots/en/extra-engines-box.png)
+
 2. **Click Download and install.** Nibbler-NG downloads the archive of your platform from the release of your version, on GitHub, and shows how far it is. It then checks that the file is exactly the one this version was built with, and unpacks it. A file that fails this check is deleted, and nothing of it is used. Cancel stops at any moment, and nothing is changed.
+
+   ![The same box once the engines are installed](files/misc/screenshots/en/extra-engines-done.png)
+
 3. **That is all.** Without a restart, the four engines are in Engine > Choose known engine... and in the box of Play > Play against an engine... The first time you choose one, Nibbler-NG asks for its node limit, as for any new engine.
+
+   ![Engine > Choose known engine..., with the four extra engines](files/misc/screenshots/en/known-engines.png)
 
 Good to know:
 

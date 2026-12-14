@@ -13,15 +13,15 @@
 [![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
 ![shellcheck](https://img.shields.io/badge/shellcheck-clean-brightgreen?style=plastic)
 
-# Nibbler-NG
+# Nibbler: The Next Generation
 
 [English](README.md) | **Français**
 
 Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : un moteur tourne en arrière-plan, et Nibbler-NG affiche en permanence ce qu'il pense de la position en cours. Il est prêt dès le premier lancement. Ses moteurs sont fournis : [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) et [Stockfish](https://stockfishchess.org/) sous Windows, Stockfish sous Linux, et sous macOS il utilise ceux de Homebrew. Un livre d'ouverture est fourni aussi, et ses réglages ménagent un ordinateur modeste. Vous pouvez ajouter tout autre moteur UCI, comme Rodent IV, Texel ou Berserk (voir [D'autres moteurs](ENGINES.fr.md#dautres-moteurs) dans ENGINES.fr.md). Vous pouvez charger et analyser des parties, faire examiner au moteur des coups précis, jouer contre lui à la force de votre choix, et le laisser jouer contre lui-même.
 
-![Stockfish analysant la partie de l'Opéra, barre d'évaluation et coordonnées activées](files/misc/screenshots/fork-analysis.png)
+![Lc0 analysant la partie de l'Opéra, barre d'évaluation et coordonnées activées](files/misc/screenshots/fr/analysis.png)
 
-*Stockfish 16 analyse la partie de l'Opéra (Morphy, Paris 1858) après 9...b5, avec la barre d'évaluation et les coordonnées activées. Le graphique a été rempli à partir des commentaires `[%eval]` du fichier PGN.*
+*Lc0 0.32.1, avec le réseau 791556, analyse la partie de l'Opéra (Morphy, Paris 1858) après 8...c6 : son premier choix, 9. Fg5, est le coup que Morphy a joué. La barre d'évaluation et les coordonnées sont activées, et le graphique a été rempli à partir des commentaires `[%eval]` du fichier PGN.*
 
 Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux qui sont fournis et ceux que vous ajoutez, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, jeton d'API Lichess, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, partie contre un moteur, façon dont Nibbler-NG trouve et installe ses moteurs, livre d'ouverture fourni, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
 
@@ -96,12 +96,24 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 ### Premiers pas
 
 1. **Régler les limites de nœuds.** Au premier lancement, Nibbler-NG démarre l'un des moteurs qu'il fournit, ou sous macOS un moteur de Homebrew, puis demande la limite de nœuds de chacun d'eux, une boîte par moteur (voir [Moteurs fournis](ENGINES.fr.md#moteurs-fournis) dans ENGINES.fr.md). Unlimited donne une analyse qui dure jusqu'à ce que vous l'arrêtiez, un nombre de nœuds donne une recherche qui s'arrête d'elle-même. Vous pourrez la modifier ensuite dans Moteur > Limite - normal.
+
+   ![La boîte qui demande la limite de nœuds de Stockfish, au premier lancement](files/misc/screenshots/first-start-node-limit.png)
+
 2. **Utiliser le livre d'ouverture, ou non.** Après les limites de nœuds, Nibbler-NG propose le livre d'ouverture qu'il fournit (voir "Livre d'ouverture fourni"). Use this book le charge maintenant et à chaque démarrage. No book le laisse de côté, et Jouer > Utiliser la bibliothèque fournie permet de le charger plus tard.
+
+   ![La boîte qui propose le livre d'ouverture fourni, au premier lancement](files/misc/screenshots/first-start-book.png)
+
 3. **Choisir la langue.** Les menus sont d'abord en anglais. Le menu Language propose 18 langues : choisissez Français, puis relancez Nibbler-NG, comme il vous le demande.
 4. **Charger une partie.** Fichier > Ouvrir PGN... (Ctrl/Cmd+O), ou déposez un fichier PGN sur la fenêtre, ou copiez un PGN ou une FEN et utilisez Fichier > Charger FEN / PGN du presse-papiers (Ctrl/Cmd+Shift+V). Un fichier de plusieurs parties s'ouvre sous forme de liste : cliquez sur une partie pour la charger, et Arbre > Afficher la liste des parties PGN (Ctrl/Cmd+P) affiche de nouveau la liste. Les parties peuvent aussi venir directement de Lichess : voir "Lichess".
+
+   ![La liste des parties d'un fichier PGN](files/misc/screenshots/fr/pgn-games-list.png)
+
 5. **Analyser.** Analyse > Démarrer (Ctrl/Cmd+G) lance l'analyse, qui vous suit quand vous parcourez la partie. Analyse > Arrêter (Ctrl/Cmd+H) l'arrête. Analyse > Démarrer et verrouiller le moteur (Ctrl/Cmd+Shift+G) garde le moteur sur la position qu'il analyse, et Analyse > Retour à la position verrouillée vous y ramène.
 6. **Parcourir la partie.** Les flèches gauche et droite du clavier reculent et avancent, haut et bas passent à la variante précédente ou suivante, Origine et Fin (Home et End) vont au début de la partie et à la fin de la ligne. Un clic sur un coup de la liste des coups vous y emmène. Pour jouer un coup, faites glisser la pièce, ou cliquez sur elle puis sur la case d'arrivée : un coup qui diffère de la partie ouvre une variante.
 7. **Jouer contre le moteur.** Jouer > Jouer contre un moteur... lance une nouvelle partie contre lui : vous choisissez sa force et votre couleur (voir "Jouer contre un moteur"). Depuis n'importe quelle position, Jouer > Jouer cette couleur (F9) fait jouer au moteur le camp qui a le trait, et vous jouez l'autre. Jouer > Démarrer auto-jeu (F11) le laisse jouer les deux camps. Jouer > Arrêter arrête le moteur. Il joue chaque coup quand il atteint la limite de Moteur > Limite - auto-éval / jeu, sauf dans une partie à la force que vous avez choisie.
+
+   ![Le menu Jouer, ouvert sur Jouer contre un moteur...](files/misc/screenshots/fr/menu-play.png)
+
 8. **Enregistrer.** Fichier > Sauvegarder cette partie... (Ctrl/Cmd+S) écrit la partie, avec ses variantes, dans un fichier PGN. La première fois, Nibbler-NG affiche un avertissement à la place : il n'enregistre que la partie en cours, et un fichier existant que vous choisissez est remplacé, avec toutes ses parties. Une fois l'avertissement lu, Dev > Activer sauvegarde permanente autorise l'enregistrement. Fichier > Copier PGN dans le presse-papiers (Ctrl/Cmd+K) copie la partie.
 
 ### Ce que Nibbler-NG sait faire
@@ -109,6 +121,9 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 * **Analyse en direct.** Les meilleurs coups du moteur sont tracés sur l'échiquier sous forme de flèches, avec leurs évaluations et leurs lignes dans le panneau de droite, l'infobox. La barre d'évaluation, à côté de l'échiquier, et un graphique suivent l'évaluation tout au long de la partie. Analyse > Oublier toutes les analyses (Ctrl/Cmd+.) efface tout ce que le moteur a calculé.
 * **Statistiques.** Affichage > Stats infobox affiche, pour chaque coup et dans la mesure où le moteur les fournit : les centipions (Ctrl/Cmd+T), les nœuds (N), la profondeur, la politique (P), l'évaluation statique (V), l'évaluation (Q), l'incertitude (U), la priorité de recherche (S), les coups restants (M) et gain / nulle / perte (WDL). Analyse > PDV taux de victoire, Analyse > PDV centipions et Analyse > PDV gain / nulle / perte choisissent le camp du point de vue duquel elles sont données. Analyse > Copier infobox dans le presse-papiers copie le panneau.
 * **Se concentrer sur des coups choisis.** Analyse > Afficher les boutons de focus vous permet de choisir un ou plusieurs coups sur lesquels le moteur se concentre (la commande UCI `searchmoves`), utile quand il néglige un coup qui vous intéresse. Analyse > Inverser le focus (Ctrl/Cmd+I) échange les coups choisis et les autres, et Analyse > Effacer le focus oublie le choix.
+
+  ![L'infobox de Lc0 concentré sur un coup, avec les statistiques affichées](files/misc/screenshots/infobox-stats.png)
+
 * **Analyse automatique.** Analyse > Auto-évaluer la ligne (F12) évalue la position en cours, passe à la suivante, et ainsi de suite jusqu'à la fin de la ligne. Analyse > Auto-évaluer la ligne, en arrière (Shift+F12) fait le chemin inverse. Chaque position reçoit la limite de Moteur > Limite - auto-éval / jeu.
 * **Les choix du moteur.** Arbre > Jouer le choix du moteur joue son premier à son quatrième choix (F1 à F4). Analyse > Clics PV règle ce que fait un clic sur une ligne de l'infobox : rien, aller à sa position, ou l'ajouter à la partie comme variante.
 * **Parties et variantes.** Fichiers PGN, PGN ou FEN du presse-papiers, variantes de toute profondeur, et Chess960 (Fichier > Nouvelle partie 960, si le moteur le gère). Le menu Arbre revient à la ligne principale (Ctrl/Cmd+R), promeut une variante en ligne principale (Ctrl/Cmd+L) ou d'un niveau (Ctrl/Cmd+Up), et supprime le coup en cours avec sa suite (Ctrl/Cmd+Backspace) ou les autres lignes. La liste d'un fichier de plusieurs parties les présente par pages de 100. Une partie enregistrée garde les évaluations du moteur (`[%eval]`), qui reviennent sur le graphique et sur la barre d'évaluation quand vous la rouvrez.
@@ -127,13 +142,21 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 
 Jouer > Jouer contre un moteur... ouvre une boîte qui demande trois choses, puis lance une nouvelle partie :
 
+![La boîte de Jouer contre un moteur, avec Stockfish et un Elo de 1500](files/misc/screenshots/fr/play-box.png)
+
 1. **Quel moteur.** La boîte nomme le moteur en service. En dessous viennent les autres moteurs que Nibbler-NG connaît, ceux de Moteur > Choisir moteur connu... : cliquez sur l'un d'eux pour jouer contre lui à la place, et la boîte revient quand ce moteur est prêt. Quand l'un d'eux est Lc0, la liste commence par une ligne de plus, `Maia` : cliquez dessus pour jouer contre les réseaux Maia, que joue ce Lc0 (voir [Réseaux Maia fournis](ENGINES.fr.md#réseaux-maia-fournis) dans ENGINES.fr.md).
+
+   ![La même boîte après un clic sur Maia](files/misc/screenshots/fr/play-box-maia.png)
+
 2. **Quelle force.** Avec un moteur qui a un réglage d'Elo, comme Stockfish, tapez un Elo : la boîte donne le plus bas et le plus haut que ce moteur accepte, 1320 et 3190 pour Stockfish 19. Avec Maia, tapez un Elo de la même façon, de 1100 à 1900 : le plus proche des neuf réseaux joue. Tout autre moteur, Lc0 lui-même compris, joue à pleine force, et la boîte le dit.
 3. **Votre couleur.** Cliquez sur White (les Blancs), Black (les Noirs) ou Random (au hasard) : la partie commence aussitôt, sur un nouvel échiquier tourné de votre côté. Cancel, ou la touche Échap, ferme la boîte sans lancer de partie.
 
 À savoir :
 
 * **Pendant la partie.** La barre d'état affiche en bleu la force du moteur, par exemple `Elo 1500`, ou `Maia 1300` pour le réseau Maia qui joue. À un Elo choisi, le moteur dispose d'une seconde par coup, quelles que soient ses limites, et Maia répond aussitôt. Si un livre d'ouverture est chargé, le moteur joue d'abord les coups du livre (voir "Livre d'ouverture fourni").
+
+  ![Une partie contre Stockfish à un Elo de 1500, avec la force dans la barre d'état](files/misc/screenshots/fr/play-game.png)
+
 * **Seulement pour la partie.** La force n'est jamais enregistrée dans les réglages du moteur. Avant toute autre recherche du moteur, comme Analyse > Démarrer ou Jouer > Démarrer auto-jeu, Nibbler-NG lui rend sa pleine force : une analyse ne vient jamais d'un moteur affaibli.
 * **Reprendre un coup.** Les flèches du clavier fonctionnent comme d'habitude, et le moteur cesse de jouer quand vous parcourez la partie. Jouer > Jouer cette couleur (F9) le fait rejouer, pour le camp qui a le trait, à la force de la partie. Cette force dure jusqu'à ce qu'une autre partie soit ouverte ou lancée.
 * **Un Elo est un repère approximatif.** Chaque moteur a sa propre échelle : le même nombre ne donne pas la même force à deux moteurs, et ce n'est pas un classement parmi des joueurs humains. Essayez, et gardez pour chaque moteur le nombre qui vous convient.
@@ -179,19 +202,23 @@ Les colonnes sont indiquées le long du bord inférieur et les rangées le long 
 
 L'entrée Fichier > Statistiques PGN sauvegardées > Évaluation, cochée par défaut, garde l'évaluation de chaque coup enregistré dans le fichier PGN, sous la forme d'une commande `[%eval]`, celle que Lichess écrit dans ses exports. Quand vous rouvrez le fichier, les évaluations reviennent sur le graphique et sur la barre d'évaluation, sans lancer le moteur. Dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Quand cette entrée est décochée, Nibbler-NG n'écrit aucune commande `[%eval]` et ignore celles des fichiers qu'il ouvre. Les autres entrées de ce menu, comme EV et Centipions, écrivent les statistiques du moteur sous forme de texte, que Nibbler-NG ne relit pas. Détails : [Évaluations dans le PGN](TECHNICAL.fr.md#évaluations-dans-le-pgn).
 
-![Le graphique et la barre d'évaluation remplis à partir d'un fichier PGN, moteur arrêté](files/misc/screenshots/fork-pgn-eval.png)
+![Le graphique rempli à partir d'un fichier PGN, moteur arrêté](files/misc/screenshots/fr/pgn-eval.png)
 
-*Le moteur est arrêté : le graphique et la barre proviennent tous deux des commentaires `[%eval]` du fichier.*
+*Le moteur est arrêté : le graphique provient des commentaires `[%eval]` du fichier, que Stockfish 19 a écrits avec Analyse > Auto-évaluer la ligne.*
 
 ### Livre d'ouverture rechargé au démarrage
 
 Nibbler-NG oublie le livre d'ouverture à chaque fermeture. Avec cette option, le dernier livre chargé avec succès, Polyglot ou PGN, est rechargé au démarrage. Si vous acceptez le livre fourni au premier lancement, cette option est activée avec lui. Les chargements de livre sont inscrits dans le journal, et si le fichier a été déplacé ou supprimé, Nibbler-NG l'indique en rouge et cesse de le chercher.
 
-![Messages du journal quand le livre est rechargé, puis quand le fichier a disparu](files/misc/screenshots/fork-book-reload.png)
+![Messages du journal quand le livre fourni est rechargé, puis quand un fichier de livre a disparu](files/misc/screenshots/book-reload.png)
 
 ### Recherche d'une nouvelle version
 
 Au démarrage, Nibbler-NG demande à GitHub quelle est la dernière version publiée de Nibbler-NG. Si elle est plus récente que la vôtre, une boîte vous le dit et propose Open the download page, qui ouvre la page de cette version dans votre navigateur, ou Later. Rien n'est téléchargé ni installé. Sans connexion Internet, ou si GitHub ne répond pas, rien ne s'affiche. Pour ne plus faire cette requête, décochez Fichier > Rechercher une nouvelle version au démarrage. Détails : [Recherche d'une nouvelle version](TECHNICAL.fr.md#recherche-dune-nouvelle-version).
+
+![La boîte qui annonce une nouvelle version](files/misc/screenshots/new-version.png)
+
+*Pour cette capture, une version 4.3.0 a été annoncée à Nibbler-NG 4.2.0.*
 
 ## Lichess
 
@@ -215,6 +242,10 @@ Fichier > Charger mes parties Lichess est un sous-menu de neuf entrées : les se
 2. Nibbler-NG demande à Lichess à qui appartient le jeton, puis les parties, les chapitres ou les problèmes de ce compte.
 3. Il les présente dans une liste, chaque ligne commençant par une date, à l'heure de votre ordinateur. Cliquez sur une ligne pour la charger. Tant que la liste n'est pas arrivée, la barre d'état affiche "Loading games from Lichess..." (ou studies, ou puzzles).
 
+![La liste des parties d'un compte Lichess](files/misc/screenshots/fr/lichess-games.png)
+
+*Le compte "Nibbler Fan" a été inventé pour cette capture : ses parties sont des parties célèbres, jouées de 1851 à 1925.*
+
 Ce que vous obtenez :
 
 * **Parties** : au plus autant que demandé, les plus récentes d'abord, sans les pendules ni l'analyse de Lichess. Seules les cadences habituelles et Chess960 sont gardées, et jamais une partie en cours, car Lichess interdit toute aide extérieure pendant une partie.
@@ -232,13 +263,21 @@ Copiez l'adresse d'une partie Lichess, ou son identifiant de 8 lettres ou chiffr
 
 Fichier > Charger le problème du jour Lichess charge le problème du jour de Lichess, sans jeton : la partie dont il est tiré, avec ses joueurs, jusqu'à la position du problème, où l'échiquier s'ouvre. Cette partie remplace celle qui était ouverte, sans confirmation, et le moteur est arrêté. La solution de Lichess est gardée à part : ni la liste des coups ni les flèches du clavier ne la dévoilent.
 
+![Un problème du jour de Lichess, à la position où vous devez jouer](files/misc/screenshots/fr/puzzle.png)
+
 Jouez vos coups sur l'échiquier, comme sur Lichess. Après un bon coup, la barre d'état affiche "Correct, keep going." en vert, et Nibbler-NG joue la réponse de la solution une demi-seconde plus tard. Un mauvais coup reçoit "Not the move, try again." en rouge et il est repris une demi-seconde plus tard, mais il reste dans la liste des coups. Le dernier coup de la solution, ou tout coup qui fait mat, reçoit "Puzzle solved!". Comme sur Lichess, aucun moteur ne vous aide pendant ce temps : Analyse > Démarrer et les autres commandes qui lancent le moteur sont refusées, avec "Solve the puzzle first, or show its solution." en jaune, et Affichage > API en ligne ne demande ni n'affiche rien. Une fois le problème résolu, ou sa solution affichée, le moteur est de nouveau libre et vos coups ne sont plus jugés.
+
+![Le même problème après un bon coup, et la réponse de la solution](files/misc/screenshots/fr/puzzle-correct.png)
 
 Pour abandonner, lancez Fichier > Afficher la solution du problème. La solution s'ajoute à la position du problème, en ligne principale, et l'échiquier y revient : la flèche droite la joue alors coup par coup. Vos essais restent dans la liste des coups, en variantes, et les coups joués qui commencent la solution sont gardés. Afficher la solution du problème ne demande rien à Lichess. Détails : [Charger le problème du jour Lichess](TECHNICAL.fr.md#charger-le-problème-du-jour-lichess).
 
 ### Explorateur d'ouvertures et flèches de fréquence
 
 Affichage > API en ligne propose Aucun (par défaut), Évals ChessDB.cn, Résultats Lichess (maîtres) et Résultats Lichess (ordinaires). Avec un explorateur Lichess, chaque coup de l'infobox reçoit une ligne comme `API win: 54.2% freq: 31% [12.3k]` : le score du coup (victoires plus la moitié des nulles), la fréquence à laquelle il est joué, et le nombre de parties. Affichage > Flèches fréquence Lichess (Ctrl/Cmd+E) dessine ces fréquences sous forme de flèches à la place de celles du moteur. Détails : [Explorateur d'ouvertures](TECHNICAL.fr.md#explorateur-douvertures).
+
+![Les résultats des maîtres après 1. e4, en lignes de l'infobox et en flèches](files/misc/screenshots/fr/online-api.png)
+
+*Résultats Lichess (maîtres) après 1. e4, avec Affichage > Flèches fréquence Lichess activé.*
 
 ## Réglages par défaut plus sûrs
 
@@ -252,12 +291,19 @@ Ce ne sont pas des fonctionnalités que l'on active : ils fixent ce avec quoi d�
 
 L'archive Windows contient Lc0 et Stockfish, l'archive Linux Stockfish, et sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Sous macOS, Nibbler-NG utilise les Lc0 et Stockfish de Homebrew. Sous Windows et Linux, Moteur > Installer les moteurs en plus... ajoute quatre moteurs contre lesquels jouer, à l'Elo de votre choix. Sous macOS, Homebrew en propose un, Fairy-Stockfish, que Nibbler-NG trouve aussi. Et avec les neuf réseaux Maia fournis avec Nibbler-NG, Lc0 joue comme des joueurs de Lichess classés de 1100 à 1900. Ce qu'est chaque moteur, comment l'installer et le régler, et ce que vous pouvez ajouter : [ENGINES.fr.md](ENGINES.fr.md).
 
+![Moteur > Choisir moteur connu..., avec six moteurs](files/misc/screenshots/fr/known-engines.png)
+
+*Sous Linux : le Stockfish fourni, le Lc0 compilé par `install_lc0.sh` et les quatre moteurs en plus.*
+
 ## Livre d'ouverture fourni
 
 Nibbler-NG est fourni avec le livre d'ouverture de [GNU Chess](https://www.gnu.org/software/chess/), un livre Polyglot dans le domaine public. Au premier lancement, après les limites de nœuds des moteurs, une boîte vous le propose. Use this book le charge aussitôt et active Jouer > Recharger la bibliothèque au démarrage, pour qu'il revienne à chaque démarrage. No book, ou Échap, le laisse de côté.
 
 * **À quoi il sert.** Un livre sert quand le moteur joue. Avec Jouer > Jouer contre un moteur..., Jouer > Jouer cette couleur (F9) ou Jouer > Démarrer auto-jeu (F11), tant que la position est dans le livre, le moteur joue l'un de ses coups, tiré au hasard selon leurs poids dans le livre, jusqu'à Jouer > Limite profondeur bibliothèque (10 coups par défaut), puis il cherche comme d'habitude. Affichage > Flèches fréquence bibliothèque trace les coups du livre à la place de ceux du moteur. L'analyse n'utilise pas le livre.
 * **Ce qu'il contient.** 149 694 positions et 180 358 coups, tirés de parties dont l'un des joueurs figure sur la liste de grands maîtres de GNU Chess. Dans la position de départ, 1. e4 et 1. d4 viennent en tête, puis 1. Cf3 et 1. c4.
+
+  ![Les coups du livre dans la position de départ, tracés par Affichage > Flèches fréquence bibliothèque](files/misc/screenshots/fr/book-arrows.png)
+
 * **Plus tard.** Jouer > Utiliser la bibliothèque fournie le charge à tout moment, et un second clic sur cette entrée, ou Jouer > Décharger biblio / annuler chargement, le décharge. Jouer > Recharger la bibliothèque au démarrage décide s'il revient au démarrage suivant. Un livre chargé avec Jouer > Utiliser bibliothèque Polyglot... ou Jouer > Utiliser bibliothèque PGN... prend sa place.
 * **Réglages que vous aviez déjà.** La boîte ne s'affiche qu'au premier lancement, quand Nibbler-NG ne trouve pas de `config.json` dans son dossier de réglages. Si vous partez d'un `config.json` à vous, utilisez Jouer > Utiliser la bibliothèque fournie.
 * **Une nouvelle installation.** Nibbler-NG retient que vous utilisez le livre fourni, pas l'emplacement de son fichier : il le retrouve donc dans le dossier d'une nouvelle installation.
@@ -277,6 +323,6 @@ Les réseaux Maia fournis avec Nibbler-NG sont l'œuvre de Reid McIlroy-Young, S
 
 Les pièces viennent de Lichess ([lichess.org](https://lichess.org)). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 
-Les captures d'écran montrent Stockfish 16 sur la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858.
+Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.2.0, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858, d'autres parties célèbres jouées de 1851 à 1925, et un problème du jour de Lichess.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>

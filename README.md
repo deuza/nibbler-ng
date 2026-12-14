@@ -13,15 +13,15 @@
 [![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
 ![shellcheck](https://img.shields.io/badge/shellcheck-clean-brightgreen?style=plastic)
 
-# Nibbler-NG
+# Nibbler: The Next Generation
 
 **English** | [Français](README.fr.md)
 
 Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see [Other engines](ENGINES.md#other-engines) in ENGINES.md). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, and let it play against itself.
 
-![Stockfish analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/fork-analysis.png)
+![Lc0 analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/en/analysis.png)
 
-*Stockfish 16 analysing the Opera Game (Morphy, Paris 1858) after 9...b5, with the evaluation bar and the coordinates switched on. The graph was filled from the `[%eval]` comments of the PGN file.*
+*Lc0 0.32.1, with the network 791556, analysing the Opera Game (Morphy, Paris 1858) after 8...c6: its first choice, 9. Bg5, is the move that Morphy played. The evaluation bar and the coordinates are switched on, and the graph was filled from the `[%eval]` comments of the PGN file.*
 
 This README explains how to install and use Nibbler-NG. Its engines, those that come with it and those that you add, are described in [ENGINES.md](ENGINES.md). Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, how Nibbler-NG finds and installs its engines, the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
 
@@ -96,12 +96,24 @@ The menu names below are those of the English menus, which are the default.
 ### First steps
 
 1. **Set the node limits.** On the first start, Nibbler-NG starts one of the engines it comes with, or on macOS an engine of Homebrew, then asks for the node limit of each of them, one box per engine (see [Engines included](ENGINES.md#engines-included) in ENGINES.md). Unlimited gives an analysis that runs until you stop it, a number of nodes gives a search that stops by itself. You can change it later in Engine > Limit - normal.
+
+   ![The box that asks for the node limit of Stockfish, on the first start](files/misc/screenshots/first-start-node-limit.png)
+
 2. **Use the opening book, or not.** After the node limits, Nibbler-NG offers the opening book it comes with (see "Opening book included"). Use this book loads it now and at each start. No book leaves it aside, and Play > Use the bundled book loads it later.
+
+   ![The box that offers the opening book included, on the first start](files/misc/screenshots/first-start-book.png)
+
 3. **Choose the language.** The menus are in English at first. The Language menu offers 18 languages: choose yours, then restart Nibbler-NG, as it asks you to.
 4. **Load a game.** File > Open PGN... (Ctrl/Cmd+O), or drop a PGN file on the window, or copy a PGN or a FEN and use File > Load FEN / PGN from clipboard (Ctrl/Cmd+Shift+V). A file of several games opens as a list: click a game to load it, and Tree > Show PGN games list (Ctrl/Cmd+P) shows the list again. Games can also come straight from Lichess: see "Lichess".
+
+   ![The list of the games of a PGN file](files/misc/screenshots/en/pgn-games-list.png)
+
 5. **Analyse.** Analysis > Go (Ctrl/Cmd+G) starts the analysis, which follows you as you move through the game. Analysis > Halt (Ctrl/Cmd+H) stops it. Analysis > Go and lock engine (Ctrl/Cmd+Shift+G) keeps the engine on the position it is analysing, and Analysis > Return to locked position brings you back to it.
 6. **Move through the game.** The Left and Right arrow keys go back and forward, Up and Down to the previous and next variation, Home and End to the start of the game and the end of the line. A click on a move of the move list takes you there. To play a move, drag the piece, or click it and then the square it goes to: a move that differs from the game starts a variation.
 7. **Play against the engine.** Play > Play against an engine... starts a new game against it: you choose its strength and your colour (see "Play against an engine"). From any position, Play > Play this colour (F9) makes the engine play the side to move, and you play the other one. Play > Start self-play (F11) lets it play both sides. Play > Halt stops the engine. It plays each move when it reaches the limit of Engine > Limit - auto-eval / play, except in a game at a strength you chose.
+
+   ![The Play menu, open on Play against an engine...](files/misc/screenshots/en/menu-play.png)
+
 8. **Save.** File > Save this game... (Ctrl/Cmd+S) writes the game, with its variations, in a PGN file. The first time, Nibbler-NG shows a warning instead: it saves the current game only, and a file you save over is replaced, with all its games. Once you have read it, Dev > Permanently enable save allows saving. File > Write PGN to clipboard (Ctrl/Cmd+K) copies the game.
 
 ### What Nibbler-NG can do
@@ -109,6 +121,9 @@ The menu names below are those of the English menus, which are the default.
 * **Live analysis.** The best moves of the engine are drawn on the board as arrows, with their evaluations and lines in the panel on the right, the infobox. The evaluation bar, next to the board, and a graph follow the evaluation through the game. Analysis > Forget all analysis (Ctrl/Cmd+.) clears all that the engine has computed.
 * **Statistics.** Display > Infobox stats shows, for each move and as far as the engine reports them: centipawns (Ctrl/Cmd+T), nodes (N), depth, policy (P), static evaluation (V), evaluation (Q), uncertainty (U), search priority (S), moves left (M) and win / draw / loss (WDL). Analysis > Winrate POV, Analysis > Centipawn POV and Analysis > Win / draw / loss POV choose the side they are given for. Analysis > Write infobox to clipboard copies the panel.
 * **Focus on chosen moves.** Analysis > Show focus (searchmoves) buttons lets you pick one or more moves for the engine to concentrate on (the UCI `searchmoves` command), useful when it neglects a move you care about. Analysis > Invert focus (Ctrl/Cmd+I) swaps the chosen moves and the others, and Analysis > Clear focus forgets the choice.
+
+  ![The infobox of Lc0 focused on one move, with the statistics shown](files/misc/screenshots/infobox-stats.png)
+
 * **Automatic analysis.** Analysis > Auto-evaluate line (F12) evaluates the current position, then moves to the next one, up to the end of the line. Analysis > Auto-evaluate line, backwards (Shift+F12) goes the other way. Each position gets the limit of Engine > Limit - auto-eval / play.
 * **The choices of the engine.** Tree > Play engine choice plays its first to fourth choice (F1 to F4). Analysis > PV clicks sets what a click on a line of the infobox does: nothing, going to its position, or adding it to the game as a variation.
 * **Games and variations.** PGN files, PGN or FEN from the clipboard, variations of any depth, and Chess960 (File > New 960 game, if the engine supports it). The Tree menu returns to the main line (Ctrl/Cmd+R), promotes a variation to the main line (Ctrl/Cmd+L) or by one level (Ctrl/Cmd+Up), and deletes the current move with what follows it (Ctrl/Cmd+Backspace) or the other lines. The list of a file of several games shows them by pages of 100. A saved game keeps the evaluations of the engine (`[%eval]`), which come back onto the graph and the evaluation bar when you open it again.
@@ -127,13 +142,21 @@ The menu names below are those of the English menus, which are the default.
 
 Play > Play against an engine... opens a box that asks three things, then starts a new game:
 
+![The box of Play against an engine, with Stockfish and an Elo of 1500](files/misc/screenshots/en/play-box.png)
+
 1. **Which engine.** The box names the engine that is running. Under it come the other engines that Nibbler-NG knows, those of Engine > Choose known engine...: click one to play against it instead, and the box comes back when that engine is ready. When one of them is Lc0, the list starts with one more line, `Maia`: click it to play against the Maia networks, which that Lc0 plays (see [Maia networks included](ENGINES.md#maia-networks-included) in ENGINES.md).
+
+   ![The same box after a click on Maia](files/misc/screenshots/en/play-box-maia.png)
+
 2. **How strong.** With an engine that has an Elo setting, such as Stockfish, type an Elo: the box gives the lowest and the highest that this engine accepts, 1320 and 3190 for Stockfish 19. With Maia, type an Elo in the same way, from 1100 to 1900: the nearest of the nine networks plays. Any other engine, Lc0 itself included, plays at full strength, and the box says so.
 3. **Your colour.** Click White, Black or Random: the game starts at once, on a new board turned to your side. Cancel, or the Escape key, closes the box without starting a game.
 
 Good to know:
 
 * **During the game.** The status bar shows the strength of the engine in blue, such as `Elo 1500`, or `Maia 1300` for the Maia network that plays. At a chosen Elo, the engine has one second per move, whatever its limits, and Maia answers at once. If an opening book is loaded, the engine first plays the moves of the book (see "Opening book included").
+
+  ![A game against Stockfish at an Elo of 1500, with the strength in the status bar](files/misc/screenshots/en/play-game.png)
+
 * **Only for the game.** The strength is never saved in the settings of the engine. Before anything else that makes the engine search, such as Analysis > Go or Play > Start self-play, Nibbler-NG gives it back its full strength: an analysis never comes from a weakened engine.
 * **Taking a move back.** The arrow keys work as usual, and the engine stops playing when you move through the game. Play > Play this colour (F9) makes it play again, for the side to move, at the strength of the game. That strength lasts until another game is opened or started.
 * **An Elo is a rough guide.** Each engine has its own scale: the same number does not make two engines equally strong, and it is not a rating among people. Try, and keep for each engine the number that suits you.
@@ -179,19 +202,23 @@ Files are written along the bottom edge and ranks up the left edge, in the corne
 
 The entry File > PGN saved statistics > Evaluation, checked by default, keeps the evaluation of each saved move in the PGN file, as a `[%eval]` command, the one that Lichess writes in its exports. When you open the file again, the evaluations go back onto the graph and the evaluation bar, without running the engine. As soon as the engine analyses a position again, its own evaluation takes over. When this entry is unchecked, Nibbler-NG writes no `[%eval]` command and ignores those of the files it opens. The other entries of that menu, such as EV and Centipawns, write the statistics of the engine as text, which Nibbler-NG does not read back. Details: [Evaluations in the PGN](TECHNICAL.md#evaluations-in-the-pgn).
 
-![The graph and the evaluation bar filled from a PGN file, with the engine halted](files/misc/screenshots/fork-pgn-eval.png)
+![The graph filled from a PGN file, with the engine halted](files/misc/screenshots/en/pgn-eval.png)
 
-*The engine is halted: the graph and the bar both come from the `[%eval]` comments of the file.*
+*The engine is halted: the graph comes from the `[%eval]` comments of the file, which Stockfish 19 wrote with Analysis > Auto-evaluate line.*
 
 ### Opening book reloaded at startup
 
 Nibbler-NG forgets the opening book every time it closes. With this option, the last book that loaded successfully, Polyglot or PGN, is loaded again at startup. If you accept the book included on the first start, this option is switched on with it. Book loads are written to the log, and if the file has been moved or deleted, Nibbler-NG says so in red and stops trying.
 
-![Log messages when the book is reloaded, and when the file has gone](files/misc/screenshots/fork-book-reload.png)
+![Log messages when the book included is reloaded, and when a book file has gone](files/misc/screenshots/book-reload.png)
 
 ### Check for a new version
 
 At startup, Nibbler-NG asks GitHub which release of Nibbler-NG is the latest. If it is newer than yours, a box says so and offers Open the download page, which opens the page of that release in your browser, or Later. Nothing is downloaded or installed. Without an Internet connection, or if GitHub does not answer, nothing is shown. To stop this request, untick File > Check for a new version at startup. Details: [Check for a new version](TECHNICAL.md#check-for-a-new-version).
+
+![The box that says that a new version is out](files/misc/screenshots/new-version.png)
+
+*For this screenshot, Nibbler-NG 4.2.0 was told that a version 4.3.0 was out.*
 
 ## Lichess
 
@@ -215,6 +242,10 @@ File > Load my Lichess games is a submenu of nine entries: the seven types of ga
 2. Nibbler-NG asks Lichess to whom the token belongs, then for the games, the chapters or the puzzles of that account.
 3. It shows them in a list, each line starting with a date, in the time zone of your computer. Click a line to load it. Until the list has arrived, the status bar says "Loading games from Lichess..." (or studies, or puzzles).
 
+![The list of the games of a Lichess account](files/misc/screenshots/en/lichess-games.png)
+
+*The account "Nibbler Fan" was made up for this screenshot: its games are famous games, played from 1851 to 1925.*
+
 What you get:
 
 * **Games**: as many as you ask at most, the most recent first, without the clocks or the analysis of Lichess. Only the usual time controls and Chess960 are kept, and never a game in progress, since Lichess forbids outside help during a game.
@@ -232,13 +263,21 @@ Copy the address of a Lichess game, or its ID of 8 letters or digits, then run F
 
 File > Load Lichess puzzle of the day loads the puzzle of the day of Lichess, with no token: the game it comes from, with its players, up to the position of the puzzle, where the board opens. This game replaces the one that was open, with no confirmation, and the engine is halted. The solution of Lichess is kept apart: neither the move list nor the arrow keys give it away.
 
+![A puzzle of the day of Lichess, at the position where you have to play](files/misc/screenshots/en/puzzle.png)
+
 Play your moves on the board, as on Lichess. After a right move, the status bar says "Correct, keep going." in green, and Nibbler-NG plays the reply of the solution half a second later. A wrong move gets "Not the move, try again." in red and is taken back half a second later, but it stays in the move list. The last move of the solution, or any move that gives checkmate, gets "Puzzle solved!". As on Lichess, no engine helps you meanwhile: Analysis > Go and the other commands that start the engine are refused, with "Solve the puzzle first, or show its solution." in yellow, and Display > Online API asks nothing and shows nothing. Once the puzzle is solved, or its solution shown, the engine is free again and your moves are no longer judged.
+
+![The same puzzle after a right move, and the reply of the solution](files/misc/screenshots/en/puzzle-correct.png)
 
 To give up, run File > Show puzzle solution. The solution is added at the position of the puzzle, as the main line, and the board goes back there: the right arrow then plays it move by move. Your tries stay in the move list, as variations, and the moves you played that start the solution are kept. Show puzzle solution asks nothing of Lichess. Details: [Load Lichess puzzle of the day](TECHNICAL.md#load-lichess-puzzle-of-the-day).
 
 ### Opening explorer and frequency arrows
 
 Display > Online API offers None (the default), ChessDB.cn evals, Lichess results (masters) and Lichess results (plebs). With a Lichess explorer, each move of the infobox gets a line such as `API win: 54.2% freq: 31% [12.3k]`: the score of the move (wins plus half the draws), how often it is played, and the number of games. Display > Lichess frequency arrows (Ctrl/Cmd+E) draws these frequencies as arrows instead of the engine's. Details: [Opening explorer](TECHNICAL.md#opening-explorer).
+
+![The results of the masters after 1. e4, as lines of the infobox and as arrows](files/misc/screenshots/en/online-api.png)
+
+*Lichess results (masters) after 1. e4, with Display > Lichess frequency arrows switched on.*
 
 ## Safe defaults
 
@@ -252,12 +291,19 @@ These two are not features you switch on: they set what a new installation, or a
 
 The Windows archive holds Lc0 and Stockfish, the Linux archive Stockfish, and on Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. On macOS, Nibbler-NG uses the Lc0 and Stockfish of Homebrew. On Windows and Linux, Engine > Install the extra engines... adds four engines to play against, at the Elo you choose. On macOS, Homebrew has one of them, Fairy-Stockfish, which Nibbler-NG finds too. And with the nine Maia networks that come with Nibbler-NG, Lc0 plays like Lichess players rated 1100 to 1900. What each engine is, how to install it and set it up, and what you can add: [ENGINES.md](ENGINES.md).
 
+![Engine > Choose known engine..., with six engines](files/misc/screenshots/en/known-engines.png)
+
+*On Linux: the Stockfish included, the Lc0 built by `install_lc0.sh` and the four extra engines.*
+
 ## Opening book included
 
 Nibbler-NG comes with the opening book of [GNU Chess](https://www.gnu.org/software/chess/), a Polyglot book in the public domain. On the first start, after the node limits of the engines, a box offers it. Use this book loads it at once and switches on Play > Reload book at startup, so that it comes back at each start. No book, or Escape, leaves it aside.
 
 * **What it is for.** A book is used when the engine plays. With Play > Play against an engine..., Play > Play this colour (F9) or Play > Start self-play (F11), as long as the position is in the book, the engine plays one of its moves, drawn at random according to their weights in the book, up to Play > Book depth limit (10 moves by default), then it searches as usual. Display > Book frequency arrows draws the moves of the book instead of those of the engine. The analysis does not use the book.
 * **What it holds.** 149,694 positions and 180,358 moves, from games where one of the players is on the list of grandmasters of GNU Chess. In the starting position, 1. e4 and 1. d4 come first, then 1. Nf3 and 1. c4.
+
+  ![The moves of the book in the starting position, drawn by Display > Book frequency arrows](files/misc/screenshots/en/book-arrows.png)
+
 * **Later.** Play > Use the bundled book loads it at any time, and a second click on that entry, or Play > Unload book / abort load, unloads it. Play > Reload book at startup decides whether it comes back at the next start. A book loaded with Play > Use Polyglot book... or Play > Use PGN book... takes its place.
 * **Settings you already had.** The box only shows on the first start, when Nibbler-NG finds no `config.json` in its settings folder. If you start with a `config.json` of your own, use Play > Use the bundled book.
 * **A new installation.** Nibbler-NG remembers that you use the book included, not where its file is, so it finds it again in the folder of a new installation.
@@ -277,6 +323,6 @@ The Maia networks that come with Nibbler-NG are the work of Reid McIlroy-Young, 
 
 The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
-The screenshots show Stockfish 16 on the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858.
+The screenshots were taken on Linux, with Nibbler-NG 4.2.0, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, and a puzzle of the day of Lichess.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>
