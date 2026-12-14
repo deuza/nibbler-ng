@@ -75,3 +75,7 @@ for key, value in zips.items():
 	# the licence and the documentation of Nibbler-NG, the same files as in the repository
 	for name in docs:
 		shutil.copyfile(os.path.join("..", name), os.path.join(build_dir, name))
+
+	# the screenshots that the README and ENGINES show, at the same place next to them as in the repository,
+	# so that the documentation of an archive shows its images offline. release.sh checks them too.
+	shutil.copytree("misc/screenshots", os.path.join(build_dir, "files", "misc", "screenshots"))

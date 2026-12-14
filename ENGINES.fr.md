@@ -117,8 +117,16 @@ Sous Windows et sous Linux, Nibbler-NG peut installer quatre moteurs de plus. To
 Pour les installer :
 
 1. **Choisissez Moteur > Installer les moteurs en plus...** Une boîte nomme les quatre moteurs et dit ce qui serait téléchargé, d'où, et dans quel dossier. Rien n'est téléchargé avant votre clic.
+
+   ![La boîte de Moteur > Installer les moteurs en plus..., avant le téléchargement](files/misc/screenshots/fr/extra-engines-box.png)
+
 2. **Cliquez sur Download and install.** Nibbler-NG télécharge l'archive de votre plateforme depuis la release de votre version, sur GitHub, et montre où il en est. Il vérifie ensuite que le fichier est exactement celui avec lequel cette version a été construite, puis l'extrait. Un fichier qui échoue à ce contrôle est supprimé, et rien n'en est utilisé. Cancel arrête à tout moment, et rien n'est changé.
+
+   ![La même boîte une fois les moteurs installés](files/misc/screenshots/fr/extra-engines-done.png)
+
 3. **C'est tout.** Sans relance, les quatre moteurs sont dans Moteur > Choisir moteur connu... et dans la boîte de Jouer > Jouer contre un moteur... La première fois que vous en choisissez un, Nibbler-NG demande sa limite de nœuds, comme pour tout nouveau moteur.
+
+   ![Moteur > Choisir moteur connu..., avec les quatre moteurs en plus](files/misc/screenshots/fr/known-engines.png)
 
 À savoir :
 

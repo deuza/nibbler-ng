@@ -20,7 +20,8 @@
 #      files/scripts/engines.lock. It never downloads them.
 #   4. Runs builder.py, which assembles the Windows and Linux versions, with
 #      the licence and the documentation of Nibbler-NG next to the executable
-#      (LICENSE.md, README, CHANGELOG, ENGINES and TECHNICAL) and the licence
+#      (LICENSE.md, README, CHANGELOG, ENGINES and TECHNICAL), the screenshots
+#      that the README and ENGINES show (files/misc/screenshots) and the licence
 #      of Electron renamed LICENSE.electron.txt, then puts the engines in an
 #      engines folder next to the executable, with the engines.json of the
 #      platform (files/engines) and, for Lc0, its sources, fetched with git at
@@ -80,12 +81,14 @@ repo_dir=$(cd "$script_dir/../.." && pwd)
 [ -f "$repo_dir/files/src/package.json" ] || die "cannot find files/src/package.json from $script_dir"
 cd "$repo_dir"
 
-# builder.py copies files/src, files/res and, from the root, the licence and
-# the documentation (its list docs, the same as below) as they are on disk,
-# and this script adds what files/engines and engines.lock describe: any file
-# that is not exactly the committed one (modified, untracked or ignored) would
-# end up in the archives without being part of the commit.
+# builder.py copies files/src, files/res, files/misc/screenshots and, from the
+# root, the licence and the documentation (its list docs, the same as below)
+# as they are on disk, and this script adds what files/engines and
+# engines.lock describe: any file that is not exactly the committed one
+# (modified, untracked or ignored) would end up in the archives without being
+# part of the commit.
 committed="files/src files/res files/engines files/scripts/engines.lock"
+committed="$committed files/misc/screenshots"
 committed="$committed LICENSE.md README.md README.fr.md CHANGELOG.md"
 committed="$committed ENGINES.md ENGINES.fr.md TECHNICAL.md TECHNICAL.fr.md"
 # shellcheck disable=SC2086 # $committed is a list of paths without spaces.
