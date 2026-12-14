@@ -4106,7 +4106,7 @@ let hub_props = {
 		ipcRenderer.send("set_title", UnsafeStringHTML(title));		// Fix any &amp; and that sort of thing in the names.
 	},
 
-	generate_simple_book: function() {		// For https://github.com/rooklift/lc0_lichess
+	generate_simple_book: function() {		// Logs every line of the tree to the console, as a list of UCI move strings.
 		let histories = this.tree.root.end_nodes().map(end => end.history_old_format());
 		let text_lines = histories.map(h => "\t\"" + h.join(" ") + "\"");
 		console.log("[\n" + text_lines.join(",\n") + "\n]");

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `files/src/package.json` names its author only, with no contributor: the credits of the README say where Nibbler-NG comes from.
+- `files/scripts/builder.py` drops a note written for Electron 9.4.4 about the glitches of later versions: Nibbler-NG uses the latest stable Electron. The comment of `generate_simple_book`, in `files/src/renderer/95_hub.js`, says what the function does instead of giving the address of another project.
+
 ## [4.2.0] - 2026-12-14
 
 ### Added
