@@ -5044,7 +5044,7 @@ let hub_props = {
 		divs.push(`<div class="infoline green">Install the puzzle database</div>`);
 
 		divs.push(`<div class="infoline">The puzzles of Play > Mate puzzles: the mates in 1 to 5 or more<br>` +
-				  `of the puzzle database of Lichess (Creative Commons CC0),<br>` +
+				  `of the puzzle database of Lichess,<br>` +
 				  `<span class="gray">    as of ${SafeStringHTML(o.state.info.source_date)}</span></div>`);
 
 		divs.push(`<div class="infoline">One download of ${Math.round(o.state.info.size / 1000000)} MB, only when you click below, from:<br>` +
