@@ -45,6 +45,7 @@ function NewHub() {
 	hub.play_strength = null;							// Fork: strength of the engine in the game that box started: {filepath, kind, value}.
 	hub.play_strength_sent = null;						// Fork: what the engine was last sent of it: {engine, kind, value}.
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
+	hub.play_game_answer_time = 0;						// Fork: when its question was last answered (performance.now()), see the wheel in 99_start.js.
 
 	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
 	Object.assign(hub, hub_props);
@@ -1795,7 +1796,10 @@ let hub_props = {
 			return true;
 		}
 
-		if (!confirm(translate.t("Leave the game against the engine?"))) {
+		let ok = confirm(translate.t("Leave the game against the engine?"));
+		this.play_game_answer_time = performance.now();		// The renderer waited for the answer: input made meanwhile waited too.
+
+		if (!ok) {
 			return false;
 		}
 

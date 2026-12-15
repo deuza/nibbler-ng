@@ -241,6 +241,13 @@ window.addEventListener("wheel", (event) => {
 		return;
 	}
 
+	// Fork: not a notch made before the last answer to the question of a game against an engine. It waited while
+	// the question was open, and would ask it again (see play_game_leave_ok()).
+
+	if (event.timeStamp < hub.play_game_answer_time) {
+		return;
+	}
+
 	let allow = false;
 
 	let path = event.path || (event.composedPath && event.composedPath());
