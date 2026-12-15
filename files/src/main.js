@@ -4318,10 +4318,16 @@ function menu_build() {
 					}
 				},
 				{
+					type: "separator"
+				},
+				{
 					label: translate.t("Play against an engine..."),		// Fork: a box asks the engine, its strength and your colour
 					click: () => {
 						win.webContents.send("call", "show_play_box");
 					}
+				},
+				{
+					type: "separator"
 				},
 				{
 					label: translate.t("Mate puzzles"),					// Fork: see modules/mate_puzzles.js

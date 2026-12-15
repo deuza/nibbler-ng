@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `files/src/package.json` names its author only, with no contributor: the credits of the README say where Nibbler-NG comes from.
 - `files/scripts/builder.py` drops a note written for Electron 9.4.4 about the glitches of later versions: Nibbler-NG uses the latest stable Electron. The comment of `generate_simple_book`, in `files/src/renderer/95_hub.js`, says what the function does instead of giving the address of another project.
 - The licence of Electron, at the top of the Windows and Linux folders, is now named `LICENSE.electron.txt`, as electron-builder does, so that it does not pass for that of Nibbler-NG.
+- The Play menu puts a separator between Play this colour and Play against an engine..., and another one between Play against an engine... and Mate puzzles: they do three different things.
 
 ### Fixed
 
