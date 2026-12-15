@@ -44,6 +44,7 @@ function NewHub() {
 	hub.play_engine_choices = [];						// Fork: the other engines listed in that box, made by draw_play_box().
 	hub.play_strength = null;							// Fork: strength of the engine in the game that box started: {filepath, kind, value}.
 	hub.play_strength_sent = null;						// Fork: what the engine was last sent of it: {engine, kind, value}.
+	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
 
 	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
 	Object.assign(hub, hub_props);
@@ -160,6 +161,18 @@ let hub_props = {
 
 		// Called right after this.tree.node is changed, meaning we are now drawing a different position.
 
+		// Fork: a change made by hand (avoid_confusion), such as Tree > Backward or a click in the moves, ends a game started
+		// by Play > Play against an engine... The user is asked first, and if the answer is no, the game goes on from the
+		// node it was at, which this.node_to_clean still is (see play_game_leave_ok()).
+
+		if (avoid_confusion && !new_game_flag) {
+			let left = this.node_to_clean;
+			if (left && !this.play_game_leave_ok(left)) {
+				this.tree.set_node(left);				// Nothing else has changed yet.
+				return;
+			}
+		}
+
 		this.escape();
 		drag_handler.cancel_drag();
 
@@ -171,6 +184,7 @@ let hub_props = {
 			this.node_to_clean = null;
 			this.leela_lock_node = null;
 			this.play_strength = null;					// Fork: the strength chosen in the box was for the game that ends here.
+			this.play_game = false;						// Fork: so is the game itself.
 			this.set_behaviour("halt");					// Will cause "stop" to be sent.
 			if (!config.suppress_ucinewgame) {
 				this.engine.send_ucinewgame();			// Must happen after "stop" is sent.
@@ -523,7 +537,7 @@ let hub_props = {
 		this.draw_statusbox();
 		this.draw_infobox();
 
-		this.grapher.draw(this.tree.node);
+		this.grapher.draw(this.tree.node, this.play_game_running());		// Fork: an empty graph during a game against an engine.
 		this.draw_eval_bar();
 	},
 
@@ -833,7 +847,9 @@ let hub_props = {
 
 	draw_canvas_arrows: function() {
 		boardctx.clearRect(0, 0, canvas.width, canvas.height);
-		if (config.book_explorer) {
+		if (this.play_game_running()) {
+			this.info_handler.draw_arrows(null);		// Fork: no arrow during a game against an engine. This only empties the one-click moves.
+		} else if (config.book_explorer) {
 			this.draw_explorer_arrows();
 		} else if (config.lichess_explorer) {
 			this.draw_lichess_arrows();
@@ -971,7 +987,8 @@ let hub_props = {
 			this.tree.node.board.active,
 			this.hoverdraw_div,
 			config.behaviour === "halt" || config.never_suppress_searchmoves,
-			config.looker_api ? this.looker.lookup(config.looker_api, this.tree.node.board) : null);
+			config.looker_api ? this.looker.lookup(config.looker_api, this.tree.node.board) : null,
+			this.play_game_running());					// Fork: no line of the engine during a game against it.
 	},
 
 	draw_eval_bar: function() {
@@ -979,12 +996,13 @@ let hub_props = {
 		// The bar shows the graph's value for the current node (White's POV, between 0 and 1).
 		// White's share is drawn from the bottom, or from the top if the board is flipped.
 		// With no value (e.g. the node hasn't been analysed) it shows the stylesheet's greyed-out stripes.
+		// Fork: so it does during a game against an engine, which would otherwise show what the engine thinks of it.
 
 		if (!config.eval_bar) {
 			return;
 		}
 
-		let y = this.tree.node.table.get_graph_y();
+		let y = this.play_game_running() ? null : this.tree.node.table.get_graph_y();
 		let percent = Number.isFinite(y) ? (y * 100).toFixed(1) : null;
 		let key = `${percent} ${config.flip}`;
 
@@ -1358,6 +1376,9 @@ let hub_props = {
 	// sent to the engine only for the searches of the game, when the engine plays its colour (see sync_play_strength()). Any
 	// other search (analysis, self-play) first takes it back, so that an analysis never comes from a weakened engine. The
 	// game ends when another one is opened (see position_changed()).
+	//
+	// While the game is played, nothing on screen tells what the engine thinks, and what would end the game asks the user
+	// first (see play_game_running()).
 
 	play_box_offer: function() {
 
@@ -1728,6 +1749,7 @@ let hub_props = {
 		}
 
 		this.play_strength = strength;
+		this.play_game = true;
 		this.set_behaviour(colour === "w" ? "play_black" : "play_white");
 	},
 
@@ -1748,6 +1770,74 @@ let hub_props = {
 		}
 
 		return `${this.play_strength.kind === "maia" ? "Maia" : "Elo"} ${this.play_strength.value}`;
+	},
+
+	play_game_running: function(node = this.tree.node) {
+
+		// Whether a game that the box started is being played at that node: the engine plays one colour (Play > Play this
+		// colour resumes the game after a halt, as it does its strength), and the game is not over there. Meanwhile nothing on
+		// screen tells what the engine thinks: no arrow, no line in the infobox, no evaluation in the bar or the graph (see
+		// draw()). A setting of the engine does not end the game (see set_uci_option()), and what does asks first (see
+		// play_game_leave_ok()).
+
+		return this.play_game &&
+			   (config.behaviour === "play_white" || config.behaviour === "play_black") &&
+			   !node.destroyed &&
+			   !node.terminal_reason();
+	},
+
+	play_game_leave_ok: function(node = this.tree.node) {
+
+		// Called before what would end a game being played at that node. Asks the user, and ends the game if the answer is
+		// yes, which shows the analysis again. Returns whether the action may go on. Nothing is asked if no game is played.
+
+		if (!this.play_game_running(node)) {
+			return true;
+		}
+
+		if (!confirm(translate.t("Leave the game against the engine?"))) {
+			return false;
+		}
+
+		this.set_behaviour("halt");
+		return true;
+	},
+
+	play_game_guard: function(fn, msg) {
+
+		// Called by start.js for each call from the main process (a menu item or its shortcut), with the function that makes
+		// it. Returns that function, or one that first asks if the call ends a game being played. A move to another node of
+		// the tree asks in position_changed() instead, where it can still be undone. A new game, a deletion, another engine
+		// or a box cannot, so they ask before anything is done. set_behaviour is Go, Halt, Auto-evaluate line, self-play...:
+		// none of them is the behaviour of a game.
+
+		let name = typeof msg === "string" ? msg : msg.fn;
+
+		let enders = [
+			"new_game", "new_960", "open", "load_fen_or_pgn_from_string", "load_lichess_game_from_string", "load_lichess_games",
+			"load_lichess_daily_puzzle", "show_pgn_chooser", "show_play_box", "show_fast_engine_chooser", "show_extra_engines_box",
+			"show_lichess_token_box", "show_sent_options", "show_error_log", "switch_engine", "restart_engine",
+			"reload_engineconfig", "auto_weights", "disable_syzygy", "soft_engine_reset", "forget_analysis", "run_script",
+			"delete_node", "set_behaviour",
+		];
+
+		if (!enders.includes(name)) {
+			return fn;
+		}
+
+		return () => {
+			if (name === "delete_node" && !this.tree.node.parent) {
+				fn();									// At the root, it only deletes the moves after it (see tree.delete_node()).
+				return;
+			}
+			if (!this.play_game_leave_ok()) {
+				if (name === "switch_engine") {
+					this.send_ack_engine();				// Puts back the check mark of Engine > Choose engine...
+				}
+				return;
+			}
+			fn();
+		};
 	},
 
 	sync_play_strength: function() {
@@ -1972,7 +2062,12 @@ let hub_props = {
 			val = "";
 		}
 
-		this.set_behaviour("halt");
+		// Fork: a setting does not end a game started by Play > Play against an engine... During a search of the engine,
+		// the setoption waits in its queue and is sent before its next move (see engine.send()).
+
+		if (!this.play_game_running()) {
+			this.set_behaviour("halt");
+		}
 		let sent = this.engine.setoption(name, val);							// Will ack the new value.
 		if (blue_text) {
 			this.set_special_message(sent, "blue");
@@ -2696,6 +2791,10 @@ let hub_props = {
 		s = s.trim();
 
 		if (s === this.tree.node.board.fen(true)) {
+			return;
+		}
+
+		if (!this.play_game_leave_ok()) {				// Fork: a game against an engine ends here, so ask first.
 			return;
 		}
 
@@ -3798,6 +3897,9 @@ let hub_props = {
 
 	handle_file_drop: function(event) {
 		if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0] && get_path_for_file(event.dataTransfer.files[0])) {
+			if (!this.play_game_leave_ok()) {			// Fork: a game against an engine ends here, so ask first.
+				return;
+			}
 			this.open(get_path_for_file(event.dataTransfer.files[0]));
 			return;
 		}
