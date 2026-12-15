@@ -31,11 +31,14 @@ function NewGrapher() {
 		this.dirty = true;
 	};
 
-	grapher.draw = function(node) {
+	grapher.draw = function(node, hide_values) {
 		if (config.graph_height <= 0) {
 			return;
 		}
 		let eval_list = node.all_graph_values();
+		if (hide_values) {
+			eval_list = eval_list.map(() => null);		// Fork: the moves but no evaluation, during a game against an engine.
+		}
 		if (!this.dirty &&
 			this.last_node_id === node.id &&
 			this.last_is_main_line === node.is_main_line() &&

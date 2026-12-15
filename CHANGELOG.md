@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Windows and Linux archives come with the licence of Nibbler-NG, `LICENSE.md` (GPL v3), which they lacked since 3.0.0, and with its documentation: `README.md`, `ENGINES.md`, `TECHNICAL.md`, their French versions and `CHANGELOG.md`.
 - The README and ENGINES of the Windows and Linux archives show their screenshots: the archives also hold `files/misc/screenshots`, next to the documentation, and `release.sh` refuses to build if one of these images differs from the commit.
 - ENGINES.md no longer says that the sources of Stockfish included are complete: its network is built into the executable and downloaded by its build. It also says which two files are built into the executable of Gaia without being in its sources, and where its author publishes them.
+- In a game started by Play > Play against an engine..., nothing on screen tells what the engine thinks any more: the evaluation bar keeps its stripes, no arrow is drawn, neither those of the engine nor those of the book or of Lichess, and the infobox and the graph stay empty, until the game is over or left. While the engine searched its move, they showed its analysis, and so the move it was about to play.
+- A setting of the engine, such as Engine > MultiPV, Engine > Threads or Engine > Hash, no longer ends a game started by Play > Play against an engine...: the engine gets it before its next move. Changed while the engine searched, it stopped the game, and the engine never played its move.
+- In such a game, what would end it, such as a move taken back, a new game, Analysis > Go or another engine, first asks `Leave the game against the engine?` (`Quitter la partie contre le moteur ?` in French), with OK and Cancel. Cancel goes on with the game where it was. It was too easy to leave a game by mistake.
 
 ## [4.2.0] - 2026-12-14
 

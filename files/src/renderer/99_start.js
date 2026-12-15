@@ -152,7 +152,7 @@ ipcRenderer.on("call", (event, msg) => {	// Adds stuff to the queue, or drops so
 	}
 
 	if (fn) {
-		input_queue.push(fn);
+		input_queue.push(hub.play_game_guard(fn, msg));		// Fork: asks first if the call ends a game against an engine.
 	}
 });
 

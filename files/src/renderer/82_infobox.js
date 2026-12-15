@@ -2,7 +2,9 @@
 
 let infobox_props = {
 
-	draw_infobox: function(node, mouse_point, active_square, active_colour, hoverdraw_div, allow_inactive_focus, lookup_object) {
+	draw_infobox: function(node, mouse_point, active_square, active_colour, hoverdraw_div, allow_inactive_focus, lookup_object, hide_lines) {
+
+		// Fork: hide_lines leaves out every line, as in a terminal position (a game against an engine, see hub.play_game_running()).
 
 		if (this.displaying_error_log()) {
 			infobox.innerHTML = this.error_log;
@@ -18,7 +20,7 @@ let infobox_props = {
 
 		let info_list;
 
-		if (node.terminal_reason()) {
+		if (node.terminal_reason() || hide_lines) {
 			info_list = [];
 		} else {
 			info_list = SortedMoveInfo(node);

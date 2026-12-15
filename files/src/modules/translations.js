@@ -254,6 +254,8 @@ let translations = {
 		"Language": "Langue",
 
 		"RESTART_REQUIRED": "L'interface doit maintenant être redémarrée.",
+
+		"Leave the game against the engine?": "Quitter la partie contre le moteur ?",		// Fork: asked by the renderer (95_hub.js)
 	},
 
 	// SPANISH ....................................................................................
