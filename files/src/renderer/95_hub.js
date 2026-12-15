@@ -21,6 +21,7 @@ function NewHub() {
 	hub.node_limit_queue = [];							// Fork: engines whose node limit box shows next, on the first start.
 	hub.bundled_book_question = false;					// Fork: whether the box of the bundled book shows after those, on the first start.
 	hub.extra_engines = null;							// Fork: what the box of Engine > Install the extra engines... knows: {state, stage, ...}.
+	hub.mate_puzzles = null;							// Fork: the same for the box of Play > Mate puzzles > Install the puzzle database...
 	hub.fullbox_config_item = null;						// Name of config item currently being edited in fullbox.
 	hub.fullbox_web_link = null;						// Web link which can be clicked on in the config editor.
 	hub.pgn_choices_start = 0;							// Where we are in the PGN Chooser screen.
@@ -38,7 +39,7 @@ function NewHub() {
 	hub.lichess_busy = false;							// True while a Lichess command waits for Lichess.
 	hub.lichess_ban_time = null;						// When Lichess last answered 429 to a Lichess command.
 	hub.lichess_games_type = null;						// Type of games for which the Lichess count box is shown.
-	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart.
+	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart. Or of the last mate puzzle.
 	hub.play_box_return = false;						// Fork: whether the box of Play > Play against an engine... comes back after the node limit box that shows.
 	hub.play_box_maia = false;							// Fork: whether that box is for Maia, which an engine of the Lc0 family plays, and not for the engine itself.
 	hub.play_engine_choices = [];						// Fork: the other engines listed in that box, made by draw_play_box().
@@ -1823,6 +1824,7 @@ let hub_props = {
 			"show_lichess_token_box", "show_sent_options", "show_error_log", "switch_engine", "restart_engine",
 			"reload_engineconfig", "auto_weights", "disable_syzygy", "soft_engine_reset", "forget_analysis", "run_script",
 			"delete_node", "set_behaviour",
+			"new_mate_puzzle", "show_mate_puzzles_box",			// Play > Mate puzzles: a new game, and a box (see show_fullbox())
 		];
 
 		if (!enders.includes(name)) {
@@ -3024,7 +3026,8 @@ let hub_props = {
 				this.pgndata = pgndata;
 				this.pgn_choices_start = 0;
 				let end = this.tree.root.get_end();				// The game ends at the position of the puzzle.
-				this.lichess_daily_solution = {key: end.board.fen(false, true), moves: made.solution, node: end, over: false};
+				this.lichess_daily_solution = {key: end.board.fen(false, true), moves: made.solution, node: end, over: false, id: o.puzzle.id};
+				ipcRenderer.send("ack_puzzle_over", false);		// Fork: see puzzle_ended().
 				this.looker.clear_queue();						// Nothing more is asked while solving: see lichess_daily_solving().
 				if (this.tree.goto_end()) {
 					this.position_changed(false, true);
@@ -3058,6 +3061,7 @@ let hub_props = {
 		this.tree.promote_to_main_line();
 		this.tree.set_node(node);
 		this.position_changed(false, true);
+		this.puzzle_ended(solution, false);
 	},
 
 	lichess_daily_node: function() {				// Fork: the node of the position of the puzzle of the day in the open game, or undefined.
@@ -3176,6 +3180,161 @@ let hub_props = {
 		solution.over = true;						// See lichess_daily_solving().
 		this.set_special_message("Puzzle solved!", "green", 5000);
 		this.looker.add_to_queue(this.tree.node.board);		// Held back until now.
+		this.puzzle_ended(solution, true);
+	},
+
+	puzzle_ended: function(solution, solved) {		// Fork: called once the puzzle on screen is over, solved or its solution shown.
+
+		// Play > Mate puzzles > See the puzzle on Lichess is enabled until another puzzle opens (load_lichess_daily_puzzle(),
+		// new_mate_puzzle()). A mate puzzle of the mystery level, or a mate in 5 or more, now says how long the mate was, in
+		// the status line and in the Event of the game.
+
+		ipcRenderer.send("ack_puzzle_over", true);
+
+		let mate = solution.mate;
+
+		if (!mate || (!mate.mystery && mate.level !== "5")) {
+			return;
+		}
+
+		this.tree.root.tags.Event = `Lichess puzzle ${solution.id}, mate in ${mate.length} (${mate.rating})`;
+		this.set_special_message(`${solved ? "Puzzle solved! " : ""}It was a mate in ${mate.length}.`, solved ? "green" : "yellow", 5000);
+	},
+
+	// Fork: Play > Mate puzzles. A puzzle of the level checked opens as the puzzle of the day does, and is kept in the same
+	// place, lichess_daily_solution, with what tells it apart (its id and its mate), so that lichess_daily_judge(),
+	// show_lichess_daily_solution() and lichess_daily_solving() serve both: your moves are judged, the replies are played,
+	// the engine and the online API wait for the end. The game starts at the position of the database, before the move of
+	// the opponent, then that move: you play the side to move after it, at the bottom of the board.
+
+	new_mate_puzzle: function() {					// Fork: for the menu item.
+
+		let level = ["1", "2", "3", "4", "5", "mystery"].includes(config.mate_puzzles_level) ? config.mate_puzzles_level : "1";
+		let user_data_path = querystring.parse(global.location.search.slice(1))["user_data_path"];
+		let made = null;
+
+		// The mystery level draws one of the five levels first, each with the same chance. A line that can't be read, which
+		// release.sh does not write, is drawn again, a few times.
+
+		try {
+			for (let tries = 0; tries < 5 && !made; tries++) {
+				let p = mate_puzzles.draw(user_data_path, level === "mystery" ? RandChoice(mate_puzzles.levels) : level);
+				made = p ? this.mate_puzzle_pgn(p, level === "mystery") : null;
+			}
+		} catch (err) {
+			alert(`The mate puzzles could not be read (${err.message}). Install them again: Play > Mate puzzles > Install the puzzle database...`);
+			return;
+		}
+
+		if (!made) {
+			alert("No mate puzzle could be read. Install them again: Play > Mate puzzles > Install the puzzle database...");
+			return;
+		}
+
+		// As load_lichess_daily_puzzle(): loaded at once, and a PGN that is still loading is stopped.
+
+		for (let loader of this.loaders) {
+			if (loader.type === "pgn") {
+				loader.shutdown();
+			}
+		}
+
+		let pgndata = new_pgndata(Buffer.from(made.pgn), [0]);
+		pgndata.source = "Lichess";
+		pgndata.show_dates = false;
+		pgndata.show_events = true;
+
+		if (this.load_pgn_object(pgndata.getrecord(0))) {
+			this.pgndata = pgndata;
+			this.pgn_choices_start = 0;
+			let end = this.tree.root.get_end();				// After the move of the opponent.
+			this.lichess_daily_solution = {key: end.board.fen(false, true), moves: made.solution, node: end, over: false, id: made.id, mate: made.mate};
+			ipcRenderer.send("ack_puzzle_over", false);		// See puzzle_ended().
+			this.looker.clear_queue();						// See lichess_daily_solving().
+			if (config.flip !== (end.board.active === "b")) {
+				this.toggle_flip();
+			}
+			if (this.tree.goto_end()) {
+				this.position_changed(false, true);
+			}
+			this.set_special_message(`${made.mate.label}, ${end.board.active === "w" ? "White" : "Black"} to play.`, "blue", 10000);
+		}
+	},
+
+	mate_puzzle_pgn: function(p, mystery) {			// Fork: a puzzle of mate_puzzles.draw() as {pgn, solution, id, mate}, or null.
+
+		// The move of the opponent and the solution are played on a board from the FEN: they must be legal, and the solution
+		// must end in mate. Castling comes as e1g1 and becomes e1h1, as for the puzzle of the day. The game holds the FEN and
+		// the move of the opponent; the solution is kept apart. Its Event gives the level, and the rating of Lichess, except
+		// for the mystery level: puzzle_ended() gives both at the end.
+
+		let board;
+
+		try {
+			board = LoadFEN(p.fen);
+		} catch (err) {
+			return null;
+		}
+
+		let start = board;
+		let first = "";
+		let solution = [];
+
+		for (let i = 0; i < p.moves.length; i++) {
+			let s = board.c960_castling_converter(p.moves[i]);
+			if (board.illegal(s) !== "") {
+				return null;
+			}
+			if (i === 0) {
+				first = `${board.fullmove}${board.active === "w" ? "." : "..."} ${board.nice_string(s)}`;
+			} else {
+				solution.push(s);
+			}
+			board = board.move(s);
+		}
+
+		if (solution.length === 0 || !board.no_moves() || !board.king_in_check()) {
+			return null;
+		}
+
+		let mate = {
+			level: p.level,
+			mystery: mystery,
+			rating: p.rating,
+			length: (solution.length + 1) / 2,				// Your moves: the solution starts and ends with one of them.
+			label: mystery ? "Mate in ?" : (p.level === "5" ? "Mate in 5 or more" : `Mate in ${p.level}`),
+		};
+
+		let event = mystery ? `Lichess puzzle ${p.id}, mate in ?` : `Lichess puzzle ${p.id}, ${mate.label.toLowerCase()} (${p.rating})`;
+
+		let tags = [
+			`[Event "${event}"]`,
+			`[Site "https://lichess.org/training/${p.id}"]`,
+			`[Date "${DateString(new Date())}"]`,			// As for the puzzle of the day: the day it is loaded.
+			`[Result "*"]`,
+			`[FEN "${start.fen(true)}"]`,
+			`[SetUp "1"]`,
+		];
+
+		return {pgn: `${tags.join("\n")}\n\n${first} *`, solution: solution, id: p.id, mate: mate};
+	},
+
+	show_mate_puzzle_solution: function() {		// Fork: for the menu item. The solution of the puzzle on screen, a mate puzzle
+												// or the puzzle of the day, as File > Show puzzle solution.
+		if (!this.lichess_daily_node()) {
+			alert("Load a puzzle first: Play > Mate puzzles > New puzzle.");
+			return;
+		}
+		this.show_lichess_daily_solution();
+	},
+
+	open_puzzle_on_lichess: function() {			// Fork: for the menu item, enabled once the puzzle on screen is over.
+
+		let solution = this.lichess_daily_solution;
+
+		if (solution && solution.over && typeof solution.id === "string" && /^[A-Za-z0-9]{1,16}$/.test(solution.id)) {
+			ipcRenderer.send("web_link", `https://lichess.org/training/${solution.id}`);
+		}
 	},
 
 	lichess_type_label: function(type) {			// The label of a type of games of Load my Lichess games, as in the menu, or undefined.
@@ -3886,6 +4045,29 @@ let hub_props = {
 		}
 
 		if (EventPathString(event, "extra_engines_close") !== null) {
+			if (event.button !== 2) {
+				this.hide_fullbox();
+			}
+			return;
+		}
+
+		// Fork: the box of Play > Mate puzzles > Install the puzzle database...
+
+		if (EventPathString(event, "mate_puzzles_go") !== null) {
+			if (event.button !== 2) {
+				this.mate_puzzles_go();
+			}
+			return;
+		}
+
+		if (EventPathString(event, "mate_puzzles_cancel") !== null) {
+			if (event.button !== 2) {
+				ipcRenderer.send("mate_puzzles_cancel");			// The box says so when the main process has stopped.
+			}
+			return;
+		}
+
+		if (EventPathString(event, "mate_puzzles_close") !== null) {
 			if (event.button !== 2) {
 				this.hide_fullbox();
 			}
@@ -4771,6 +4953,164 @@ let hub_props = {
 		}
 
 		document.getElementById("extra_engines_status").innerHTML = this.extra_engines_status_html();
+	},
+
+	// Fork: Play > Mate puzzles > Install the puzzle database..., as the box of the extra engines above. The main process
+	// holds what there is to know (see mate_puzzles.js and main.js): the package of mate puzzles of this Nibbler-NG, its
+	// address, the folder it goes to, and what is installed there. The download runs in the main process, which reports
+	// through mate_puzzles_event(), and enables Play > Mate puzzles > New puzzle and the levels once it is done.
+	// Short lines: the box does not wrap text (white-space: pre) and hides what overflows.
+
+	show_mate_puzzles_box: function(state) {
+
+		if (!state) {
+			return;
+		}
+
+		if (this.mate_puzzles && (state.running || this.mate_puzzles.unseen)) {
+			this.mate_puzzles.state = state;				// The box comes back during a download, or after a failure
+			this.mate_puzzles.unseen = false;				// that it did not show: keep what there is to show.
+		} else {
+			this.mate_puzzles = {state: state, stage: "idle"};
+		}
+
+		this.draw_mate_puzzles_box();
+	},
+
+	mate_puzzles_box_showing: function() {					// Whether the box on screen is this one.
+		return fullbox.style.display === "block" && document.getElementById("mate_puzzles_status") !== null;
+	},
+
+	mate_puzzles_status_html: function() {
+
+		let o = this.mate_puzzles;
+		let megabytes = n => Math.round(n / 1000000).toString();
+
+		switch (o.stage) {
+
+		case "download":
+			return `<span class="yellow">Downloading: ${megabytes(o.done)} MB of ${megabytes(o.total)} MB ` +
+				   `(${Math.floor(100 * o.done / o.total)} %)</span>`;
+		case "check":
+			return `<span class="yellow">Checking the SHA256 of the file received...</span>`;
+		case "unpack":
+			return `<span class="yellow">Unpacking: ${o.files} files</span>`;
+		case "done":
+			return `<span class="green">Done: ${o.files} files unpacked.</span><br>` +
+				   `Choose a level in Play > Mate puzzles, then New puzzle.`;
+		case "failed":
+			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span><br>Nothing was changed.`;
+		default:
+			if (!o.state.installed) {
+				return "They are not installed yet.";
+			}
+			if (o.state.installed.sha256 === o.state.info.sha256) {
+				return `<span class="green">They are installed.</span> Installing again replaces them with the same files.`;
+			}
+
+			// Installed by another version of Nibbler-NG, from another dump of the database.
+
+			let of = typeof o.state.installed.source_date === "string" ? ` (database of ${SafeStringHTML(o.state.installed.source_date)})` : "";
+			let by = typeof o.state.installed.version === "string" ? ` by Nibbler-NG ${SafeStringHTML(o.state.installed.version)}` : "";
+
+			return `<span class="yellow">Other puzzles are installed</span>${of}${by}.<br>` +
+				   `Installing replaces them with those above.`;
+		}
+	},
+
+	mate_puzzles_buttons_html: function() {
+
+		switch (this.mate_puzzles.stage) {
+
+		case "download":
+		case "check":
+		case "unpack":
+			return `<span id="mate_puzzles_cancel" class="red">Cancel</span>`;
+		case "done":
+			return `<span id="mate_puzzles_close" class="blue">Close</span>`;
+		case "failed":
+			return `<span id="mate_puzzles_go" class="blue">Try again</span> | <span id="mate_puzzles_close" class="red">Close</span>`;
+		default:
+			return `<span id="mate_puzzles_go" class="blue">Download and install</span> | <span id="mate_puzzles_close" class="red">Cancel</span>`;
+		}
+	},
+
+	draw_mate_puzzles_box: function() {
+
+		let o = this.mate_puzzles;
+
+		let divs = [];
+
+		divs.push(`<div class="infoline green">Install the puzzle database</div>`);
+
+		divs.push(`<div class="infoline">The puzzles of Play > Mate puzzles: the mates in 1 to 5 or more<br>` +
+				  `of the puzzle database of Lichess (Creative Commons CC0),<br>` +
+				  `<span class="gray">    as of ${SafeStringHTML(o.state.info.source_date)}</span></div>`);
+
+		divs.push(`<div class="infoline">One download of ${Math.round(o.state.info.size / 1000000)} MB, only when you click below, from:<br>` +
+				  `<span class="gray">    ${SafeStringHTML(o.state.url)}</span></div>`);
+
+		divs.push(`<div class="infoline">Nibbler-NG checks the file against the SHA256 it came with, then unpacks it into:<br>` +
+				  `<span class="gray">    ${SafeStringHTML(o.state.dirpath)}</span></div>`);
+
+		divs.push(`<div id="mate_puzzles_status" class="infoline">${this.mate_puzzles_status_html()}</div>`);
+
+		divs.push(`<div id="mate_puzzles_buttons" class="infoline">${this.mate_puzzles_buttons_html()}</div>`);
+
+		fullbox_content.innerHTML = divs.join("");
+		this.show_fullbox();
+	},
+
+	mate_puzzles_go: function() {
+
+		let o = this.mate_puzzles;
+
+		if (!o || ["download", "check", "unpack"].includes(o.stage)) {
+			return;
+		}
+
+		o.stage = "download";
+		o.done = 0;
+		o.total = o.state.info.size;
+		this.draw_mate_puzzles_box();
+
+		ipcRenderer.send("mate_puzzles_install");
+	},
+
+	mate_puzzles_event: function(msg) {
+
+		// From the main process: {stage: "download", done, total}, {stage: "check"}, {stage: "unpack", files},
+		// {stage: "done", files} or {stage: "failed", message}.
+
+		let o = this.mate_puzzles;
+
+		if (!o || typeof msg !== "object" || msg === null) {
+			return;
+		}
+
+		let stage_changed = o.stage !== msg.stage;
+
+		Object.assign(o, msg);
+
+		if (msg.stage === "done") {
+			o.state.installed = {file: o.state.file, sha256: o.state.info.sha256, version: o.state.version, source_date: o.state.info.source_date};
+		}
+
+		if (this.mate_puzzles_box_showing() === false) {
+			if (msg.stage === "done") {
+				this.set_special_message("Mate puzzles installed", "green", 5000);
+			} else if (msg.stage === "failed") {
+				o.unseen = true;
+				this.set_special_message("Mate puzzles not installed (see Play > Mate puzzles > Install the puzzle database...)", "red", 5000);
+			}
+			return;
+		}
+
+		if (stage_changed) {
+			document.getElementById("mate_puzzles_buttons").innerHTML = this.mate_puzzles_buttons_html();
+		}
+
+		document.getElementById("mate_puzzles_status").innerHTML = this.mate_puzzles_status_html();
 	},
 
 	show_node_limit_chooser: function(filepath) {

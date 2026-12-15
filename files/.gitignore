@@ -2,4 +2,5 @@
 scripts/dist
 scripts/electron_zipped
 scripts/engines_zipped
+scripts/puzzles_zipped
 scripts/update_my_installation.py

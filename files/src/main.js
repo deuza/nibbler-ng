@@ -32,6 +32,7 @@ const alert = require("./modules/alert_main");
 const custom_uci = require("./modules/custom_uci");
 const engineconfig_io = require("./modules/engineconfig_io");
 const extra_engines = require("./modules/extra_engines");
+const mate_puzzles = require("./modules/mate_puzzles");
 const messages = require("./modules/messages");
 const path = require("path");
 const running_as_electron = require("./modules/running_as_electron");
@@ -246,6 +247,23 @@ function startup() {
 		}
 	});
 
+	// Fork: the same for the box of Play > Mate puzzles > Install the puzzle database..., and the renderer says whether the
+	// puzzle on screen is over (solved, or its solution shown), which enables Play > Mate puzzles > See the puzzle on Lichess.
+
+	electron.ipcMain.on("mate_puzzles_install", () => {
+		install_mate_puzzles();
+	});
+
+	electron.ipcMain.on("mate_puzzles_cancel", () => {
+		if (mate_puzzles_abort) {
+			mate_puzzles_abort.abort();
+		}
+	});
+
+	electron.ipcMain.on("ack_puzzle_over", (event, msg) => {
+		set_one_enabled(msg ? true : false, "Play", "Mate puzzles", "See the puzzle on Lichess");
+	});
+
 	electron.ipcMain.on("ack_setoption", (event, msg) => {
 
 		// These are received whenever the renderer actually sends a setoption UCI command.
@@ -362,6 +380,7 @@ function startup() {
 	query.bundled_engines_path = bundled_engines_path();
 
 	extra_engines.remove_leftovers(query.user_data_path);			// Fork: what an installation cut short left behind, if anything
+	mate_puzzles.remove_leftovers(query.user_data_path);			// Fork: the same for the mate puzzles
 
 	win.loadFile(
 		path.join(__dirname, "nibbler.html"),
@@ -453,6 +472,86 @@ function install_extra_engines() {
 	});
 }
 
+// Fork: Play > Mate puzzles > Install the puzzle database... (see modules/mate_puzzles.js), as Engine > Install the extra
+// engines... above: the menu entry opens a box in the renderer, which says what would be downloaded and waits for a click,
+// then the download runs here. Once the puzzles are installed, the entries of the menu that play them are enabled.
+
+let mate_puzzles_abort = null;						// The AbortController of the installation that is running, or null
+
+function mate_puzzles_state() {
+
+	// What the box needs to know, or null if this Nibbler-NG names no package of mate puzzles (no mate_puzzles.json).
+
+	let info = mate_puzzles.info();
+
+	if (!info) {
+		return null;
+	}
+
+	let user_data_path = electron.app.getPath("userData");
+
+	return {
+		info: info,
+		file: mate_puzzles.file(electron.app.getVersion()),
+		version: electron.app.getVersion(),
+		url: mate_puzzles.url(electron.app.getVersion(), config.mate_puzzles_url),
+		dirpath: mate_puzzles.dirpath(user_data_path),
+		installed: mate_puzzles.installed(user_data_path),
+		running: mate_puzzles_abort !== null,
+	};
+}
+
+function mate_puzzles_send(o) {
+	if (win && !win.isDestroyed()) {
+		win.webContents.send("call", {
+			fn: "mate_puzzles_event",
+			args: [o],
+		});
+	}
+}
+
+function install_mate_puzzles() {
+
+	let state = mate_puzzles_state();
+
+	if (!state || state.running) {
+		return;
+	}
+
+	let controller = new AbortController();
+	let last_sent = 0;
+
+	mate_puzzles_abort = controller;
+
+	mate_puzzles.install({
+		info: state.info,
+		file: state.file,
+		url: state.url,
+		version: state.version,
+		user_data_path: electron.app.getPath("userData"),
+		// The network stack of Chromium, system proxy included. Without credentials: no cookie is sent, none is kept.
+		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit"}, options)),
+		signal: controller.signal,
+		progress: (o) => {
+			let now = Date.now();
+			if (o.stage === "check" || now - last_sent >= 200) {
+				last_sent = now;
+				mate_puzzles_send(o);
+			}
+		},
+	}).then(result => {
+		mate_puzzles_abort = null;
+		for (let label of ["New puzzle", "Mate in 1", "Mate in 2", "Mate in 3", "Mate in 4", "Mate in 5 or more", "Mystery level"]) {
+			set_one_enabled(true, "Play", "Mate puzzles", label);
+		}
+		mate_puzzles_send({stage: "done", files: result.files});
+	}).catch(err => {
+		mate_puzzles_abort = null;
+		console.log(`Mate puzzles: ${err}`);
+		mate_puzzles_send({stage: "failed", message: (err && err.message) ? err.message : String(err)});
+	});
+}
+
 // Fork: once per start, ask GitHub for the latest release of Nibbler-NG, and offer its download page if it is newer than this
 // version. Nothing is downloaded. Silent if anything goes wrong (no network, rate limit of GitHub, unexpected reply...): the
 // user didn't ask for anything, so there is nothing to report. GitHub's "latest release" is never a draft or a pre-release.
@@ -517,6 +616,12 @@ function menu_build() {
 
 	const million = 1000 * 1000;
 	const billion = 1000 * million;
+
+	// Fork: Play > Mate puzzles. The level checked is kept in config.json (an unknown value means mate in 1, as for
+	// new_mate_puzzle() in the renderer), and New puzzle and the levels wait for the puzzles to be installed.
+
+	let mate_puzzles_level = ["1", "2", "3", "4", "5", "mystery"].includes(config.mate_puzzles_level) ? config.mate_puzzles_level : "1";
+	let mate_puzzles_ready = mate_puzzles.installed(electron.app.getPath("userData")) !== null;
 
 	let scriptlist_in_menu = [];
 
@@ -4219,6 +4324,110 @@ function menu_build() {
 					}
 				},
 				{
+					label: translate.t("Mate puzzles"),					// Fork: see modules/mate_puzzles.js
+					submenu: [
+						// New puzzle and the levels wait for the puzzles (see install_mate_puzzles()). Show the solution acts on the
+						// puzzle on screen, a mate puzzle or the puzzle of the day, as File > Show puzzle solution does. See the puzzle
+						// on Lichess is enabled by the renderer once that puzzle is over (ack_puzzle_over).
+						{
+							label: translate.t("New puzzle"),
+							enabled: mate_puzzles_ready,
+							click: () => {
+								win.webContents.send("call", "new_mate_puzzle");
+							}
+						},
+						{
+							label: translate.t("Show the solution"),
+							click: () => {
+								win.webContents.send("call", "show_mate_puzzle_solution");
+							}
+						},
+						{
+							label: translate.t("See the puzzle on Lichess"),
+							enabled: false,
+							click: () => {
+								win.webContents.send("call", "open_puzzle_on_lichess");
+							}
+						},
+						{
+							type: "separator"
+						},
+						{
+							label: translate.t("Mate in 1"),
+							type: "checkbox",
+							checked: mate_puzzles_level === "1",
+							enabled: mate_puzzles_ready,
+							click: () => {
+								set_checks("Play", "Mate puzzles", "Mate in 1");
+								win.webContents.send("set", {mate_puzzles_level: "1"});
+							}
+						},
+						{
+							label: translate.t("Mate in 2"),
+							type: "checkbox",
+							checked: mate_puzzles_level === "2",
+							enabled: mate_puzzles_ready,
+							click: () => {
+								set_checks("Play", "Mate puzzles", "Mate in 2");
+								win.webContents.send("set", {mate_puzzles_level: "2"});
+							}
+						},
+						{
+							label: translate.t("Mate in 3"),
+							type: "checkbox",
+							checked: mate_puzzles_level === "3",
+							enabled: mate_puzzles_ready,
+							click: () => {
+								set_checks("Play", "Mate puzzles", "Mate in 3");
+								win.webContents.send("set", {mate_puzzles_level: "3"});
+							}
+						},
+						{
+							label: translate.t("Mate in 4"),
+							type: "checkbox",
+							checked: mate_puzzles_level === "4",
+							enabled: mate_puzzles_ready,
+							click: () => {
+								set_checks("Play", "Mate puzzles", "Mate in 4");
+								win.webContents.send("set", {mate_puzzles_level: "4"});
+							}
+						},
+						{
+							label: translate.t("Mate in 5 or more"),
+							type: "checkbox",
+							checked: mate_puzzles_level === "5",
+							enabled: mate_puzzles_ready,
+							click: () => {
+								set_checks("Play", "Mate puzzles", "Mate in 5 or more");
+								win.webContents.send("set", {mate_puzzles_level: "5"});
+							}
+						},
+						{
+							label: translate.t("Mystery level"),
+							type: "checkbox",
+							checked: mate_puzzles_level === "mystery",
+							enabled: mate_puzzles_ready,
+							click: () => {
+								set_checks("Play", "Mate puzzles", "Mystery level");
+								win.webContents.send("set", {mate_puzzles_level: "mystery"});
+							}
+						},
+						{
+							type: "separator"
+						},
+						{
+							label: translate.t("Install the puzzle database..."),
+							visible: mate_puzzles.info() !== null,			// Without mate_puzzles.json, there is nothing to install
+							click: () => {
+								win.webContents.send("call", {
+									fn: "show_mate_puzzles_box",
+									args: [mate_puzzles_state()],
+								});
+							}
+						},
+					]
+				},
+				{
 					type: "separator"
 				},
 				{
@@ -5189,5 +5398,17 @@ function set_one_check(state, ...menupath) {
 	let item = get_submenu_items(menupath);
 	if (item.checked !== undefined) {
 		item.checked = state;
+	}
+}
+
+function set_one_enabled(state, ...menupath) {		// Fork: as set_one_check(), for whether a menu item can be clicked.
+
+	if (!menu_is_set) {
+		return;
+	}
+
+	let item = get_submenu_items(menupath);
+	if (item.enabled !== undefined) {
+		item.enabled = state ? true : false;
 	}
 }
