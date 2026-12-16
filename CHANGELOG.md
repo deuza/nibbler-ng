@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-16
+
 ### Added
 
 - Play > Mate puzzles gives mate puzzles from the puzzle database of Lichess (Creative Commons CC0), at the level you tick: Mate in 1 to Mate in 4, Mate in 5 or more, or Mystery level, which draws one of the five levels and only tells which at the end (in French: Jouer > Problèmes de mat). New puzzle draws a puzzle of that level at random. The game starts just before the last move of the opponent, the board is turned to the side to move, and your moves are judged as for the puzzle of the day, with no engine until the end. Show the solution gives up, as File > Show puzzle solution does, and See the puzzle on Lichess opens the page of the puzzle in the browser once it is over, for the puzzle of the day too. Only the level ticked is kept, in `config.json` (`mate_puzzles_level`): no history, no score. The puzzles are not in the archives: Install the puzzle database... downloads them when you ask for it, on Windows, Linux and macOS, with or without an engine, from the release of your version on GitHub, without any cookie. Nibbler-NG checks the package against the size and the SHA256 that `files/src/mate_puzzles.json` gives, deletes it if either differs, and unpacks it itself into the folder `puzzles` of the settings folder. The key `mate_puzzles_url` of `config.json` gives another address for the package, checked in the same way. README: a section "Mate puzzles". `TECHNICAL.md`: a section of the same name, on the database, the package, the download and its checks, the draw and the tags of the game.
