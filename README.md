@@ -56,10 +56,10 @@ This README explains how to install and use Nibbler-NG. Its engines, those that 
 
 ## Installation
 
-The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler-ng/releases) section of this repository. For version 4.2.0:
+The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler-ng/releases) section of this repository. For version 4.3.0:
 
-* **Windows**: `nibbler-ng-4.2.0-windows.zip`. Extract it anywhere and run `nibbler-ng.exe`.
-* **Linux**: `nibbler-ng-4.2.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.2.0-linux.tar.gz` and run `nibbler-ng-4.2.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it with a menu entry, as you choose for all the users of the computer (in `/opt/nibbler-ng`, with `sudo`) or for you only (in `~/.local/share/nibbler-ng`). Run it, and Nibbler-NG, from your own account, not as root (see [Installation scripts](TECHNICAL.md#installation-scripts)).
+* **Windows**: `nibbler-ng-4.3.0-windows.zip`. Extract it anywhere and run `nibbler-ng.exe`.
+* **Linux**: `nibbler-ng-4.3.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.3.0-linux.tar.gz` and run `nibbler-ng-4.3.0-linux/nibbler-ng`. Alternatively, `bash files/scripts/install.sh` from a clone of this repository downloads the latest release and installs it with a menu entry, as you choose for all the users of the computer (in `/opt/nibbler-ng`, with `sudo`) or for you only (in `~/.local/share/nibbler-ng`). Run it, and Nibbler-NG, from your own account, not as root (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 * **macOS**: there is no prebuilt application, because macOS blocks an unsigned application downloaded as such. `bash files/scripts/install_mac.sh`, from a clone of this repository, builds `Nibbler-NG.app` on your Mac from the sources of the release and from the official Electron, then puts it, with a link to this repository, as you choose in `/Applications/Nibbler-NG` for all the users of the Mac, with `sudo`, or in `~/Applications/Nibbler-NG` for you only (see [Installation scripts](TECHNICAL.md#installation-scripts)).
 
 The Windows and Linux archives also hold an `engines` folder, next to the executable: Lc0 and Stockfish on Windows, Stockfish on Linux. On macOS, `install_mac.sh` adds no engine: install [Homebrew](https://brew.sh/), then run `brew install stockfish lc0 fairy-stockfish` in the Terminal, and Nibbler-NG uses them (see [macOS](ENGINES.md#macos) in ENGINES.md). On Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. See [Engines included](ENGINES.md#engines-included) in ENGINES.md. On Windows and Linux, Nibbler-NG can also install four more engines to play against, when you ask for them: see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md.
@@ -83,8 +83,8 @@ Copy it, paste it in Display > Online API > Set Lichess API token, then click Sa
 
 Nibbler-NG has no uninstaller and needs none: it is in two folders. One is the folder it was installed in. The other is the settings folder of your account, which holds your settings, your Lichess API token if you saved one, the extra engines if you installed them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md), the mate puzzles if you installed them (see "Mate puzzles") and, on Linux, the Lc0 that `install_lc0.sh` built. Close Nibbler-NG, then delete both.
 
-* **Windows.** Delete the folder that you extracted the archive into, `nibbler-ng-4.2.0-windows`, and any shortcut that you made to it. Then type `%APPDATA%` in the address bar of the File Explorer and delete the folder `Nibbler-NG` there. Nibbler-NG was never installed in the sense of Windows: it is not in its list of installed applications.
-* **Linux, archive extracted by hand.** Delete its folder, `nibbler-ng-4.2.0-linux`, then the settings folder: `rm -r ~/.config/Nibbler-NG`.
+* **Windows.** Delete the folder that you extracted the archive into, `nibbler-ng-4.3.0-windows`, and any shortcut that you made to it. Then type `%APPDATA%` in the address bar of the File Explorer and delete the folder `Nibbler-NG` there. Nibbler-NG was never installed in the sense of Windows: it is not in its list of installed applications.
+* **Linux, archive extracted by hand.** Delete its folder, `nibbler-ng-4.3.0-linux`, then the settings folder: `rm -r ~/.config/Nibbler-NG`.
 * **Linux, after `install.sh` for all the users.** `sudo rm -r /opt/nibbler-ng /usr/local/bin/nibbler-ng /usr/local/share/applications/nibbler-ng.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler-ng.png /usr/local/share/icons/hicolor/scalable/apps/nibbler-ng.svg`, then, for each user, `rm -r ~/.config/Nibbler-NG`.
 * **Linux, after `install.sh` for you only.** `rm -r ~/.local/share/nibbler-ng ~/.local/bin/nibbler-ng ~/.local/share/applications/nibbler-ng.desktop ~/.local/share/icons/hicolor/512x512/apps/nibbler-ng.png ~/.local/share/icons/hicolor/scalable/apps/nibbler-ng.svg ~/.config/Nibbler-NG`.
 * **macOS.** Move the folder `Nibbler-NG` of `/Applications`, or of `~/Applications`, to the Trash. Then, in the Finder, choose Go > Go to Folder..., type `~/Library/Application Support`, and move its folder `Nibbler-NG` to the Trash. macOS itself may also keep a small file of preferences for the application, which can go to the Trash too: `~/Library/Preferences/com.deuza.nibbler-ng.plist`.
@@ -137,6 +137,9 @@ The menu names below are those of the English menus, which are the default.
 * **Sizes.** The Sizes menu sets the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
 * **Lichess and online data.** File > Load my Lichess games loads your Lichess games, studies and puzzles, File > Load Lichess game from clipboard a single game from its address, and File > Load Lichess puzzle of the day the puzzle of the day of Lichess, with the game it comes from: Nibbler-NG judges your moves as Lichess does, with no engine until the end, and File > Show puzzle solution gives the solution (see "Lichess"). Display > Online API adds to each move of the infobox a line from an online database: the evaluation of ChessDB.cn, such as `API: +0.35`, or the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop after move 25, unless Display > Allow API after move 25 is ticked.
 * **Languages.** The Language menu offers 18 languages. In each of them, all the menus are translated. The messages and boxes are in English in every language, except the message that follows a change of language and the question before leaving a game against an engine.
+
+  ![The Play menu in German (Partie), open on Mate puzzles (Mattaufgaben)](files/misc/screenshots/menu-mate-puzzles-de.png)
+
 * **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself: it only downloads the extra engines and the mate puzzles, when you ask for them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md, and "Mate puzzles").
 * **Settings.** Your choices are kept from one start to the next. Dev > Show config.json and Dev > Show engines.json open the folder where they are saved, described in [Settings files](TECHNICAL.md#settings-files).
 * **Logs.** Dev > Show error log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file.
@@ -175,9 +178,22 @@ Good to know:
 Play > Mate puzzles gives you positions where you have a mate to find: the puzzles of the puzzle database of Lichess that end in a mate, nearly two million, taken from games played on Lichess, from mate in 1 to mate in 5 or more.
 
 1. **Install the database, once.** Play > Mate puzzles > Install the puzzle database... opens a box that says what it would download, from where, and into which folder: about 70 MB, from the release of your version of Nibbler-NG, on GitHub, into its settings folder, where the database takes about 160 MB. Nothing is downloaded before you click Download and install. Until then, New puzzle and the levels are greyed. It works on Windows, Linux and macOS, with or without an engine.
+
+   ![The box of Play > Mate puzzles > Install the puzzle database..., before the download](files/misc/screenshots/en/mate-install-box.png)
+
+   ![The same box once the database is installed](files/misc/screenshots/en/mate-install-done.png)
+
 2. **Choose a level.** Tick Mate in 1, Mate in 2, Mate in 3, Mate in 4, Mate in 5 or more, or Mystery level. Mate in 1 is ticked at first, and Nibbler-NG keeps your choice.
+
+   ![Play > Mate puzzles, with Mate in 2 ticked](files/misc/screenshots/en/menu-mate-puzzles.png)
+
 3. **New puzzle.** Play > Mate puzzles > New puzzle loads a puzzle of that level, drawn at random. The game starts just before the last move of your opponent, which comes first in the move list: the board opens after it, turned to your side, and it is your turn. The status bar gives the level and the side to play, such as "Mate in 2, White to play.". New puzzle again draws another one.
+
+   ![A mate in 2: Black to play, after the last move of the opponent](files/misc/screenshots/en/mate-puzzle.png)
+
 4. **Find the mate.** Play your moves on the board, as for the puzzle of the day (see "Load Lichess puzzle of the day"): a right move gets "Correct, keep going." and the reply of your opponent, a wrong move gets "Not the move, try again." and is taken back, and the mate gets "Puzzle solved!". Any move that gives checkmate solves the puzzle, even if it is not the one of Lichess. As on Lichess, no engine helps you until the end.
+
+   ![The same puzzle, solved in two moves](files/misc/screenshots/en/mate-puzzle-solved.png)
 
 Good to know:
 
@@ -351,6 +367,6 @@ The mate puzzles come from the [puzzle database of Lichess](https://database.lic
 
 The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
-The screenshots were taken on Linux, with Nibbler-NG 4.2.0, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, and a puzzle of the day of Lichess.
+The screenshots were taken on Linux, with Nibbler-NG 4.2.0, or 4.3.0 for those of the Play menu and of the mate puzzles, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, a puzzle of the day of Lichess, and a mate puzzle of its puzzle database.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>

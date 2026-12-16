@@ -1,7 +1,7 @@
 {
 	"name": "nibbler-ng",
 	"productName": "Nibbler-NG",
-	"version": "4.2.0",
+	"version": "4.3.0",
 	"author": "DeuZa <github@deuza.net>",
 	"description": "Leela Chess Zero (Lc0) interface",
 	"license": "GPL-3.0",

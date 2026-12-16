@@ -56,10 +56,10 @@ Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux q
 
 ## Installation
 
-Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler-ng/releases) de ce dépôt. Pour la version 4.2.0 :
+Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler-ng/releases) de ce dépôt. Pour la version 4.3.0 :
 
-* **Windows** : `nibbler-ng-4.2.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler-ng.exe`.
-* **Linux** : `nibbler-ng-4.2.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-ng-4.2.0-linux.tar.gz` et lancez `nibbler-ng-4.2.0-linux/nibbler-ng`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe avec une entrée de menu, au choix pour tous les utilisateurs de l'ordinateur (dans `/opt/nibbler-ng`, avec `sudo`) ou pour vous seulement (dans `~/.local/share/nibbler-ng`). Lancez-le, ainsi que Nibbler-NG, depuis votre compte, pas en root (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
+* **Windows** : `nibbler-ng-4.3.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler-ng.exe`.
+* **Linux** : `nibbler-ng-4.3.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-ng-4.3.0-linux.tar.gz` et lancez `nibbler-ng-4.3.0-linux/nibbler-ng`. Vous pouvez aussi lancer `bash files/scripts/install.sh` depuis un clone de ce dépôt : il télécharge la dernière version et l'installe avec une entrée de menu, au choix pour tous les utilisateurs de l'ordinateur (dans `/opt/nibbler-ng`, avec `sudo`) ou pour vous seulement (dans `~/.local/share/nibbler-ng`). Lancez-le, ainsi que Nibbler-NG, depuis votre compte, pas en root (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
 * **macOS** : il n'y a pas d'application prête à l'emploi, car macOS bloque une application non signée téléchargée telle quelle. `bash files/scripts/install_mac.sh`, lancé depuis un clone de ce dépôt, construit `Nibbler-NG.app` sur votre Mac à partir des sources de la version et de l'Electron officiel, puis le range, avec un lien vers ce dépôt, au choix dans `/Applications/Nibbler-NG` pour tous les utilisateurs du Mac, avec `sudo`, ou dans `~/Applications/Nibbler-NG` pour vous seulement (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
 
 Les archives Windows et Linux contiennent aussi un dossier `engines`, à côté de l'exécutable : Lc0 et Stockfish sous Windows, Stockfish sous Linux. Sous macOS, `install_mac.sh` n'ajoute aucun moteur : installez [Homebrew](https://brew.sh/), puis lancez `brew install stockfish lc0 fairy-stockfish` dans le Terminal, et Nibbler-NG les utilise (voir [macOS](ENGINES.fr.md#macos) dans ENGINES.fr.md). Sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Voir [Moteurs fournis](ENGINES.fr.md#moteurs-fournis) dans ENGINES.fr.md. Sous Windows et Linux, Nibbler-NG peut aussi installer quatre moteurs de plus contre lesquels jouer, quand vous les demandez : voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md.
@@ -83,8 +83,8 @@ Copiez-le, collez-le dans Affichage > API en ligne > Définir le jeton API Liche
 
 Nibbler-NG n'a pas de désinstalleur et n'en a pas besoin : il tient dans deux dossiers. L'un est le dossier où il a été installé. L'autre est le dossier de réglages de votre compte, qui contient vos réglages, votre jeton d'API Lichess si vous en avez enregistré un, les moteurs en plus si vous les avez installés (voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md), les problèmes de mat si vous les avez installés (voir "Problèmes de mat") et, sous Linux, le Lc0 que `install_lc0.sh` a compilé. Fermez Nibbler-NG, puis supprimez les deux.
 
-* **Windows.** Supprimez le dossier où vous avez extrait l'archive, `nibbler-ng-4.2.0-windows`, et tout raccourci que vous avez créé vers lui. Tapez ensuite `%APPDATA%` dans la barre d'adresse de l'Explorateur de fichiers et supprimez-y le dossier `Nibbler-NG`. Nibbler-NG n'a jamais été installé au sens de Windows : il ne figure pas dans sa liste des applications installées.
-* **Linux, archive extraite à la main.** Supprimez son dossier, `nibbler-ng-4.2.0-linux`, puis le dossier de réglages : `rm -r ~/.config/Nibbler-NG`.
+* **Windows.** Supprimez le dossier où vous avez extrait l'archive, `nibbler-ng-4.3.0-windows`, et tout raccourci que vous avez créé vers lui. Tapez ensuite `%APPDATA%` dans la barre d'adresse de l'Explorateur de fichiers et supprimez-y le dossier `Nibbler-NG`. Nibbler-NG n'a jamais été installé au sens de Windows : il ne figure pas dans sa liste des applications installées.
+* **Linux, archive extraite à la main.** Supprimez son dossier, `nibbler-ng-4.3.0-linux`, puis le dossier de réglages : `rm -r ~/.config/Nibbler-NG`.
 * **Linux, après `install.sh` pour tous les utilisateurs.** `sudo rm -r /opt/nibbler-ng /usr/local/bin/nibbler-ng /usr/local/share/applications/nibbler-ng.desktop /usr/local/share/icons/hicolor/512x512/apps/nibbler-ng.png /usr/local/share/icons/hicolor/scalable/apps/nibbler-ng.svg`, puis, pour chaque utilisateur, `rm -r ~/.config/Nibbler-NG`.
 * **Linux, après `install.sh` pour vous seulement.** `rm -r ~/.local/share/nibbler-ng ~/.local/bin/nibbler-ng ~/.local/share/applications/nibbler-ng.desktop ~/.local/share/icons/hicolor/512x512/apps/nibbler-ng.png ~/.local/share/icons/hicolor/scalable/apps/nibbler-ng.svg ~/.config/Nibbler-NG`.
 * **macOS.** Mettez à la corbeille le dossier `Nibbler-NG` de `/Applications`, ou celui de `~/Applications`. Puis, dans le Finder, choisissez Aller > Aller au dossier..., tapez `~/Library/Application Support`, et mettez à la corbeille son dossier `Nibbler-NG`. macOS lui-même peut aussi garder un petit fichier de préférences pour l'application, qui peut aller à la corbeille lui aussi : `~/Library/Preferences/com.deuza.nibbler-ng.plist`.
@@ -137,6 +137,9 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 * **Tailles.** Le menu Tailles règle l'échiquier (de 416 à 1280 pixels), les polices de l'infobox et de la liste des coups, les flèches et le graphique (0 le masque). Des valeurs plus fines se règlent dans `config.json` (voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages)).
 * **Lichess et données en ligne.** Fichier > Charger mes parties Lichess charge vos parties, vos études et vos problèmes Lichess, Fichier > Charger une partie Lichess du presse-papiers une seule partie à partir de son adresse, et Fichier > Charger le problème du jour Lichess le problème du jour de Lichess, avec la partie dont il est tiré : Nibbler-NG juge vos coups comme Lichess, sans moteur jusqu'à la fin, et Fichier > Afficher la solution du problème donne la solution (voir "Lichess"). Affichage > API en ligne ajoute à chaque coup de l'infobox une ligne tirée d'une base en ligne : l'évaluation de ChessDB.cn, comme `API: +0.35`, ou les résultats de l'explorateur d'ouvertures de Lichess, pour les parties des maîtres ou de tous ses joueurs. Les coups que le moteur n'a pas encore examinés sont classés selon ces données. Les recherches s'arrêtent après le coup 25, sauf si Affichage > Autoriser API après coup 25 est coché.
 * **Langues.** Le menu Langue (Language en anglais) propose 18 langues. Dans chacune, tous les menus sont traduits. Les messages et les boîtes sont en anglais dans toutes les langues, sauf le message qui suit un changement de langue et la question avant de quitter une partie contre un moteur.
+
+  ![Le menu Jouer en allemand (Partie), ouvert sur Problèmes de mat (Mattaufgaben)](files/misc/screenshots/menu-mate-puzzles-de.png)
+
 * **Mises à jour.** Au démarrage, Nibbler-NG demande à GitHub si une nouvelle version est sortie, et propose alors d'ouvrir sa page (voir "Recherche d'une nouvelle version"). Il ne télécharge et n'installe jamais rien de lui-même : il ne télécharge que les moteurs en plus et les problèmes de mat, quand vous les demandez (voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md, et "Problèmes de mat").
 * **Réglages.** Vos choix sont conservés d'un démarrage à l'autre. Dev > Afficher config.json et Dev > Afficher engines.json ouvrent le dossier où ils sont enregistrés, décrit dans [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages).
 * **Journaux.** Dev > Afficher journal erreurs affiche les messages du moteur et de Nibbler-NG. Dev > Journalisation > Utiliser fichier journal... écrit les échanges avec le moteur dans un fichier.
@@ -175,9 +178,22 @@ Jouer > Jouer contre un moteur... ouvre une boîte qui demande trois choses, pui
 Jouer > Problèmes de mat vous donne des positions où vous avez un mat à trouver : les problèmes de la base de problèmes de Lichess qui finissent par un mat, près de deux millions, tirés de parties jouées sur Lichess, du mat en 1 au mat en 5 ou plus.
 
 1. **Installer la base, une fois.** Jouer > Problèmes de mat > Installer la base des problèmes... ouvre une boîte qui dit ce qu'elle téléchargerait, d'où, et dans quel dossier : environ 70 Mo, depuis la release de votre version de Nibbler-NG, sur GitHub, dans son dossier de réglages, où la base occupe environ 160 Mo. Rien n'est téléchargé avant que vous cliquiez sur Download and install. D'ici là, Nouveau problème et les niveaux sont grisés. Cela marche sous Windows, Linux et macOS, avec ou sans moteur.
+
+   ![La boîte de Jouer > Problèmes de mat > Installer la base des problèmes..., avant le téléchargement](files/misc/screenshots/fr/mate-install-box.png)
+
+   ![La même boîte une fois la base installée](files/misc/screenshots/fr/mate-install-done.png)
+
 2. **Choisir un niveau.** Cochez Mat en 1, Mat en 2, Mat en 3, Mat en 4, Mat en 5 ou plus, ou Niveau mystère. Mat en 1 est coché au départ, et Nibbler-NG garde votre choix.
+
+   ![Jouer > Problèmes de mat, avec Mat en 2 coché](files/misc/screenshots/fr/menu-mate-puzzles.png)
+
 3. **Nouveau problème.** Jouer > Problèmes de mat > Nouveau problème charge un problème de ce niveau, tiré au hasard. La partie commence juste avant le dernier coup de votre adversaire, qui vient en premier dans la liste des coups : l'échiquier s'ouvre après lui, tourné de votre côté, et c'est à vous de jouer. La barre d'état donne le niveau et le camp qui a le trait, par exemple "Mate in 2, White to play.". Nouveau problème, de nouveau, en tire un autre.
+
+   ![Un mat en 2 : les Noirs jouent, après le dernier coup de l'adversaire](files/misc/screenshots/fr/mate-puzzle.png)
+
 4. **Trouver le mat.** Jouez vos coups sur l'échiquier, comme pour le problème du jour (voir "Charger le problème du jour Lichess") : un bon coup reçoit "Correct, keep going." et la réponse de votre adversaire, un mauvais coup reçoit "Not the move, try again." et il est repris, et le mat reçoit "Puzzle solved!". Tout coup qui fait mat résout le problème, même si ce n'est pas celui de Lichess. Comme sur Lichess, aucun moteur ne vous aide jusqu'à la fin.
+
+   ![Le même problème, résolu en deux coups](files/misc/screenshots/fr/mate-puzzle-solved.png)
 
 À savoir :
 
@@ -351,6 +367,6 @@ Les problèmes de mat viennent de la [base de problèmes de Lichess](https://dat
 
 Les pièces viennent de Lichess ([lichess.org](https://lichess.org)). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 
-Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.2.0, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858, d'autres parties célèbres jouées de 1851 à 1925, et un problème du jour de Lichess.
+Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.2.0, ou 4.3.0 pour celles du menu Jouer et des problèmes de mat, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858, d'autres parties célèbres jouées de 1851 à 1925, un problème du jour de Lichess, et un problème de mat de sa base de problèmes.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>

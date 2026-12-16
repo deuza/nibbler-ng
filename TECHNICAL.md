@@ -29,6 +29,12 @@ This document completes the [README](README.md) of Nibbler-NG with its technical
 * [Installation scripts](#installation-scripts)
 * [Verifying a release](#verifying-a-release)
 * [Build it yourself](#build-it-yourself)
+  * [1. The tools](#1-the-tools)
+  * [2. The sources](#2-the-sources)
+  * [3. The engines](#3-the-engines)
+  * [4. The file of Lichess](#4-the-file-of-lichess)
+  * [5. The build](#5-the-build)
+  * [6. The comparison](#6-the-comparison)
 * [Running from the sources](#running-from-the-sources)
 * [Testing a change](#testing-a-change)
 
@@ -341,7 +347,7 @@ The [README](README.md#play-against-an-engine) presents Play > Play against an e
 [ENGINES.md](ENGINES.md#extra-engines) presents the four extra engines: why these four, how to install them, their settings, what they need, their licences, their updates and what we saw of them. Under the hood:
 
 * **How Nibbler-NG finds them.** The `engines.json` of the `engines` folder, which comes with Nibbler-NG, already names the four, each with `"extra": true`, and Nibbler-NG only lists the engines whose executable exists (see [Engines included](#engines-included)). It looks for an extra engine in two places: the `engines` folder of Nibbler-NG, where the archive can be unpacked by hand, then the `engines` folder of the settings folder, where the menu puts it. An engine that is in both is listed once, from the folder of Nibbler-NG. Without the archive, nothing shows. The archive holds the `engines` folder alone, with one folder per engine and no `engines.json`.
-* **The installation from the menu.** `release.sh` builds the archives of extra engines first, then writes the file `extra.json` in the `engines` folder of each Nibbler-NG: the name, the size and the SHA256 of the archive of extra engines of the same platform. Engine > Install the extra engines... only exists where that file does, so neither on macOS nor when Nibbler-NG runs from its sources. Its box asks nothing of the network. On Download and install, the main process of Electron asks for `https://github.com/deuza/nibbler-ng/releases/download/v4.2.0/nibbler-ng-4.2.0-engines-linux.tar.gz` (for version 4.2.0 on Linux), through the proxy of the system if there is one, without any cookie, and writes what comes into the folder `engines.download` of the settings folder. It stops if more comes than the size expected. It then compares the size and the SHA256 of the file with those of `extra.json`, and deletes the file if either differs: nothing of it is unpacked. It unpacks the file into `engines.download`, writes `installed.json` there, then puts the folder unpacked in place of the `engines` folder of the settings folder, by renaming it: the engines there are the earlier ones or the new ones, never a mix. `engines.download` is removed whatever happens, or at the next start of Nibbler-NG if it was closed meanwhile.
+* **The installation from the menu.** `release.sh` builds the archives of extra engines first, then writes the file `extra.json` in the `engines` folder of each Nibbler-NG: the name, the size and the SHA256 of the archive of extra engines of the same platform. Engine > Install the extra engines... only exists where that file does, so neither on macOS nor when Nibbler-NG runs from its sources. Its box asks nothing of the network. On Download and install, the main process of Electron asks for `https://github.com/deuza/nibbler-ng/releases/download/v4.3.0/nibbler-ng-4.3.0-engines-linux.tar.gz` (for version 4.3.0 on Linux), through the proxy of the system if there is one, without any cookie, and writes what comes into the folder `engines.download` of the settings folder. It stops if more comes than the size expected. It then compares the size and the SHA256 of the file with those of `extra.json`, and deletes the file if either differs: nothing of it is unpacked. It unpacks the file into `engines.download`, writes `installed.json` there, then puts the folder unpacked in place of the `engines` folder of the settings folder, by renaming it: the engines there are the earlier ones or the new ones, never a mix. `engines.download` is removed whatever happens, or at the next start of Nibbler-NG if it was closed meanwhile.
 * **Updates.** `installed.json` keeps the names of the engines installed, versions included: the box of the menu compares them with those of the Nibbler-NG that runs, and says either that the same versions are installed, or that other versions are and that installing replaces them.
 * **What it refuses.** Nibbler-NG unpacks the archive itself (`files/src/modules/unpack.js`), with no outside program, and reads only what `release.sh` writes: regular files and folders, inside the folder `engines`. A link, a name that leaves that folder, a file that comes twice, an encrypted or damaged entry, or any other format stops the installation, and nothing is kept. It never replaces an `engines` folder of the settings folder that it did not make itself: it asks you to move it away. And it does not install while the engine running is one of that folder: choose another engine first.
 * **Nothing is run.** The installation starts no engine. An engine installed starts when you choose it, like any other.
@@ -409,7 +415,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-`gpg --verify` must report a good signature from `root@deuza.net`, made by the key whose fingerprint is shown above, and `sha256sum` must report `OK` for the archive you downloaded. On Windows, `Get-FileHash nibbler-ng-4.2.0-windows.zip -Algorithm SHA256` in PowerShell gives the checksum to compare with the line of `SHA256SUMS`, and Gpg4win provides `gpg`.
+`gpg --verify` must report a good signature from `root@deuza.net`, made by the key whose fingerprint is shown above, and `sha256sum` must report `OK` for the archive you downloaded. On Windows, `Get-FileHash nibbler-ng-4.3.0-windows.zip -Algorithm SHA256` in PowerShell gives the checksum to compare with the line of `SHA256SUMS`, and Gpg4win provides `gpg`.
 
 gpg may add a warning that the key "is not certified with a trusted signature". It does not concern the signature, which is valid: it means that nothing on your machine yet states that this key really belongs to the maintainer, since anyone can create a key with any name. That is what the fingerprint is for. Compare the one shown by gpg with the one above, which is also given in the release notes. If they match and you have an OpenPGP key of your own, you can certify this key on your machine only, and the warning goes away:
 
@@ -423,12 +429,25 @@ Without a key of your own, the warning stays. Once the fingerprint has been chec
 
 You don't have to take the archives on trust either: you can build them yourself, from the signed tag, and compare.
 
+### 1. The tools
+
+The archives are built by the script `files/scripts/release.sh`.
+
+The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar`, `gzip` and `zstd` (for the package of mate puzzles), plus `find`, `sort`, `touch` (GNU coreutils, for `touch -d @SECONDS`), `chmod`, `awk` and `sed`. It is written for a POSIX shell and has been tested on Debian.
+
+On Debian or Ubuntu, as root, this command installs those that are missing, along with `gpg`, which `git verify-tag` uses at step 2. The others come with any installation:
+
+```bash
+apt install git curl gnupg python3 zip zstd
+```
+
+### 2. The sources
+
 ```bash
 git clone https://github.com/deuza/nibbler-ng.git
 cd nibbler-ng
-git verify-tag v4.2.0
-git checkout v4.2.0
-sh files/scripts/release.sh
+git verify-tag v4.3.0
+git checkout v4.3.0
 ```
 
 `git verify-tag` checks the signature of the tag against the keys of your gpg keyring, so the maintainer's key must be there first. If gpg answers `No public key`, get the key with the first command of "Verifying a release", or from a keyserver:
@@ -437,7 +456,9 @@ sh files/scripts/release.sh
 gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91AD62A5CB89279
 ```
 
-Then run `git verify-tag v4.2.0` again. It must report a good signature from `root@deuza.net`. If it shows a `Primary key fingerprint` line, that line must be the fingerprint given above. As with `gpg --verify`, it also shows the warning about certification, for the same reason.
+Then run `git verify-tag v4.3.0` again. It must report a good signature from `root@deuza.net`. If it shows a `Primary key fingerprint` line, that line must be the fingerprint given above. As with `gpg --verify`, it also shows the warning about certification, for the same reason.
+
+### 3. The engines
 
 If the release comes with engines, that is if its `files/scripts/engines.lock` lists some, place their official archives in `files/scripts/engines_zipped` before running `release.sh`, which checks them but never downloads them. The same goes for the extra engines, some of which are published as a bare executable. From the root of the clone:
 
@@ -447,6 +468,8 @@ awk '$1 == "archive" || $1 == "file" { print $5 }' files/scripts/engines.lock |
 	(cd files/scripts/engines_zipped && xargs -n 1 curl -fLO)
 ```
 
+### 4. The file of Lichess
+
 The same goes for the file of Lichess that the package of mate puzzles is made from, named by `files/src/mate_puzzles.json` (see [Mate puzzles](#mate-puzzles)):
 
 ```bash
@@ -455,6 +478,16 @@ curl -fL -o files/scripts/puzzles_zipped/lichess_db_puzzle.csv.zst https://datab
 ```
 
 Lichess serves only the latest version of that file. Once it has replaced the one of the release, `release.sh` refuses the new one, whose SHA256 differs: `SKIP_MATE_PUZZLES=1 sh files/scripts/release.sh` then builds the four other files, which are the same, without the package of mate puzzles.
+
+For a release with newer puzzles, see "A new database" in [Mate puzzles](#mate-puzzles).
+
+### 5. The build
+
+From the root of the clone:
+
+```bash
+sh files/scripts/release.sh
+```
 
 `files/scripts/release.sh` then:
 
@@ -467,18 +500,26 @@ Lichess serves only the latest version of that file. Once it has replaced the on
 
 At the top of each archive of Nibbler-NG, next to the executable, `builder.py` puts the licence of Nibbler-NG, `LICENSE.md` (GPL v3), and its documentation: `README.md`, `ENGINES.md`, `TECHNICAL.md`, their French versions and `CHANGELOG.md`, the same files as in the repository. The screenshots that the README and ENGINES show come with them, in `files/misc/screenshots`, where these documents look for them. The licence of Electron (MIT), which its archive names `LICENSE`, is renamed `LICENSE.electron.txt`, as electron-builder does, so that it does not pass for that of Nibbler-NG. Next to it, `LICENSES.chromium.html` gives the licences of Chromium and of the libraries it uses.
 
+### 6. The comparison
+
+Download the `SHA256SUMS` of the release from its page, and check your archives against it:
+
+```bash
+(cd files/scripts/dist && sha256sum -c --ignore-missing /path/to/the/downloaded/SHA256SUMS)
+```
+
+Each of your archives must report `OK`.
+
 Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are identical to the published ones, byte for byte, so the two `SHA256SUMS` files are identical too. If your versions of these tools give a different archive, compare the contents instead, which must be identical whatever the tools:
 
 ```bash
 mkdir published mine
-tar -xzf /path/to/the/downloaded/nibbler-ng-4.2.0-linux.tar.gz -C published
-tar -xzf files/scripts/dist/nibbler-ng-4.2.0-linux.tar.gz -C mine
+tar -xzf /path/to/the/downloaded/nibbler-ng-4.3.0-linux.tar.gz -C published
+tar -xzf files/scripts/dist/nibbler-ng-4.3.0-linux.tar.gz -C mine
 diff -r published mine && echo "Identical contents"
 ```
 
 One file then differs, `engines/extra.json`, since it holds the SHA256 of your own archive of extra engines: compare the contents of the two archives of extra engines in the same way.
-
-The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar`, `gzip` and `zstd` (for the package of mate puzzles), plus `find`, `sort`, `touch` (GNU coreutils, for `touch -d @SECONDS`), `chmod`, `awk` and `sed`. It is written for a POSIX shell and has been tested on Debian.
 
 ## Running from the sources
 
