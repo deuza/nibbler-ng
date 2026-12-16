@@ -48,7 +48,7 @@ This README explains how to install and use Nibbler-NG. Its engines, those that 
 * [Lichess](#lichess)
   * [Load my Lichess games](#load-my-lichess-games)
   * [Load Lichess game from clipboard](#load-lichess-game-from-clipboard)
-  * [Load Lichess puzzle of the day](#load-lichess-puzzle-of-the-day)
+  * [Puzzle of the day](#puzzle-of-the-day)
   * [Opening explorer and frequency arrows](#opening-explorer-and-frequency-arrows)
 * [Safe defaults](#safe-defaults)
 * [Engines](#engines)
@@ -78,7 +78,7 @@ Load my Lichess games needs a personal API token of Lichess, and the opening exp
 * [Token without permission](https://lichess.org/account/oauth/token/create?description=Nibbler-NG), for your games and the opening explorer
 * [Token with the two permissions already ticked](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), for Studies and Puzzles as well
 
-Copy it, paste it in Display > Online API > Set Lichess API token, then click Save. Keep it as secret as a password. All the details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
+Copy it, paste it in Lichess > Create or set the API token..., then click Save. Keep it as secret as a password. All the details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
 
 ### Uninstalling Nibbler-NG
 
@@ -136,7 +136,7 @@ The menu names below are those of the English menus, which are the default.
 * **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once). The opening book of GNU Chess comes with Nibbler-NG (see "Opening book included"), and Play > Use Polyglot book... and Play > Use PGN book... load others, up to Play > Book depth limit, with the arrows of Display > Book frequency arrows. Play > Reload book at startup loads the last book again at each start.
 * **Display.** Display > Flip board (Ctrl/Cmd+F), the coordinates of the board (Display > Coordinates), the type of the arrows (Display > Arrowhead type, F5 to F8) and the moves that get one (Display > Arrow filter (Lc0) and Display > Arrow filter (others)), only the arrows of the piece you click (Display > Piece-click spotlight), the move actually played (Display > Always show actual move (if known)), your own pieces (Display > Pieces > Choose pieces folder...: SVG or PNG files named like `Q.png` for a white queen and `_Q.png` for a black one) and your own background (Display > Background > Choose background image...).
 * **Sizes.** The Sizes menu sets the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
-* **Lichess and online data.** File > Load my Lichess games loads your Lichess games, studies and puzzles, File > Load Lichess game from clipboard a single game from its address, and File > Load Lichess puzzle of the day the puzzle of the day of Lichess, with the game it comes from: Nibbler-NG judges your moves as Lichess does, with no engine until the end, and File > Show puzzle solution gives the solution (see "Lichess"). Display > Online API adds to each move of the infobox a line from an online database: the evaluation of ChessDB.cn, such as `API: +0.35`, or the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop after move 25, unless Display > Allow API after move 25 is ticked.
+* **Lichess.** The Lichess menu gathers what talks to Lichess. Load my Lichess games loads your Lichess games, studies and puzzles, Load Lichess game from clipboard a single game from its address, and Puzzle of the day the puzzle of the day of Lichess, with the game it comes from: Nibbler-NG judges your moves as Lichess does, with no engine until the end, and Show the solution gives the solution. Results (masters) and Results (players) add to each move of the infobox the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop by themselves where the database runs out (see "Lichess").
 * **Languages.** The Language menu offers 18 languages. In each of them, all the menus are translated. The messages and boxes are in English in every language, except the message that follows a change of language and the questions before leaving or resigning a game against an engine.
 
   ![The Play menu in German (Partie), open on Mate puzzles (Mattaufgaben)](files/misc/screenshots/menu-mate-puzzles-de.png)
@@ -193,14 +193,14 @@ Play > Mate puzzles gives you positions where you have a mate to find: the puzzl
 
    ![A mate in 2: Black to play, after the last move of the opponent](files/misc/screenshots/en/mate-puzzle.png)
 
-4. **Find the mate.** Play your moves on the board, as for the puzzle of the day (see "Load Lichess puzzle of the day"): a right move gets "Correct, keep going." and the reply of your opponent, a wrong move gets "Not the move, try again." and is taken back, and the mate gets "Puzzle solved!". Any move that gives checkmate solves the puzzle, even if it is not the one of Lichess. As on Lichess, no engine helps you until the end.
+4. **Find the mate.** Play your moves on the board, as for the puzzle of the day (see "Puzzle of the day"): a right move gets "Correct, keep going." and the reply of your opponent, a wrong move gets "Not the move, try again." and is taken back, and the mate gets "Puzzle solved!". Any move that gives checkmate solves the puzzle, even if it is not the one of Lichess. As on Lichess, no engine helps you until the end.
 
    ![The same puzzle, solved in two moves](files/misc/screenshots/en/mate-puzzle-solved.png)
 
 Good to know:
 
 * **Mystery level.** Nibbler-NG first draws one of the five levels, each with the same chance, and the status bar says "Mate in ?". You learn the length of the mate at the end: "Puzzle solved! It was a mate in 3.", or "It was a mate in 3." if you show the solution. Mate in 5 or more also gives the length of the mate at the end.
-* **Giving up.** Play > Mate puzzles > Show the solution does what File > Show puzzle solution does: the solution is added at the position of the puzzle, and the right arrow plays it move by move. Either entry works for both kinds of puzzles.
+* **Giving up.** Play > Mate puzzles > Show the solution does what Lichess > Puzzle of the day > Show the solution does: the solution is added at the position of the puzzle, and the right arrow plays it move by move. Either entry works for both kinds of puzzles.
 * **The puzzle on Lichess.** Once the puzzle is over, solved or its solution shown, Play > Mate puzzles > See the puzzle on Lichess opens its page on Lichess in your browser. Until then the entry is greyed. It works for the puzzle of the day too.
 * **The game.** A puzzle replaces the game that was open, with no confirmation. Its header gives the ID of the puzzle on Lichess, its level and its rating there, which the mystery level only gives at the end. Once the puzzle is over, the game is an ordinary game: you can analyse it, or save it.
 * **Nothing kept.** Nibbler-NG keeps no history and no score of your puzzles: no file is written as you play them.
@@ -288,22 +288,23 @@ At startup, Nibbler-NG asks GitHub which release of Nibbler-NG is the latest. If
 
 ## Lichess
 
-Nibbler-NG uses Lichess in six places.
+The Lichess menu, between Play and Dev, gathers what talks to Lichess. Only the mate puzzles are elsewhere, in the Play menu. Nibbler-NG uses Lichess in seven places.
 
 | Function | Where | Lichess API token | Contacts Lichess |
 | --- | --- | --- | --- |
-| Load my Lichess games | File > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported, Studies, Puzzles | required, with one permission for Studies and another for Puzzles | when you run the command |
-| Load Lichess game from clipboard | File > Load Lichess game from clipboard | not needed | when you run the command |
-| Load Lichess puzzle of the day | File > Load Lichess puzzle of the day | not needed | when you run the command |
+| Load my Lichess games | Lichess > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported, Studies, Puzzles | required, with one permission for Studies and another for Puzzles | when you run the command |
+| Load Lichess game from clipboard | Lichess > Load Lichess game from clipboard | not needed | when you run the command |
+| Puzzle of the day | Lichess > Puzzle of the day > Load the puzzle of the day, Show the solution | not needed | when you load the puzzle |
 | Mate puzzles (see "Mate puzzles") | Play > Mate puzzles | not needed | never: the puzzles come from the release of Nibbler-NG on GitHub, and See the puzzle on Lichess opens the page in your browser |
-| Opening explorer, Lichess results (masters) and (plebs) | Display > Online API | sent if you have one, and Nibbler-NG warns that it likely will not work without | at startup and at every new position, once you have chosen one |
-| Lichess frequency arrows | Display > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
+| Opening explorer | Lichess > Results (masters), Results (players) | sent if you have one, and Nibbler-NG warns that it likely will not work without | at startup and at every new position, once you have ticked one, until the database runs out |
+| Lichess frequency arrows | Lichess > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
+| Revoke the token | Lichess > Revoke the token on Lichess | the token itself, to revoke it | when you run the command |
 
-They share one setting, the Lichess API token: to create it, see [Your Lichess API token](#your-lichess-api-token-optional), in "Installation". What each of them sends to Lichess, and the error messages, are described in [TECHNICAL.md](TECHNICAL.md#lichess).
+They share one setting, the Lichess API token: to create it, see [Your Lichess API token](#your-lichess-api-token-optional), in "Installation", or run Lichess > Create or set the API token.... To remove it, Lichess > Delete the token from this computer forgets it here only, and Lichess still accepts it until you delete it on Lichess. Lichess > Revoke the token on Lichess asks Lichess to revoke it, then forgets it here too. Both ask first, and are greyed while no token is set. What each of them sends to Lichess, and the error messages, are described in [TECHNICAL.md](TECHNICAL.md#lichess).
 
 ### Load my Lichess games
 
-File > Load my Lichess games is a submenu of nine entries: the seven types of games of the game tabs of a Lichess profile (All, Rated, Wins, Losses, Draws, Bookmarked and Imported), then Studies and Puzzles. Each one needs the token: without one, Nibbler-NG says so and sends nothing.
+Lichess > Load my Lichess games is a submenu of nine entries: the seven types of games of the game tabs of a Lichess profile (All, Rated, Wins, Losses, Draws, Bookmarked and Imported), then Studies and Puzzles. Each one needs the token: without one, Nibbler-NG says so and sends nothing.
 
 1. For games and puzzles, Nibbler-NG asks how many to load. The box offers 100: type any whole number, 1 or more, then click Load or press Enter. Anything else is refused in red under the box. Cancel closes the box and sends nothing. Studies does not ask: you get every chapter of every study of yours.
 2. Nibbler-NG asks Lichess to whom the token belongs, then for the games, the chapters or the puzzles of that account.
@@ -324,27 +325,27 @@ What each entry asks Lichess for, its filters and the rate of Lichess are in [Lo
 
 ### Load Lichess game from clipboard
 
-Copy the address of a Lichess game, or its ID of 8 letters or digits, then run File > Load Lichess game from clipboard. The game is loaded at once, with no list, at its first position. It replaces the game that was open, with no confirmation, and the engine is halted. The token is never sent, and a game that is still being played is refused. The accepted forms: [Load Lichess game from clipboard](TECHNICAL.md#load-lichess-game-from-clipboard).
+Copy the address of a Lichess game, or its ID of 8 letters or digits, then run Lichess > Load Lichess game from clipboard. The game is loaded at once, with no list, at its first position. It replaces the game that was open, with no confirmation, and the engine is halted. The token is never sent, and a game that is still being played is refused. The accepted forms: [Load Lichess game from clipboard](TECHNICAL.md#load-lichess-game-from-clipboard).
 
-### Load Lichess puzzle of the day
+### Puzzle of the day
 
-File > Load Lichess puzzle of the day loads the puzzle of the day of Lichess, with no token: the game it comes from, with its players, up to the position of the puzzle, where the board opens. This game replaces the one that was open, with no confirmation, and the engine is halted. The solution of Lichess is kept apart: neither the move list nor the arrow keys give it away.
+Lichess > Puzzle of the day > Load the puzzle of the day loads the puzzle of the day of Lichess, with no token: the game it comes from, with its players, up to the position of the puzzle, where the board opens. This game replaces the one that was open, with no confirmation, and the engine is halted. The solution of Lichess is kept apart: neither the move list nor the arrow keys give it away.
 
 ![A puzzle of the day of Lichess, at the position where you have to play](files/misc/screenshots/en/puzzle.png)
 
-Play your moves on the board, as on Lichess. After a right move, the status bar says "Correct, keep going." in green, and Nibbler-NG plays the reply of the solution half a second later. A wrong move gets "Not the move, try again." in red and is taken back half a second later, but it stays in the move list. The last move of the solution, or any move that gives checkmate, gets "Puzzle solved!". As on Lichess, no engine helps you meanwhile: Analysis > Go and the other commands that start the engine are refused, with "Solve the puzzle first, or show its solution." in yellow, and Display > Online API asks nothing and shows nothing. Once the puzzle is solved, or its solution shown, the engine is free again and your moves are no longer judged.
+Play your moves on the board, as on Lichess. After a right move, the status bar says "Correct, keep going." in green, and Nibbler-NG plays the reply of the solution half a second later. A wrong move gets "Not the move, try again." in red and is taken back half a second later, but it stays in the move list. The last move of the solution, or any move that gives checkmate, gets "Puzzle solved!". As on Lichess, no engine helps you meanwhile: Analysis > Go and the other commands that start the engine are refused, with "Solve the puzzle first, or show its solution." in yellow, and the opening explorer asks nothing and shows nothing. Once the puzzle is solved, or its solution shown, the engine is free again and your moves are no longer judged.
 
 ![The same puzzle after a right move, and the reply of the solution](files/misc/screenshots/en/puzzle-correct.png)
 
-To give up, run File > Show puzzle solution. The solution is added at the position of the puzzle, as the main line, and the board goes back there: the right arrow then plays it move by move. Your tries stay in the move list, as variations, and the moves you played that start the solution are kept. Show puzzle solution asks nothing of Lichess. Once the puzzle is over, Play > Mate puzzles > See the puzzle on Lichess opens its page on Lichess, in your browser. Details: [Load Lichess puzzle of the day](TECHNICAL.md#load-lichess-puzzle-of-the-day).
+To give up, run Lichess > Puzzle of the day > Show the solution. The solution is added at the position of the puzzle, as the main line, and the board goes back there: the right arrow then plays it move by move. Your tries stay in the move list, as variations, and the moves you played that start the solution are kept. Show the solution asks nothing of Lichess. Once the puzzle is over, Play > Mate puzzles > See the puzzle on Lichess opens its page on Lichess, in your browser. Details: [Puzzle of the day](TECHNICAL.md#puzzle-of-the-day).
 
 ### Opening explorer and frequency arrows
 
-Display > Online API offers None (the default), ChessDB.cn evals, Lichess results (masters) and Lichess results (plebs). With a Lichess explorer, each move of the infobox gets a line such as `API win: 54.2% freq: 31% [12.3k]`: the score of the move (wins plus half the draws), how often it is played, and the number of games. Display > Lichess frequency arrows (Ctrl/Cmd+E) draws these frequencies as arrows instead of the engine's. Details: [Opening explorer](TECHNICAL.md#opening-explorer).
+Lichess > Results (masters) and Lichess > Results (players) choose the opening explorer of Lichess: the games of masters, or those of all its players. At most one is ticked, and a click on the one that is ticked switches the explorer off, as it is by default. With an explorer, each move of the infobox gets a line such as `API win: 54.2% freq: 31% [12.3k]`: the score of the move (wins plus half the draws), how often it is played, and the number of games. Lichess > Lichess frequency arrows (Ctrl/Cmd+E) draws these frequencies as arrows instead of the engine's. Along a line, Nibbler-NG stops asking once the database has had no move for three positions: at move 5 or at move 40, wherever the games run out. Going back up the line asks again. Details: [Opening explorer](TECHNICAL.md#opening-explorer).
 
 ![The results of the masters after 1. e4, as lines of the infobox and as arrows](files/misc/screenshots/en/online-api.png)
 
-*Lichess results (masters) after 1. e4, with Display > Lichess frequency arrows switched on.*
+*Results (masters) after 1. e4, with Lichess > Lichess frequency arrows switched on.*
 
 ## Safe defaults
 

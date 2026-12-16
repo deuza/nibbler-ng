@@ -55,7 +55,7 @@ function NewHub() {
 	hub.ai_opening = null;								// Fork: the name of the opening asked of Lichess for that prompt: {root, promise}.
 	hub.ai_last_prompt = "";							// Fork: the last prompt copied, for Copy again.
 
-	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
+	hub.looker.add_to_queue(hub.tree.node);				// Maybe make initial call to the online API...
 	Object.assign(hub, hub_props);
 	hub.looker.held = () => hub.lichess_daily_solving();	// Fork: no online API while solving the puzzle of the day.
 	return hub;
@@ -229,7 +229,7 @@ let hub_props = {
 		this.node_exit_cleanup();						// This feels like the right time to do this.
 		this.node_to_clean = this.tree.node;
 
-		this.looker.add_to_queue(this.tree.node.board);
+		this.looker.add_to_queue(this.tree.node);
 	},
 
 	set_behaviour: function(s) {
@@ -3802,7 +3802,7 @@ let hub_props = {
 	lichess_daily_solved: function(solution) {		// Fork: called by lichess_daily_judge() when the puzzle of the day is solved.
 		solution.over = true;						// See lichess_daily_solving().
 		this.set_special_message("Puzzle solved!", "green", 5000);
-		this.looker.add_to_queue(this.tree.node.board);		// Held back until now.
+		this.looker.add_to_queue(this.tree.node);		// Held back until now.
 		this.puzzle_ended(solution, true);
 	},
 
@@ -3943,7 +3943,7 @@ let hub_props = {
 	},
 
 	show_mate_puzzle_solution: function() {		// Fork: for the menu item. The solution of the puzzle on screen, a mate puzzle
-												// or the puzzle of the day, as File > Show puzzle solution.
+												// or the puzzle of the day, as Lichess > Puzzle of the day > Show the solution.
 		if (!this.lichess_daily_node()) {
 			alert("Load a puzzle first: Play > Mate puzzles > New puzzle.");
 			return;
@@ -3973,7 +3973,7 @@ let hub_props = {
 		}
 
 		if (!config.lichess_token) {
-			alert("Please set a Lichess API token first (Display > Online API > Set Lichess API token).");
+			alert("Please set a Lichess API token first (Lichess > Create or set the API token...).");
 			return;
 		}
 
@@ -4159,6 +4159,90 @@ let hub_props = {
 		}
 
 		this.show_config_item_editor("lichess_token", url, text);
+	},
+
+	send_ack_lichess_token: function() {			// Fork: greys or enables the two entries of the menu Lichess that remove the token.
+		ipcRenderer.send("ack_lichess_token", typeof config.lichess_token === "string" && config.lichess_token.trim() !== "");
+	},
+
+	forget_lichess_token: function() {				// Fork: Lichess > Delete the token from this computer.
+
+		if (!config.lichess_token) {
+			this.send_ack_lichess_token();
+			return;
+		}
+
+		if (!confirm("Delete the Lichess API token from this computer?\n\n" +
+				"Lichess still accepts it until you delete it on Lichess, or use Lichess > Revoke the token on Lichess.")) {
+			return;
+		}
+
+		config.lichess_token = "";
+		this.save_config();								// At once, not only at quit: the token must not stay in config.json.
+		this.send_ack_lichess_token();
+		this.set_special_message("The Lichess API token was deleted from this computer.", "green", 5000);
+	},
+
+	revoke_lichess_token: function() {				// Fork: Lichess > Revoke the token on Lichess.
+
+		// DELETE /api/token revokes the token sent with it (lila OAuth.tokenRevoke, 204 when done). A revoked token is of no
+		// use, so it is then deleted here too. If Lichess says it doesn't know the token (401), it is deleted here as well.
+		// If Lichess can't be reached, or answers something else, the token stays, so that the user can try again.
+
+		if (!config.lichess_token) {
+			this.send_ack_lichess_token();
+			return;
+		}
+
+		let refusal = this.lichess_refusal();
+		if (refusal) {
+			alert(refusal);
+			return;
+		}
+
+		if (!confirm("Revoke the Lichess API token on Lichess?\n\n" +
+				"It will no longer work anywhere, and it is deleted from this computer too. " +
+				"To use the commands that need one again, create a new token.")) {
+			return;
+		}
+
+		let token = config.lichess_token;
+
+		let drop_token = (message) => {
+			if (config.lichess_token === token) {		// Not if the user has set another one meanwhile.
+				config.lichess_token = "";
+				this.save_config();
+			}
+			this.send_ack_lichess_token();
+			this.set_special_message(message, "green", 5000);
+		};
+
+		this.lichess_start("Revoking the Lichess API token...");
+
+		fetch("https://lichess.org/api/token", {
+			method: "DELETE",
+			headers: {"Authorization": `Bearer ${token}`},
+		}).catch(err => {
+			console.log(err);
+			throw new Error("Could not reach Lichess. The token was kept.");
+		}).then(response => {
+			this.lichess_end();
+			if (response.status === 401) {
+				drop_token("Lichess did not know this token any more. It was deleted from this computer.");
+				return;
+			}
+			if (response.status === 429) {
+				this.lichess_ban_time = performance.now();				// See lichess_refusal().
+				throw new Error("Lichess says: too many requests. Please wait a minute. The token was kept.");
+			}
+			if (!response.ok) {
+				throw new Error(`Lichess replied with HTTP status ${response.status}. The token was kept.`);
+			}
+			drop_token("The Lichess API token was revoked on Lichess and deleted from this computer.");
+		}).catch(err => {
+			this.lichess_end();
+			alert(err.message);
+		});
 	},
 
 	lichess_puzzle_pgn: function(o) {			// Fork: an entry of the puzzle activity of Lichess, as the text of a PGN game, or null.
@@ -4786,11 +4870,6 @@ let hub_props = {
 			config.book_explorer = false;
 			this.explorer_objects_cache = null;
 		}
-		if (option === "look_past_25") {
-			if (config.look_past_25 && this.tree.node.board.fullmove > 25) {
-				this.looker.add_to_queue(this.tree.node.board);
-			}
-		}
 		if (option === "coordinates") {
 			this.set_coordinates();
 		}
@@ -4848,10 +4927,15 @@ let hub_props = {
 		this.looker.clear_queue();
 
 		if (value) {
-			this.looker.add_to_queue(this.tree.node.board);
+			this.looker.add_to_queue(this.tree.node);
 		}
 
 		this.explorer_objects_cache = null;
+	},
+
+	toggle_looker_api: function(value) {		// Fork: for Lichess > Results (masters) and (players). A click on the one in use stops it.
+		this.set_looker_api(config.looker_api === value ? null : value);
+		ipcRenderer.send("ack_looker_api", config.looker_api);
 	},
 
 	invert_searchmoves: function() {
@@ -5328,6 +5412,9 @@ let hub_props = {
 		}
 
 		config[this.fullbox_config_item] = value;
+		if (this.fullbox_config_item === "lichess_token") {			// Fork: see send_ack_lichess_token().
+			this.send_ack_lichess_token();
+		}
 		this.info_handler.must_draw_infobox();
 		this.draw();
 		this.hide_fullbox();

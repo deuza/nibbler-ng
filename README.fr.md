@@ -48,7 +48,7 @@ Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux q
 * [Lichess](#lichess)
   * [Charger mes parties Lichess](#charger-mes-parties-lichess)
   * [Charger une partie Lichess du presse-papiers](#charger-une-partie-lichess-du-presse-papiers)
-  * [Charger le problème du jour Lichess](#charger-le-problème-du-jour-lichess)
+  * [Problème du jour](#problème-du-jour)
   * [Explorateur d'ouvertures et flèches de fréquence](#explorateur-douvertures-et-flèches-de-fréquence)
 * [Réglages par défaut plus sûrs](#réglages-par-défaut-plus-sûrs)
 * [Moteurs](#moteurs)
@@ -78,7 +78,7 @@ Charger mes parties Lichess a besoin d'un jeton d'API personnel de Lichess, et l
 * [Jeton sans permission](https://lichess.org/account/oauth/token/create?description=Nibbler-NG), pour vos parties et l'explorateur d'ouvertures
 * [Jeton avec les deux permissions déjà cochées](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), pour Études et Problèmes en plus
 
-Copiez-le, collez-le dans Affichage > API en ligne > Définir le jeton API Lichess, puis cliquez sur Save. Gardez-le aussi secret qu'un mot de passe. Tous les détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
+Copiez-le, collez-le dans Lichess > Créer ou définir le jeton API..., puis cliquez sur Save. Gardez-le aussi secret qu'un mot de passe. Tous les détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
 
 ### Désinstaller Nibbler-NG
 
@@ -136,7 +136,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 * **Tables de finales et livres.** Moteur > Choisir chemin Syzygy... (plusieurs dossiers peuvent être sélectionnés à la fois). Le livre d'ouverture de GNU Chess est fourni avec Nibbler-NG (voir "Livre d'ouverture fourni"), et Jouer > Utiliser bibliothèque Polyglot... et Jouer > Utiliser bibliothèque PGN... en chargent d'autres, jusqu'à Jouer > Limite profondeur bibliothèque, avec les flèches d'Affichage > Flèches fréquence bibliothèque. Jouer > Recharger la bibliothèque au démarrage recharge le dernier livre à chaque démarrage.
 * **Affichage.** Affichage > Retourner l'échiquier (Ctrl/Cmd+F), les coordonnées de l'échiquier (Affichage > Coordonnées), le type des flèches (Affichage > Type de flèche, F5 à F8) et les coups qui en reçoivent une (Affichage > Filtre flèches (Lc0) et Affichage > Filtre flèches (autres)), les seules flèches de la pièce sur laquelle vous cliquez (Affichage > Surbrillance pièce-clic), le coup réellement joué (Affichage > Toujours montrer le coup joué (si connu)), vos propres pièces (Affichage > Pièces > Choisir dossier pièces... : fichiers SVG ou PNG nommés comme `Q.png` pour une dame blanche et `_Q.png` pour une dame noire) et votre propre arrière-plan (Affichage > Arrière-plan > Choisir image d'arrière-plan...).
 * **Tailles.** Le menu Tailles règle l'échiquier (de 416 à 1280 pixels), les polices de l'infobox et de la liste des coups, les flèches et le graphique (0 le masque). Des valeurs plus fines se règlent dans `config.json` (voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages)).
-* **Lichess et données en ligne.** Fichier > Charger mes parties Lichess charge vos parties, vos études et vos problèmes Lichess, Fichier > Charger une partie Lichess du presse-papiers une seule partie à partir de son adresse, et Fichier > Charger le problème du jour Lichess le problème du jour de Lichess, avec la partie dont il est tiré : Nibbler-NG juge vos coups comme Lichess, sans moteur jusqu'à la fin, et Fichier > Afficher la solution du problème donne la solution (voir "Lichess"). Affichage > API en ligne ajoute à chaque coup de l'infobox une ligne tirée d'une base en ligne : l'évaluation de ChessDB.cn, comme `API: +0.35`, ou les résultats de l'explorateur d'ouvertures de Lichess, pour les parties des maîtres ou de tous ses joueurs. Les coups que le moteur n'a pas encore examinés sont classés selon ces données. Les recherches s'arrêtent après le coup 25, sauf si Affichage > Autoriser API après coup 25 est coché.
+* **Lichess.** Le menu Lichess regroupe ce qui parle à Lichess. Charger mes parties Lichess charge vos parties, vos études et vos problèmes Lichess, Charger une partie Lichess du presse-papiers une seule partie à partir de son adresse, et Problème du jour le problème du jour de Lichess, avec la partie dont il est tiré : Nibbler-NG juge vos coups comme Lichess, sans moteur jusqu'à la fin, et Afficher la solution donne la solution. Résultats base (maîtres) et Résultats base (joueurs) ajoutent à chaque coup de l'infobox les résultats de l'explorateur d'ouvertures de Lichess, pour les parties des maîtres ou de tous ses joueurs. Les coups que le moteur n'a pas encore examinés sont classés selon ces données. Les recherches s'arrêtent d'elles-mêmes là où la base s'épuise (voir "Lichess").
 * **Langues.** Le menu Langue (Language en anglais) propose 18 langues. Dans chacune, tous les menus sont traduits. Les messages et les boîtes sont en anglais dans toutes les langues, sauf le message qui suit un changement de langue et les questions avant de quitter ou d'abandonner une partie contre un moteur.
 
   ![Le menu Jouer en allemand (Partie), ouvert sur Problèmes de mat (Mattaufgaben)](files/misc/screenshots/menu-mate-puzzles-de.png)
@@ -193,14 +193,14 @@ Jouer > Problèmes de mat vous donne des positions où vous avez un mat à trouv
 
    ![Un mat en 2 : les Noirs jouent, après le dernier coup de l'adversaire](files/misc/screenshots/fr/mate-puzzle.png)
 
-4. **Trouver le mat.** Jouez vos coups sur l'échiquier, comme pour le problème du jour (voir "Charger le problème du jour Lichess") : un bon coup reçoit "Correct, keep going." et la réponse de votre adversaire, un mauvais coup reçoit "Not the move, try again." et il est repris, et le mat reçoit "Puzzle solved!". Tout coup qui fait mat résout le problème, même si ce n'est pas celui de Lichess. Comme sur Lichess, aucun moteur ne vous aide jusqu'à la fin.
+4. **Trouver le mat.** Jouez vos coups sur l'échiquier, comme pour le problème du jour (voir "Problème du jour") : un bon coup reçoit "Correct, keep going." et la réponse de votre adversaire, un mauvais coup reçoit "Not the move, try again." et il est repris, et le mat reçoit "Puzzle solved!". Tout coup qui fait mat résout le problème, même si ce n'est pas celui de Lichess. Comme sur Lichess, aucun moteur ne vous aide jusqu'à la fin.
 
    ![Le même problème, résolu en deux coups](files/misc/screenshots/fr/mate-puzzle-solved.png)
 
 À savoir :
 
 * **Niveau mystère.** Nibbler-NG tire d'abord l'un des cinq niveaux, chacun avec la même chance, et la barre d'état affiche "Mate in ?". Vous apprenez la longueur du mat à la fin : "Puzzle solved! It was a mate in 3.", ou "It was a mate in 3." si vous affichez la solution. Mat en 5 ou plus donne aussi la longueur du mat à la fin.
-* **Abandonner.** Jouer > Problèmes de mat > Afficher la solution fait ce que fait Fichier > Afficher la solution du problème : la solution s'ajoute à la position du problème, et la flèche droite la joue coup par coup. Les deux entrées servent aux deux sortes de problèmes.
+* **Abandonner.** Jouer > Problèmes de mat > Afficher la solution fait ce que fait Lichess > Problème du jour > Afficher la solution : la solution s'ajoute à la position du problème, et la flèche droite la joue coup par coup. Les deux entrées servent aux deux sortes de problèmes.
 * **Le problème sur Lichess.** Une fois le problème terminé, résolu ou sa solution affichée, Jouer > Problèmes de mat > Voir le problème sur Lichess ouvre sa page sur Lichess dans votre navigateur. D'ici là, l'entrée est grisée. Elle marche aussi pour le problème du jour.
 * **La partie.** Un problème remplace la partie qui était ouverte, sans confirmation. Son en-tête donne l'identifiant du problème sur Lichess, son niveau et sa cote sur Lichess, que le niveau mystère ne donne qu'à la fin. Une fois le problème terminé, la partie est une partie ordinaire : vous pouvez l'analyser, ou la sauvegarder.
 * **Rien n'est gardé.** Nibbler-NG ne garde ni historique ni score de vos problèmes : aucun fichier n'est écrit pendant que vous les jouez.
@@ -288,22 +288,23 @@ Au démarrage, Nibbler-NG demande à GitHub quelle est la dernière version publ
 
 ## Lichess
 
-Nibbler-NG utilise Lichess à six endroits.
+Le menu Lichess, entre Jouer et Dev, regroupe ce qui parle à Lichess. Seuls les problèmes de mat sont ailleurs, dans le menu Jouer. Nibbler-NG utilise Lichess à sept endroits.
 
 | Fonction | Où | Jeton d'API Lichess | Contacte Lichess |
 | --- | --- | --- | --- |
-| Charger mes parties Lichess | Fichier > Charger mes parties Lichess > Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris, Importées, Études, Problèmes | obligatoire, avec une permission pour Études et une autre pour Problèmes | quand vous lancez la commande |
-| Charger une partie Lichess du presse-papiers | Fichier > Charger une partie Lichess du presse-papiers | inutile | quand vous lancez la commande |
-| Charger le problème du jour Lichess | Fichier > Charger le problème du jour Lichess | inutile | quand vous lancez la commande |
+| Charger mes parties Lichess | Lichess > Charger mes parties Lichess > Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris, Importées, Études, Problèmes | obligatoire, avec une permission pour Études et une autre pour Problèmes | quand vous lancez la commande |
+| Charger une partie Lichess du presse-papiers | Lichess > Charger une partie Lichess du presse-papiers | inutile | quand vous lancez la commande |
+| Problème du jour | Lichess > Problème du jour > Charger le problème du jour, Afficher la solution | inutile | quand vous chargez le problème |
 | Problèmes de mat (voir "Problèmes de mat") | Jouer > Problèmes de mat | inutile | jamais : les problèmes viennent de la release de Nibbler-NG sur GitHub, et Voir le problème sur Lichess ouvre la page dans votre navigateur |
-| Explorateur d'ouvertures, Résultats Lichess (maîtres) et (ordinaires) | Affichage > API en ligne | envoyé si vous en avez un, et Nibbler-NG prévient que cela ne marchera probablement pas sans | au démarrage et à chaque nouvelle position, dès que vous en avez choisi un |
-| Flèches fréquence Lichess | Affichage > Flèches fréquence Lichess (Ctrl/Cmd+E) | aucun en propre | aucune requête en propre : elle dessine les résultats de l'explorateur |
+| Explorateur d'ouvertures | Lichess > Résultats base (maîtres), Résultats base (joueurs) | envoyé si vous en avez un, et Nibbler-NG prévient que cela ne marchera probablement pas sans | au démarrage et à chaque nouvelle position, dès que vous en avez coché un, jusqu'à ce que la base s'épuise |
+| Flèches fréquence Lichess | Lichess > Flèches fréquence Lichess (Ctrl/Cmd+E) | aucun en propre | aucune requête en propre : elle dessine les résultats de l'explorateur |
+| Révoquer le jeton | Lichess > Révoquer le jeton sur Lichess | le jeton lui-même, pour le révoquer | quand vous lancez la commande |
 
-Elles partagent un seul réglage, le jeton d'API Lichess : pour le créer, voir [Votre jeton d'API Lichess](#votre-jeton-dapi-lichess-facultatif), dans "Installation". Ce que chacune envoie à Lichess, et les messages d'erreur, sont décrits dans [TECHNICAL.fr.md](TECHNICAL.fr.md#lichess).
+Elles partagent un seul réglage, le jeton d'API Lichess : pour le créer, voir [Votre jeton d'API Lichess](#votre-jeton-dapi-lichess-facultatif), dans "Installation", ou lancez Lichess > Créer ou définir le jeton API.... Pour le retirer, Lichess > Supprimer le jeton de cet ordinateur l'oublie ici seulement, et Lichess l'accepte toujours tant que vous ne l'y avez pas supprimé. Lichess > Révoquer le jeton sur Lichess demande à Lichess de le révoquer, puis l'oublie ici aussi. Les deux demandent d'abord confirmation, et sont grisées tant qu'aucun jeton n'est réglé. Ce que chacune envoie à Lichess, et les messages d'erreur, sont décrits dans [TECHNICAL.fr.md](TECHNICAL.fr.md#lichess).
 
 ### Charger mes parties Lichess
 
-Fichier > Charger mes parties Lichess est un sous-menu de neuf entrées : les sept types de parties des onglets d'un profil Lichess (Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris et Importées), puis Études et Problèmes. Chacune a besoin du jeton : sans lui, Nibbler-NG vous le dit et n'envoie rien.
+Lichess > Charger mes parties Lichess est un sous-menu de neuf entrées : les sept types de parties des onglets d'un profil Lichess (Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris et Importées), puis Études et Problèmes. Chacune a besoin du jeton : sans lui, Nibbler-NG vous le dit et n'envoie rien.
 
 1. Pour les parties et les problèmes, Nibbler-NG demande combien en charger. La boîte propose 100 : tapez n'importe quel nombre entier, 1 ou plus, puis cliquez sur Load ou appuyez sur Entrée. Toute autre saisie est refusée en rouge sous la boîte. Cancel ferme la boîte et n'envoie rien. Études ne pose pas la question : vous recevez tous les chapitres de toutes vos études.
 2. Nibbler-NG demande à Lichess à qui appartient le jeton, puis les parties, les chapitres ou les problèmes de ce compte.
@@ -324,27 +325,27 @@ Ce que chaque entrée demande à Lichess, ses filtres et le débit de Lichess so
 
 ### Charger une partie Lichess du presse-papiers
 
-Copiez l'adresse d'une partie Lichess, ou son identifiant de 8 lettres ou chiffres, puis lancez Fichier > Charger une partie Lichess du presse-papiers. La partie est chargée aussitôt, sans liste, à sa première position. Elle remplace la partie qui était ouverte, sans confirmation, et le moteur est arrêté. Le jeton n'est jamais envoyé, et une partie qui se joue encore est refusée. Les formes acceptées : [Charger une partie Lichess du presse-papiers](TECHNICAL.fr.md#charger-une-partie-lichess-du-presse-papiers).
+Copiez l'adresse d'une partie Lichess, ou son identifiant de 8 lettres ou chiffres, puis lancez Lichess > Charger une partie Lichess du presse-papiers. La partie est chargée aussitôt, sans liste, à sa première position. Elle remplace la partie qui était ouverte, sans confirmation, et le moteur est arrêté. Le jeton n'est jamais envoyé, et une partie qui se joue encore est refusée. Les formes acceptées : [Charger une partie Lichess du presse-papiers](TECHNICAL.fr.md#charger-une-partie-lichess-du-presse-papiers).
 
-### Charger le problème du jour Lichess
+### Problème du jour
 
-Fichier > Charger le problème du jour Lichess charge le problème du jour de Lichess, sans jeton : la partie dont il est tiré, avec ses joueurs, jusqu'à la position du problème, où l'échiquier s'ouvre. Cette partie remplace celle qui était ouverte, sans confirmation, et le moteur est arrêté. La solution de Lichess est gardée à part : ni la liste des coups ni les flèches du clavier ne la dévoilent.
+Lichess > Problème du jour > Charger le problème du jour charge le problème du jour de Lichess, sans jeton : la partie dont il est tiré, avec ses joueurs, jusqu'à la position du problème, où l'échiquier s'ouvre. Cette partie remplace celle qui était ouverte, sans confirmation, et le moteur est arrêté. La solution de Lichess est gardée à part : ni la liste des coups ni les flèches du clavier ne la dévoilent.
 
 ![Un problème du jour de Lichess, à la position où vous devez jouer](files/misc/screenshots/fr/puzzle.png)
 
-Jouez vos coups sur l'échiquier, comme sur Lichess. Après un bon coup, la barre d'état affiche "Correct, keep going." en vert, et Nibbler-NG joue la réponse de la solution une demi-seconde plus tard. Un mauvais coup reçoit "Not the move, try again." en rouge et il est repris une demi-seconde plus tard, mais il reste dans la liste des coups. Le dernier coup de la solution, ou tout coup qui fait mat, reçoit "Puzzle solved!". Comme sur Lichess, aucun moteur ne vous aide pendant ce temps : Analyse > Démarrer et les autres commandes qui lancent le moteur sont refusées, avec "Solve the puzzle first, or show its solution." en jaune, et Affichage > API en ligne ne demande ni n'affiche rien. Une fois le problème résolu, ou sa solution affichée, le moteur est de nouveau libre et vos coups ne sont plus jugés.
+Jouez vos coups sur l'échiquier, comme sur Lichess. Après un bon coup, la barre d'état affiche "Correct, keep going." en vert, et Nibbler-NG joue la réponse de la solution une demi-seconde plus tard. Un mauvais coup reçoit "Not the move, try again." en rouge et il est repris une demi-seconde plus tard, mais il reste dans la liste des coups. Le dernier coup de la solution, ou tout coup qui fait mat, reçoit "Puzzle solved!". Comme sur Lichess, aucun moteur ne vous aide pendant ce temps : Analyse > Démarrer et les autres commandes qui lancent le moteur sont refusées, avec "Solve the puzzle first, or show its solution." en jaune, et l'explorateur d'ouvertures ne demande ni n'affiche rien. Une fois le problème résolu, ou sa solution affichée, le moteur est de nouveau libre et vos coups ne sont plus jugés.
 
 ![Le même problème après un bon coup, et la réponse de la solution](files/misc/screenshots/fr/puzzle-correct.png)
 
-Pour abandonner, lancez Fichier > Afficher la solution du problème. La solution s'ajoute à la position du problème, en ligne principale, et l'échiquier y revient : la flèche droite la joue alors coup par coup. Vos essais restent dans la liste des coups, en variantes, et les coups joués qui commencent la solution sont gardés. Afficher la solution du problème ne demande rien à Lichess. Une fois le problème terminé, Jouer > Problèmes de mat > Voir le problème sur Lichess ouvre sa page sur Lichess, dans votre navigateur. Détails : [Charger le problème du jour Lichess](TECHNICAL.fr.md#charger-le-problème-du-jour-lichess).
+Pour abandonner, lancez Lichess > Problème du jour > Afficher la solution. La solution s'ajoute à la position du problème, en ligne principale, et l'échiquier y revient : la flèche droite la joue alors coup par coup. Vos essais restent dans la liste des coups, en variantes, et les coups joués qui commencent la solution sont gardés. Afficher la solution ne demande rien à Lichess. Une fois le problème terminé, Jouer > Problèmes de mat > Voir le problème sur Lichess ouvre sa page sur Lichess, dans votre navigateur. Détails : [Problème du jour](TECHNICAL.fr.md#problème-du-jour).
 
 ### Explorateur d'ouvertures et flèches de fréquence
 
-Affichage > API en ligne propose Aucun (par défaut), Évals ChessDB.cn, Résultats Lichess (maîtres) et Résultats Lichess (ordinaires). Avec un explorateur Lichess, chaque coup de l'infobox reçoit une ligne comme `API win: 54.2% freq: 31% [12.3k]` : le score du coup (victoires plus la moitié des nulles), la fréquence à laquelle il est joué, et le nombre de parties. Affichage > Flèches fréquence Lichess (Ctrl/Cmd+E) dessine ces fréquences sous forme de flèches à la place de celles du moteur. Détails : [Explorateur d'ouvertures](TECHNICAL.fr.md#explorateur-douvertures).
+Lichess > Résultats base (maîtres) et Lichess > Résultats base (joueurs) choisissent l'explorateur d'ouvertures de Lichess : les parties des maîtres, ou celles de tous ses joueurs. Un seul au plus est coché, et un clic sur celui qui est coché coupe l'explorateur, comme il l'est par défaut. Avec un explorateur, chaque coup de l'infobox reçoit une ligne comme `API win: 54.2% freq: 31% [12.3k]` : le score du coup (victoires plus la moitié des nulles), la fréquence à laquelle il est joué, et le nombre de parties. Lichess > Flèches fréquence Lichess (Ctrl/Cmd+E) dessine ces fréquences sous forme de flèches à la place de celles du moteur. Le long d'une ligne, Nibbler-NG cesse de demander dès que la base n'a eu aucun coup pour trois positions : au coup 5 comme au coup 40, là où les parties s'épuisent. Remonter la ligne relance les demandes. Détails : [Explorateur d'ouvertures](TECHNICAL.fr.md#explorateur-douvertures).
 
 ![Les résultats des maîtres après 1. e4, en lignes de l'infobox et en flèches](files/misc/screenshots/fr/online-api.png)
 
-*Résultats Lichess (maîtres) après 1. e4, avec Affichage > Flèches fréquence Lichess activé.*
+*Résultats base (maîtres) après 1. e4, avec Lichess > Flèches fréquence Lichess activé.*
 
 ## Réglages par défaut plus sûrs
 

@@ -34,7 +34,7 @@ let infobox_props = {
 		// If we are using an online API, and the list has some "untouched" info, we
 		// may be able to sort them using the API info.
 
-		if (ltype === "chessdbcn" || ltype === "lichess_masters" || ltype === "lichess_plebs") {
+		if (ltype === "lichess_masters" || ltype === "lichess_plebs") {
 
 			let touched_list = [];
 			let untouched_list = [];
@@ -238,9 +238,7 @@ let infobox_props = {
 				let api_string = "API: ?";
 				if (ltype && lookup_moves) {
 					let pov = null;
-					if (ltype === "chessdbcn") {
-						pov = config.cp_pov;
-					} else if (ltype === "lichess_masters" || ltype === "lichess_plebs") {
+					if (ltype === "lichess_masters" || ltype === "lichess_plebs") {
 						pov = config.ev_pov;
 					}
 					let o = lookup_moves[info.move];

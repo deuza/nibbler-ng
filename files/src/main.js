@@ -264,6 +264,18 @@ function startup() {
 		set_one_enabled(msg ? true : false, "Play", "Mate puzzles", "See the puzzle on Lichess");
 	});
 
+	// Fork: the menu Lichess. The renderer says which explorer of Lichess is used (or null), and whether a token is set.
+
+	electron.ipcMain.on("ack_looker_api", (event, msg) => {
+		set_one_check(msg === "lichess_masters", "Lichess", "Results (masters)");
+		set_one_check(msg === "lichess_plebs", "Lichess", "Results (players)");
+	});
+
+	electron.ipcMain.on("ack_lichess_token", (event, msg) => {
+		set_one_enabled(msg ? true : false, "Lichess", "Delete the token from this computer");
+		set_one_enabled(msg ? true : false, "Lichess", "Revoke the token on Lichess");
+	});
+
 	// Fork: the renderer says whether a game started by Play > Play against an engine... is being played, which enables
 	// Play > Resign.
 
@@ -621,6 +633,11 @@ function check_new_version() {
 
 function menu_build() {
 
+	// Fork: the two entries that remove the Lichess token are greyed while there is none. The renderer keeps them up to
+	// date afterwards (ack_lichess_token).
+
+	let has_lichess_token = typeof config.lichess_token === "string" && config.lichess_token.trim() !== "";
+
 	const million = 1000 * 1000;
 	const billion = 1000 * million;
 
@@ -710,119 +727,6 @@ function menu_build() {
 								args: [s]
 							});
 						});
-					}
-				},
-				{
-					label: translate.t("Load Lichess game from clipboard"),
-					click: () => {
-						// electron.clipboard.readText() may or may not return a promise (Electron 44+ does)
-						Promise.resolve(electron.clipboard.readText()).then((s) => {
-							win.webContents.send("call", {
-								fn: "load_lichess_game_from_string",
-								args: [s]
-							});
-						});
-					}
-				},
-				{
-					label: translate.t("Load my Lichess games"),
-					submenu: [
-						{
-							label: translate.t("All"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["all"]
-								});
-							}
-						},
-						{
-							label: translate.t("Rated"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["rated"]
-								});
-							}
-						},
-						{
-							label: translate.t("Wins"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["wins"]
-								});
-							}
-						},
-						{
-							label: translate.t("Losses"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["losses"]
-								});
-							}
-						},
-						{
-							label: translate.t("Draws"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["draws"]
-								});
-							}
-						},
-						{
-							label: translate.t("Bookmarked"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["bookmarked"]
-								});
-							}
-						},
-						{
-							label: translate.t("Imported"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["imported"]
-								});
-							}
-						},
-						{
-							type: "separator"
-						},
-						{
-							label: translate.t("Studies"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["studies"]
-								});
-							}
-						},
-						{
-							label: translate.t("Puzzles"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "load_lichess_games",
-									args: ["puzzles"]
-								});
-							}
-						},
-					]
-				},
-				{
-					label: translate.t("Load Lichess puzzle of the day"),		// Fork: outside the submenu above, as it needs no token.
-					click: () => {
-						win.webContents.send("call", "load_lichess_daily_puzzle");
-					}
-				},
-				{
-					label: translate.t("Show puzzle solution"),					// Fork: the solution of that puzzle, kept apart.
-					click: () => {
-						win.webContents.send("call", "show_lichess_daily_solution");
 					}
 				},
 				{
@@ -1935,91 +1839,6 @@ function menu_build() {
 					type: "separator"
 				},
 				{
-					label: translate.t("Online API"),
-					submenu: [
-						{
-							label: translate.t("None"),
-							type: "checkbox",
-							checked: typeof config.looker_api !== "string",
-							click: () => {
-								set_checks("Display", "Online API", "None");
-								win.webContents.send("call", {
-									fn: "set_looker_api",
-									args: [null]
-								});
-							}
-						},
-						{
-							type: "separator"
-						},
-						{
-							label: translate.t("ChessDB.cn evals"),
-							type: "checkbox",
-							checked: config.looker_api === "chessdbcn",
-							click: () => {
-								set_checks("Display", "Online API", "ChessDB.cn evals");
-								win.webContents.send("call", {
-									fn: "set_looker_api",
-									args: ["chessdbcn"]
-								});
-							}
-						},
-						{
-							type: "separator"
-						},
-						{
-							label: translate.t("Lichess results (masters)"),
-							type: "checkbox",
-							checked: config.looker_api === "lichess_masters",
-							click: () => {
-								set_checks("Display", "Online API", "Lichess results (masters)");
-								win.webContents.send("call", {
-									fn: "set_looker_api",
-									args: ["lichess_masters"]
-								});
-							}
-						},
-						{
-							label: translate.t("Lichess results (plebs)"),
-							type: "checkbox",
-							checked: config.looker_api === "lichess_plebs",
-							click: () => {
-								set_checks("Display", "Online API", "Lichess results (plebs)");
-								win.webContents.send("call", {
-									fn: "set_looker_api",
-									args: ["lichess_plebs"]
-								});
-							}
-						},
-						{
-							type: "separator"
-						},
-						{
-							label: translate.t("Set Lichess API token"),
-							click : () => {
-								win.webContents.send("call", {
-									fn: "show_lichess_token_box",
-									args: []
-								});
-							}
-						},
-					]
-				},
-				{
-					label: translate.t("Allow API after move 25"),
-					type: "checkbox",
-					checked: config.look_past_25,
-					click: () => {
-						win.webContents.send("call", {
-							fn: "toggle",
-							args: ["look_past_25"],
-						});
-					}
-				},
-				{
-					type: "separator"
-				},
-				{
 					label: translate.t("Draw PV on mouseover"),
 					accelerator: "CommandOrControl+D",
 					type: "checkbox",
@@ -2167,20 +1986,7 @@ function menu_build() {
 							fn: "toggle",
 							args: ["book_explorer"]			// The hub will automatically turn off lichess weights mode.
 						});
-						set_one_check(false, "Display", "Lichess frequency arrows");
-					}
-				},
-				{
-					label: translate.t("Lichess frequency arrows"),
-					type: "checkbox",
-					accelerator: "CommandOrControl+E",
-					checked: config.lichess_explorer,		// But this is never saved in the config file.
-					click: () => {
-						win.webContents.send("call", {
-							fn: "toggle",
-							args: ["lichess_explorer"]		// The hub will automatically turn off book weights mode.
-						});
-						set_one_check(false, "Display", "Book frequency arrows");
+						set_one_check(false, "Lichess", "Lichess frequency arrows");
 					}
 				},
 			]
@@ -4353,7 +4159,7 @@ function menu_build() {
 					label: translate.t("Mate puzzles"),					// Fork: see modules/mate_puzzles.js
 					submenu: [
 						// New puzzle and the levels wait for the puzzles (see install_mate_puzzles()). Show the solution acts on the
-						// puzzle on screen, a mate puzzle or the puzzle of the day, as File > Show puzzle solution does. See the puzzle
+						// puzzle on screen, a mate puzzle or the puzzle of the day, as Lichess > Puzzle of the day > Show the solution does. See the puzzle
 						// on Lichess is enabled by the renderer once that puzzle is over (ack_puzzle_over).
 						{
 							label: translate.t("New puzzle"),
@@ -4945,6 +4751,199 @@ function menu_build() {
 						alert(win, messages.about_versus_mode);
 					}
 				}
+			]
+		},
+		{
+			label: translate.t("Lichess"),							// Fork: everything that talks to Lichess, gathered in one menu.
+			submenu: [
+				{
+					label: translate.t("Load Lichess game from clipboard"),
+					click: () => {
+						// electron.clipboard.readText() may or may not return a promise (Electron 44+ does)
+						Promise.resolve(electron.clipboard.readText()).then((s) => {
+							win.webContents.send("call", {
+								fn: "load_lichess_game_from_string",
+								args: [s]
+							});
+						});
+					}
+				},
+				{
+					type: "separator"
+				},
+				{
+					label: translate.t("Load my Lichess games"),
+					submenu: [
+						{
+							label: translate.t("All"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["all"]
+								});
+							}
+						},
+						{
+							label: translate.t("Rated"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["rated"]
+								});
+							}
+						},
+						{
+							label: translate.t("Wins"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["wins"]
+								});
+							}
+						},
+						{
+							label: translate.t("Losses"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["losses"]
+								});
+							}
+						},
+						{
+							label: translate.t("Draws"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["draws"]
+								});
+							}
+						},
+						{
+							label: translate.t("Bookmarked"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["bookmarked"]
+								});
+							}
+						},
+						{
+							label: translate.t("Imported"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["imported"]
+								});
+							}
+						},
+						{
+							type: "separator"
+						},
+						{
+							label: translate.t("Studies"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["studies"]
+								});
+							}
+						},
+						{
+							label: translate.t("Puzzles"),
+							click: () => {
+								win.webContents.send("call", {
+									fn: "load_lichess_games",
+									args: ["puzzles"]
+								});
+							}
+						},
+					]
+				},
+				{
+					type: "separator"
+				},
+				{
+					label: translate.t("Puzzle of the day"),					// Fork: needs no token.
+					submenu: [
+						{
+							label: translate.t("Load the puzzle of the day"),
+							click: () => {
+								win.webContents.send("call", "load_lichess_daily_puzzle");
+							}
+						},
+						{
+							label: translate.t("Show the solution"),
+							click: () => {
+								win.webContents.send("call", "show_lichess_daily_solution");
+							}
+						},
+					]
+				},
+				{
+					type: "separator"
+				},
+				{
+					label: translate.t("Results (masters)"),
+					type: "checkbox",
+					checked: config.looker_api === "lichess_masters",
+					click: () => {
+						win.webContents.send("call", {
+							fn: "toggle_looker_api",
+							args: ["lichess_masters"]
+						});
+					}
+				},
+				{
+					label: translate.t("Results (players)"),
+					type: "checkbox",
+					checked: config.looker_api === "lichess_plebs",
+					click: () => {
+						win.webContents.send("call", {
+							fn: "toggle_looker_api",
+							args: ["lichess_plebs"]
+						});
+					}
+				},
+				{
+					label: translate.t("Lichess frequency arrows"),
+					type: "checkbox",
+					accelerator: "CommandOrControl+E",
+					checked: config.lichess_explorer,		// But this is never saved in the config file.
+					click: () => {
+						win.webContents.send("call", {
+							fn: "toggle",
+							args: ["lichess_explorer"]		// The hub will automatically turn off book weights mode.
+						});
+						set_one_check(false, "Display", "Book frequency arrows");
+					}
+				},
+				{
+					type: "separator"
+				},
+				{
+					label: translate.t("Create or set the API token..."),
+					click: () => {
+						win.webContents.send("call", {
+							fn: "show_lichess_token_box",
+							args: []
+						});
+					}
+				},
+				{
+					label: translate.t("Delete the token from this computer"),		// Greyed while there is no token (ack_lichess_token).
+					enabled: has_lichess_token,
+					click: () => {
+						win.webContents.send("call", "forget_lichess_token");
+					}
+				},
+				{
+					label: translate.t("Revoke the token on Lichess"),
+					enabled: has_lichess_token,
+					click: () => {
+						win.webContents.send("call", "revoke_lichess_token");
+					}
+				},
 			]
 		},
 		{
