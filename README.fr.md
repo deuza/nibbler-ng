@@ -117,7 +117,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 
    ![Le menu Jouer, ouvert sur Jouer contre un moteur...](files/misc/screenshots/fr/menu-play.png)
 
-8. **Enregistrer.** Fichier > Sauvegarder cette partie... (Ctrl/Cmd+S) écrit la partie, avec ses variantes, dans un fichier PGN. La première fois, Nibbler-NG affiche un avertissement à la place : il n'enregistre que la partie en cours, et un fichier existant que vous choisissez est remplacé, avec toutes ses parties. Une fois l'avertissement lu, Dev > Activer sauvegarde permanente autorise l'enregistrement. Fichier > Copier PGN dans le presse-papiers (Ctrl/Cmd+K) copie la partie.
+8. **Enregistrer.** Fichier > Sauvegarder cette partie... (Ctrl/Cmd+S) écrit la partie, avec ses variantes, dans un fichier PGN. La première fois, Nibbler-NG affiche un avertissement à la place : il n'enregistre que la partie en cours, et un fichier existant que vous choisissez est remplacé, avec toutes ses parties. Une fois l'avertissement lu, Dev > Activer sauvegarde permanente autorise l'enregistrement. Fichier > Copier PGN dans le presse-papiers (Ctrl/Cmd+K) copie la partie. Une partie commencée dans Nibbler-NG est écrite avec `[Site "Nibbler-NG 4.4.0"]`, sa version comprise, et une partie que vous avez ouverte garde son propre Site. Détails : [Le Site d'une partie](TECHNICAL.fr.md#le-site-dune-partie).
 
 ### Ce que Nibbler-NG sait faire
 

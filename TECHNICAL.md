@@ -2,7 +2,7 @@
 
 **English** | [Français](TECHNICAL.fr.md)
 
-This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN and the fixes to its export, the game against an engine, the mate puzzles, how Nibbler-NG finds the engines included and installs the extra engines, the opening book included, the installation scripts, how to verify a release or build one, and how to run Nibbler-NG from the sources and test a change. The engines themselves, and how to set one up, are described in [ENGINES.md](ENGINES.md). Menu names are those of the English menus.
+This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN, the Site of a game and the fixes to its export, the game against an engine, the mate puzzles, how Nibbler-NG finds the engines included and installs the extra engines, the opening book included, the installation scripts, how to verify a release or build one, and how to run Nibbler-NG from the sources and test a change. The engines themselves, and how to set one up, are described in [ENGINES.md](ENGINES.md). Menu names are those of the English menus.
 
 ## Contents
 
@@ -19,6 +19,7 @@ This document completes the [README](README.md) of Nibbler-NG with its technical
   * [Error messages](#error-messages)
 * [Check for a new version](#check-for-a-new-version)
 * [Evaluations in the PGN](#evaluations-in-the-pgn)
+* [The Site of a game](#the-site-of-a-game)
 * [PGN export fixes](#pgn-export-fixes)
 * [PGN reading fixes](#pgn-reading-fixes)
 * [Play against an engine](#play-against-an-engine)
@@ -283,6 +284,14 @@ With File > PGN saved statistics > Evaluation ticked (`pgn_eval_command`, on by 
 ```
 
 When a PGN file is opened with the option on, Nibbler-NG reads the `[%eval]` command of each comment and puts its value on the graph and the evaluation bar, without running the engine. As soon as the engine analyses a position again, its own evaluation takes over. A value read from the file and not touched since is written back unchanged on the next save. The other PGN statistics (EV, CP, N, WDL...) are written as text, are never read back, and can be combined with it. With the option off, the `[%eval]` commands of a file are ignored, and none is written.
+
+## The Site of a game
+
+A game begun in Nibbler-NG gets `[Site "Nibbler-NG 4.4.0"]`: the name and the version of the application, as File > About gives them (`productName` and `version` of `files/src/package.json`). Such a game is the one shown at startup, a game of File > New game or File > New 960 game, a position loaded from a FEN, and every game of Play > Play against an engine..., which begins a new game. Lucas Chess writes its own name and version the same way, and Lichess the address of its games. The PGN standard (section 8.1.1.2) wants the place of the game in this tag, and `?` when it is unknown.
+
+A game loaded from a PGN (a file, the clipboard, Lichess) keeps the Site of its file, `?` included. A file without a Site tag gets `?` (Lichess writes none in the export of a study, unless the chapter has its own). Nibbler-NG never writes over a Site: a game saved, then opened again in a later version, keeps the version it was begun with.
+
+Saving writes the seven tags of the standard (Event, Site, Date, Round, White, Black, Result), plus Variant, FEN and SetUp for a game that does not start from the usual position. The other tags of a loaded file, such as WhiteElo or ECO, are not written back.
 
 ## PGN export fixes
 
