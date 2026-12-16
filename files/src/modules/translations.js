@@ -203,6 +203,7 @@ let translations = {
 		"Play": "Jouer",
 			"Play this colour": "Jouer cette couleur",
 			"Play against an engine...": "Jouer contre un moteur...",
+			"Resign": "Abandonner",
 			"Mate puzzles": "Problèmes de mat",
 				"New puzzle": "Nouveau problème",
 				"Show the solution": "Afficher la solution",
@@ -266,6 +267,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "L'interface doit maintenant être redémarrée.",
 
+		"Resign the game?": "Abandonner la partie ?",		// Fork: asked by the renderer (95_hub.js)
 		"Leave the game against the engine?": "Quitter la partie contre le moteur ?",		// Fork: asked by the renderer (95_hub.js)
 	},
 
@@ -454,6 +456,7 @@ let translations = {
 		"Play": "Jugar",
 			"Play this colour": "Jugar este color",
 			"Play against an engine...": "Jugar contra un motor...",
+			"Resign": "Abandonar",
 			"Mate puzzles": "Ejercicios de mate",
 				"New puzzle": "Nuevo ejercicio",
 				"Show the solution": "Mostrar la solución",
@@ -517,6 +520,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "La interfaz debe reiniciarse ahora.",
 
+		"Resign the game?": "¿Abandonar la partida?",
 		"Leave the game against the engine?": "¿Salir de la partida contra el motor?"
 	},
 
@@ -705,6 +709,7 @@ let translations = {
 		"Play": "Jogar",
 			"Play this colour": "Jogar esta cor",
 			"Play against an engine...": "Jogar contra um motor...",
+			"Resign": "Desistir",
 			"Mate puzzles": "Problemas de mate",
 				"New puzzle": "Novo problema",
 				"Show the solution": "Mostrar a solução",
@@ -768,6 +773,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "O GUI deve ser reiniciado agora.",
 
+		"Resign the game?": "Abandonar o jogo?",
 		"Leave the game against the engine?": "Sair do jogo contra o motor?"
 	},
 
@@ -956,6 +962,7 @@ let translations = {
 		"Play": "Partie",
 			"Play this colour": "Diese Farbe spielen",
 			"Play against an engine...": "Gegen eine Engine spielen...",
+			"Resign": "Aufgeben",
 			"Mate puzzles": "Mattaufgaben",
 				"New puzzle": "Neue Aufgabe",
 				"Show the solution": "Lösung anzeigen",
@@ -1019,6 +1026,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "Die GUI muss neu gestartet werden.",
 
+		"Resign the game?": "Partie aufgeben?",
 		"Leave the game against the engine?": "Partie gegen die Engine verlassen?"
 	},
 
@@ -1207,6 +1215,7 @@ let translations = {
 		"Play": "Spill",
 			"Play this colour": "Spill denne fargen",
 			"Play against an engine...": "Spill mot en motor...",
+			"Resign": "Gi opp",
 			"Mate puzzles": "Mattnøtter",
 				"New puzzle": "Ny nøtt",
 				"Show the solution": "Vis løsningen",
@@ -1270,6 +1279,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "GUI må startes på nytt.",
 
+		"Resign the game?": "Gi opp partiet?",
 		"Leave the game against the engine?": "Forlate partiet mot motoren?"
 	},
 
@@ -1458,6 +1468,7 @@ let translations = {
 		"Play": "Gra",
 			"Play this colour": "Graj tym kolorem",
 			"Play against an engine...": "Graj z silnikiem...",
+			"Resign": "Poddaj się",
 			"Mate puzzles": "Zadania matowe",
 				"New puzzle": "Nowe zadanie",
 				"Show the solution": "Pokaż rozwiązanie",
@@ -1521,6 +1532,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "Program musi zostać uruchomiony ponownie.",
 
+		"Resign the game?": "Poddać się?",
 		"Leave the game against the engine?": "Opuścić partię z silnikiem?"
 	},
 
@@ -1709,6 +1721,7 @@ let translations = {
 		"Play": "Oyna",
 			"Play this colour": "Bu rengi oyna",
 			"Play against an engine...": "Bir motora karşı oyna...",
+			"Resign": "Oyundan çekil",
 			"Mate puzzles": "Mat bulmacaları",
 				"New puzzle": "Yeni bulmaca",
 				"Show the solution": "Çözümü göster",
@@ -1772,6 +1785,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "Arayüz şimdi yeniden başlatılmalı.",
 
+		"Resign the game?": "Oyundan çekilinsin mi?",
 		"Leave the game against the engine?": "Motora karşı oyundan çıkılsın mı?"
 	},
 
@@ -1960,6 +1974,7 @@ let translations = {
 		"Play": "Игра",
 			"Play this colour": "Играть этим цветом",
 			"Play against an engine...": "Играть против движка...",
+			"Resign": "Сдаться",
 			"Mate puzzles": "Задачи на мат",
 				"New puzzle": "Новая задача",
 				"Show the solution": "Показать решение",
@@ -2023,6 +2038,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "Требуется перезапуск программы",
 
+		"Resign the game?": "Сдаться?",
 		"Leave the game against the engine?": "Выйти из партии против движка?"
 	},
 
@@ -2211,6 +2227,7 @@ let translations = {
 		"Play": "Гра",
 			"Play this colour": "Грати цим кольором",
 			"Play against an engine...": "Грати проти двигуна...",
+			"Resign": "Здатися",
 			"Mate puzzles": "Задачі на мат",
 				"New puzzle": "Нова задача",
 				"Show the solution": "Показати рішення",
@@ -2274,6 +2291,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "Необхідно перезапустити GUI.",
 
+		"Resign the game?": "Здатися?",
 		"Leave the game against the engine?": "Вийти з гри проти двигуна?"
 	},
 
@@ -2462,6 +2480,7 @@ let translations = {
 		"Play": "Гуляць",
 			"Play this colour": "Гуляць гэтым колерам",
 			"Play against an engine...": "Гуляць супраць рухавіка...",
+			"Resign": "Здацца",
 			"Mate puzzles": "Задачы на мат",
 				"New puzzle": "Новая задача",
 				"Show the solution": "Паказаць рашэнне",
@@ -2525,6 +2544,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "Праграму трэба перазапусціць.",
 
+		"Resign the game?": "Здацца?",
 		"Leave the game against the engine?": "Выйсці з гульні супраць рухавіка?",
 	},
 
@@ -2713,6 +2733,7 @@ let translations = {
 		"Play": "對弈",
 			"Play this colour": "用此顏色對弈",
 			"Play against an engine...": "與引擎對弈…",
+			"Resign": "認輸",
 			"Mate puzzles": "將死謎題",
 				"New puzzle": "新謎題",
 				"Show the solution": "顯示解答",
@@ -2776,6 +2797,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "需要關閉並重新起動程式",
 
+		"Resign the game?": "要認輸嗎？",
 		"Leave the game against the engine?": "要離開與引擎的棋局嗎？"
 	},
 
@@ -2964,6 +2986,7 @@ let translations = {
 		"Play": "对弈",
 			"Play this colour": "用此颜色对弈",
 			"Play against an engine...": "与引擎对弈...",
+			"Resign": "认输",
 			"Mate puzzles": "将杀谜题",
 				"New puzzle": "新谜题",
 				"Show the solution": "显示解答",
@@ -3027,6 +3050,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "需要关闭并重新启动程序",
 
+		"Resign the game?": "要认输吗？",
 		"Leave the game against the engine?": "要离开与引擎的棋局吗？"
 	},
 
@@ -3215,6 +3239,7 @@ let translations = {
 		"Play": "खेलें",
 			"Play this colour": "इस रंग से खेलें",
 			"Play against an engine...": "इंजन के विरुद्ध खेलें...",
+			"Resign": "हार मान लें",
 			"Mate puzzles": "मात पहेलियाँ",
 				"New puzzle": "नई पहेली",
 				"Show the solution": "समाधान दिखाएं",
@@ -3278,6 +3303,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "GUI को अब पुनः प्रारंभ किया जाना चाहिए।",
 
+		"Resign the game?": "हार मान लें?",
 		"Leave the game against the engine?": "इंजन के विरुद्ध खेल छोड़ें?"
 	},
 
@@ -3466,6 +3492,7 @@ let translations = {
 		"Play": "খেলুন",
 			"Play this colour": "এই রং খেলুন",
 			"Play against an engine...": "ইঞ্জিনের বিরুদ্ধে খেলুন...",
+			"Resign": "হার স্বীকার করুন",
 			"Mate puzzles": "মাতের ধাঁধা",
 				"New puzzle": "নতুন ধাঁধা",
 				"Show the solution": "সমাধান দেখান",
@@ -3529,6 +3556,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "GUI এখন পুনরায় চালু করতে হবে।",
 
+		"Resign the game?": "হার স্বীকার করবেন?",
 		"Leave the game against the engine?": "ইঞ্জিনের বিরুদ্ধে খেলা ছেড়ে যাবেন?"
 	},
 
@@ -3717,6 +3745,7 @@ let translations = {
 		"Play": "بازی",
 			"Play this colour": "بازی با این رنگ",
 			"Play against an engine...": "بازی در برابر یک موتور...",
+			"Resign": "تسلیم",
 			"Mate puzzles": "معماهای مات",
 				"New puzzle": "معمای جدید",
 				"Show the solution": "نمایش راه‌حل",
@@ -3780,6 +3809,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "رابط کاربری باید مجدداً راه‌اندازی شود.",
 
+		"Resign the game?": "تسلیم می‌شوید؟",
 		"Leave the game against the engine?": "از بازی با موتور خارج می‌شوید؟"
 	},
 
@@ -3968,6 +3998,7 @@ let translations = {
 		"Play": "משחק",
 			"Play this colour": "שחק בצבע זה",
 			"Play against an engine...": "שחק נגד מנוע ניתוח...",
+			"Resign": "כניעה",
 			"Mate puzzles": "חידות מט",
 				"New puzzle": "חידה חדשה",
 				"Show the solution": "הצג פתרון",
@@ -4031,6 +4062,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "יש להפעיל את התוכנה מחדש כדי להחיל את השינויים",
 
+		"Resign the game?": "להיכנע?",
 		"Leave the game against the engine?": "לצאת מהמשחק נגד מנוע הניתוח?"
 	},
 
@@ -4219,6 +4251,7 @@ let translations = {
 		"Play": "لعب",
 			"Play this colour": "لعب هذا اللون",
 			"Play against an engine...": "اللعب ضد محرك...",
+			"Resign": "استسلم",
 			"Mate puzzles": "ألغاز كش مات",
 				"New puzzle": "لغز جديد",
 				"Show the solution": "عرض الحل",
@@ -4282,6 +4315,7 @@ let translations = {
 
 		"RESTART_REQUIRED": "يجب إعادة تشغيل الواجهة الآن",
 
+		"Resign the game?": "هل تستسلم؟",
 		"Leave the game against the engine?": "مغادرة اللعبة ضد المحرك؟"
 	}
 
