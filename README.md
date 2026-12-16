@@ -117,7 +117,7 @@ The menu names below are those of the English menus, which are the default.
 
    ![The Play menu, open on Play against an engine...](files/misc/screenshots/en/menu-play.png)
 
-8. **Save.** File > Save this game... (Ctrl/Cmd+S) writes the game, with its variations, in a PGN file. The first time, Nibbler-NG shows a warning instead: it saves the current game only, and a file you save over is replaced, with all its games. Once you have read it, Dev > Permanently enable save allows saving. File > Write PGN to clipboard (Ctrl/Cmd+K) copies the game.
+8. **Save.** File > Save this game... (Ctrl/Cmd+S) writes the game, with its variations, in a PGN file. The first time, Nibbler-NG shows a warning instead: it saves the current game only, and a file you save over is replaced, with all its games. Once you have read it, Dev > Permanently enable save allows saving. File > Write PGN to clipboard (Ctrl/Cmd+K) copies the game. A game begun in Nibbler-NG is written with `[Site "Nibbler-NG 4.4.0"]`, its version included, and a game that you opened keeps its own Site. Details: [The Site of a game](TECHNICAL.md#the-site-of-a-game).
 
 ### What Nibbler-NG can do
 

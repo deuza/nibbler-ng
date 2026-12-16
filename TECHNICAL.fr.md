@@ -2,7 +2,7 @@
 
 [English](TECHNICAL.md) | **Français**
 
-Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN et les corrections de son export, la partie contre un moteur, les problèmes de mat, la façon dont Nibbler-NG trouve les moteurs fournis et installe les moteurs en plus, le livre d'ouverture fourni, les scripts d'installation, comment vérifier ou construire une version, et comment lancer Nibbler-NG depuis les sources et essayer une modification. Les moteurs eux-mêmes, et comment en régler un, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
+Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN, le Site d'une partie et les corrections de son export, la partie contre un moteur, les problèmes de mat, la façon dont Nibbler-NG trouve les moteurs fournis et installe les moteurs en plus, le livre d'ouverture fourni, les scripts d'installation, comment vérifier ou construire une version, et comment lancer Nibbler-NG depuis les sources et essayer une modification. Les moteurs eux-mêmes, et comment en régler un, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
 
 ## Sommaire
 
@@ -19,6 +19,7 @@ Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails t
   * [Messages d'erreur](#messages-derreur)
 * [Recherche d'une nouvelle version](#recherche-dune-nouvelle-version)
 * [Évaluations dans le PGN](#évaluations-dans-le-pgn)
+* [Le Site d'une partie](#le-site-dune-partie)
 * [Corrections de l'export PGN](#corrections-de-lexport-pgn)
 * [Corrections de la lecture PGN](#corrections-de-la-lecture-pgn)
 * [Jouer contre un moteur](#jouer-contre-un-moteur)
@@ -283,6 +284,14 @@ Avec Fichier > Statistiques PGN sauvegardées > Évaluation cochée (`pgn_eval_c
 ```
 
 Quand un fichier PGN est ouvert avec l'option activée, Nibbler-NG lit la commande `[%eval]` de chaque commentaire et place sa valeur sur le graphique et sur la barre d'évaluation, sans lancer le moteur. Dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Une valeur lue dans le fichier et non retouchée depuis est réécrite à l'identique au prochain enregistrement. Les autres statistiques PGN (EV, CP, N, WDL...) sont écrites sous forme de texte, ne sont jamais relues, et peuvent être combinées avec elle. Avec l'option désactivée, les commandes `[%eval]` d'un fichier sont ignorées, et aucune n'est écrite.
+
+## Le Site d'une partie
+
+Une partie commencée dans Nibbler-NG reçoit `[Site "Nibbler-NG 4.4.0"]` : le nom et la version de l'application, comme les donne Fichier > À propos (`productName` et `version` de `files/src/package.json`). C'est la partie affichée au démarrage, celle de Fichier > Nouvelle partie ou de Fichier > Nouvelle partie 960, une position chargée depuis une FEN, et chaque partie de Jouer > Jouer contre un moteur..., qui commence une nouvelle partie. Lucas Chess écrit de la même façon son nom et sa version, et Lichess l'adresse de ses parties. La norme PGN (section 8.1.1.2) attend dans cette balise le lieu de la partie, et `?` quand il est inconnu.
+
+Une partie chargée depuis un PGN (un fichier, le presse-papiers, Lichess) garde le Site de son fichier, `?` compris. Un fichier sans balise Site reçoit `?` (Lichess n'en écrit pas dans l'export d'une étude, sauf si le chapitre a la sienne). Nibbler-NG n'écrase jamais un Site : une partie enregistrée, puis rouverte dans une version plus récente, garde la version où elle a commencé.
+
+L'enregistrement écrit les sept balises de la norme (Event, Site, Date, Round, White, Black, Result), plus Variant, FEN et SetUp pour une partie qui ne part pas de la position habituelle. Les autres balises d'un fichier chargé, comme WhiteElo ou ECO, ne sont pas réécrites.
 
 ## Corrections de l'export PGN
 

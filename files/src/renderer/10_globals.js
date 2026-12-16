@@ -43,6 +43,7 @@ const images = require("./modules/images");
 const ipcRenderer = require("electron").ipcRenderer;
 const mate_puzzles = require("./modules/mate_puzzles");
 const messages = require("./modules/messages");
+const package_json = require("./package.json");
 const path = require("path");
 const querystring = require("querystring");
 const readline = require("readline");

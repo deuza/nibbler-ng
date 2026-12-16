@@ -44,10 +44,14 @@ function NewRoot(board) {					// Arg is a board (position) object, not a FEN
 
 	// Tags. Only root gets these. Get overwritten by the PGN loader.
 	// Internally, these get kept as HTML-safe, PGN-unsafe.
+	//
+	// Fork: the Site of a game begun in Nibbler-NG is the application and its version, e.g. "Nibbler-NG 4.4.0", as File >
+	// About gives them, and as Lucas Chess does. A game loaded from a PGN keeps the Site of its file, or gets "?" (see
+	// LoadPGNRecord()).
 
 	root.tags = Object.create(null);
 	root.tags.Event = "?";
-	root.tags.Site = "?";
+	root.tags.Site = `${package_json.productName} ${package_json.version}`;
 	root.tags.Date = DateString(new Date());
 	root.tags.Round = "?";
 	root.tags.White = "White";

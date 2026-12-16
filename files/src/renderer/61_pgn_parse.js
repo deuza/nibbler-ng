@@ -225,6 +225,7 @@ function LoadPGNRecord(o) {				// This can throw!
 	if (!root.tags) {
 		root.tags = Object.create(null);
 	}
+	root.tags.Site = "?";			// Fork: the Site that NewRoot() gives is for a game begun in Nibbler-NG, not for a file without one.
 	for (let key of Object.keys(o.tags)) {
 		root.tags[key] = o.tags[key];
 	}
