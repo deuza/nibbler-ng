@@ -264,6 +264,13 @@ function startup() {
 		set_one_enabled(msg ? true : false, "Play", "Mate puzzles", "See the puzzle on Lichess");
 	});
 
+	// Fork: the renderer says whether a game started by Play > Play against an engine... is being played, which enables
+	// Play > Resign.
+
+	electron.ipcMain.on("ack_play_game", (event, msg) => {
+		set_one_enabled(msg ? true : false, "Play", "Resign");
+	});
+
 	electron.ipcMain.on("ack_setoption", (event, msg) => {
 
 		// These are received whenever the renderer actually sends a setoption UCI command.
@@ -4324,6 +4331,13 @@ function menu_build() {
 					label: translate.t("Play against an engine..."),		// Fork: a box asks the engine, its strength and your colour
 					click: () => {
 						win.webContents.send("call", "show_play_box");
+					}
+				},
+				{
+					label: translate.t("Resign"),							// Fork: loses that game, enabled while it is played (ack_play_game)
+					enabled: false,
+					click: () => {
+						win.webContents.send("call", "resign_play_game");
 					}
 				},
 				{

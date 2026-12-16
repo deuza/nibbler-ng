@@ -47,6 +47,7 @@ function NewHub() {
 	hub.play_strength_sent = null;						// Fork: what the engine was last sent of it: {engine, kind, value}.
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
 	hub.play_game_answer_time = 0;						// Fork: when its question was last answered (performance.now()), see the wheel in 99_start.js.
+	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(), for Play > Resign.
 
 	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
 	Object.assign(hub, hub_props);
@@ -499,6 +500,7 @@ let hub_props = {
 		this.draw();
 		this.purge_finished_loaders();
 		this.maybe_save_window_size();
+		this.maybe_send_ack_play_game();				// Fork
 		setTimeout(this.spin.bind(this), config.update_delay);
 	},
 
@@ -1377,7 +1379,7 @@ let hub_props = {
 	// The strength belongs to the game, never to the engine: it is kept in this.play_strength, not in engines.json, and it is
 	// sent to the engine only for the searches of the game, when the engine plays its colour (see sync_play_strength()). Any
 	// other search (analysis, self-play) first takes it back, so that an analysis never comes from a weakened engine. The
-	// game ends when another one is opened (see position_changed()).
+	// game ends when another one is opened (see position_changed()), or when the user resigns it (see resign_play_game()).
 	//
 	// While the game is played, nothing on screen tells what the engine thinks, and what would end the game asks the user
 	// first (see play_game_running()).
@@ -1844,6 +1846,49 @@ let hub_props = {
 			}
 			fn();
 		};
+	},
+
+	resign_play_game: function() {						// Called by the menu: Play > Resign.
+
+		// The user loses the game being played (see play_game_running()), once a question is answered yes. As the PGN
+		// standard has it, the result alone says so: the Result tag of the root, which make_pgn_string() keeps when the main
+		// line does not end in checkmate or a draw, and which ends the moves of the PGN. The game then ends for good, as when
+		// another one is opened (see position_changed()): the engine stops, its analysis shows again, and the strength of the
+		// game is forgotten, so that Play > Play this colour plays at full strength. Nothing else changes: the tree and the
+		// position on the board stay as they are, as after a checkmate.
+
+		if (!this.play_game_running()) {				// The menu item is disabled then (see maybe_send_ack_play_game()), but be safe.
+			return;
+		}
+
+		let ok = confirm(translate.t("Resign the game?"));
+		this.play_game_answer_time = performance.now();		// As for the other question: see the wheel in 99_start.js.
+
+		if (!ok || !this.play_game_running()) {
+			return;
+		}
+
+		let result = config.behaviour === "play_black" ? "0-1" : "1-0";		// The engine plays Black: the user, White, loses.
+
+		this.tree.root.tags.Result = result;
+		this.play_strength = null;
+		this.play_game = false;
+		this.set_behaviour("halt");
+		this.set_special_message(`You resigned: ${result}`, "yellow", 5000);
+	},
+
+	maybe_send_ack_play_game: function() {
+
+		// Called by spin(): tells the main process whether a game of the box is being played, when that changes, which
+		// enables Play > Resign or not. A game is played as long as play_game_running() says so, which depends on the
+		// behaviour, the position and the game, so it is checked here rather than at each of their changes.
+
+		let running = this.play_game_running();
+
+		if (running !== this.play_game_acked) {
+			ipcRenderer.send("ack_play_game", running);
+			this.play_game_acked = running;
+		}
 	},
 
 	sync_play_strength: function() {
