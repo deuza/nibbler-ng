@@ -153,6 +153,15 @@ exports.defaults = {
 	"extra_engines_url": "",	// Fork: address to download the archive of extra engines from, in place of the release of this version. No menu.
 	"mate_puzzles_level": "1",	// Fork: level checked in Play > Mate puzzles: "1" to "4", "5" (mate in 5 or more) or "mystery".
 	"mate_puzzles_url": "",		// Fork: address to download the package of mate puzzles from, in place of the release of this version. No menu.
+	"ai_player_name": "",		// Fork: Play > AI game analysis...: name of the player, saved only if the box is told to remember it.
+	"ai_player_elo": "",		// Fork: and the Elo the player gives, as typed, on the same condition.
+	"ai_remember": true,		// Fork: whether that box remembers the name and the Elo.
+	"ai_language": "",			// Fork: language of the answer, as typed in that box. Empty: the language of the menus.
+	"ai_formal": true,			// Fork: whether the AI is asked to use the formal form of address (vous, Sie), or the informal one.
+	"ai_analyse": true,			// Fork: whether the engine evaluates the whole game before the prompt is made.
+	"ai_limit_unit": "nodes",	// Fork: unit of the limit of that evaluation, for each position: "nodes" or "seconds".
+	"ai_limit_nodes": 1000000,	// Fork: that limit in nodes.
+	"ai_limit_seconds": 1,		// Fork: that limit in seconds.
 
 	"save_enabled": false,
 	"override_piece_directory": null,

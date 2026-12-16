@@ -48,6 +48,12 @@ function NewHub() {
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
 	hub.play_game_answer_time = 0;						// Fork: when its question was last answered (performance.now()), see the wheel in 99_start.js.
 	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(), for Play > Resign.
+	hub.ai_play_record = null;							// Fork: the last game of that box, for Play > AI game analysis...: {root, colour, opponent, elo}.
+	hub.ai_box = null;									// Fork: the choices of the box of Play > AI game analysis..., while it shows.
+	hub.ai_answers = null;								// Fork: what that box was last answered, for the prompt.
+	hub.ai_run = null;									// Fork: the evaluation of the whole game that the box started: {engine, root, limit, by_time, multipv, done}.
+	hub.ai_opening = null;								// Fork: the name of the opening asked of Lichess for that prompt: {root, promise}.
+	hub.ai_last_prompt = "";							// Fork: the last prompt copied, for Copy again.
 
 	hub.looker.add_to_queue(hub.tree.node.board);		// Maybe make initial call to API such as ChessDN.cn...
 	Object.assign(hub, hub_props);
@@ -266,6 +272,9 @@ let hub_props = {
 	set_behaviour_direct: function(s) {
 		this.leela_lock_node = (s === "analysis_locked") ? this.tree.node : null;
 		config.behaviour = s;
+		if (this.ai_run && s !== "auto_analysis") {	// Fork: the evaluation for the AI analysis ends, at the end of the game or not.
+			this.ai_run_end();
+		}
 	},
 
 	toggle_go: function() {
@@ -311,6 +320,9 @@ let hub_props = {
 		if (ok) {
 			this.position_changed(false, false);
 		} else {
+			if (this.ai_run && config.behaviour === "auto_analysis") {
+				this.ai_run.done = true;				// Fork: the whole game is evaluated, the prompt can be made (see ai_run_end()).
+			}
 			this.set_behaviour("halt");
 		}
 	},
@@ -1110,6 +1122,8 @@ let hub_props = {
 
 		if (s.startsWith("id name")) {
 
+			this.engine.id_name = s.slice("id name".length).trim();		// Fork: named in the prompt of the AI analysis.
+
 			// Note that we do need to set the leelaish flag on the engine here (rather than relying on the
 			// autodetection in info.js) so that correct options can be sent.
 
@@ -1208,6 +1222,10 @@ let hub_props = {
 		// Given the current state of the config, what is the node limit?
 		// Note that this value is used as a time limit instead, if engineconfig[this.engine.filepath].limit_by_time is set.
 		// Fork: limit_is_time() says which of the two it is, as a game at a chosen strength has its own limit.
+
+		if (this.ai_run_active()) {
+			return this.ai_run.limit;					// Fork: the limit chosen in the box of the AI analysis, in nodes or ms.
+		}
 
 		if (this.play_strength_active()) {
 			if (this.play_strength.kind === "maia") {
@@ -1360,6 +1378,10 @@ let hub_props = {
 		// by time, whatever Engine > Limit by time instead of nodes says: at any Elo, Stockfish searches all the nodes of its
 		// play limit (10,000,000 for a new engine, 12 seconds a move when tried), and Arasan ignores a limit in nodes.
 		// A Maia network needs a limit of one node.
+
+		if (this.ai_run_active()) {
+			return this.ai_run.by_time;
+		}
 
 		if (this.play_strength_active()) {
 			return this.play_strength.kind === "elo";
@@ -1754,6 +1776,14 @@ let hub_props = {
 
 		this.play_strength = strength;
 		this.play_game = true;
+
+		this.ai_play_record = {						// For Play > AI game analysis..., once the game is over.
+			root: this.tree.root,
+			colour: colour,
+			opponent: this.engine.id_name || path.basename(this.engine.filepath),
+			strength: strength,
+		};
+
 		this.set_behaviour(colour === "w" ? "play_black" : "play_white");
 	},
 
@@ -2046,6 +2076,554 @@ let hub_props = {
 		if (value !== undefined) {
 			this.engine.setoption(name, value);
 		}
+	},
+
+	// ---------------------------------------------------------------------------------------------------------------------
+	// Fork: Play > AI game analysis...
+	//
+	// A finished game becomes a prompt for any AI chat, copied into the clipboard (see 77_ai_analysis.js). A box asks
+	// who the player is, in which language and how the AI should answer, and whether the engine evaluates the whole game
+	// first. If it does, the engine goes through the main line as Analysis > Auto-evaluate line does, from the start of
+	// the game, with the limit chosen in the box and, for an engine that is not of the Lc0 family, one line (MultiPV 1),
+	// which is faster; the MultiPV of the engine comes back afterwards. The prompt is made when the last position is
+	// reached. Meanwhile, if a Lichess API token is set, the opening explorer of Lichess names the opening.
+	//
+	// The name and the Elo of the player are saved in config.json only if the user says so. Nothing is ever sent to an
+	// AI by Nibbler-NG: the user pastes the prompt where they want.
+
+	show_ai_box: function() {							// Called by the menu.
+
+		let root = this.tree.root;
+		let refusal = AiAnalysisRefusal(root);
+
+		if (refusal) {
+			alert(refusal);
+			return;
+		}
+
+		let record = this.ai_play_record && this.ai_play_record.root === root ? this.ai_play_record : null;
+		let colour = record ? record.colour : "";
+
+		if (!colour && typeof config.ai_player_name === "string" && config.ai_player_name) {	// The name saved is a player of a game loaded.
+			let name = config.ai_player_name.toLowerCase();
+			for (let c of ["White", "Black"]) {
+				let tag = UnsafeStringHTML(root.tags[c]);
+				if (typeof tag === "string" && tag.toLowerCase() === name) {
+					colour = c === "White" ? "w" : "b";
+				}
+			}
+		}
+
+		let text = (v) => typeof v === "string" ? v : "";
+
+		this.ai_box = {
+			colour: colour,
+			name: text(config.ai_player_name),
+			elo: text(config.ai_player_elo),
+			language: text(config.ai_language) || this.ai_language_name(),
+			formal: config.ai_formal !== false,
+			question: "",
+			remember: config.ai_remember !== false,
+			analyse: config.ai_analyse !== false,
+			unit: config.ai_limit_unit === "seconds" ? "seconds" : "nodes",
+		};
+
+		this.ai_box.limit = this.ai_limit_text(this.ai_box.unit);
+
+		this.draw_ai_box();
+		this.ai_fetch_lichess_name();
+	},
+
+	ai_limit_text: function(unit) {						// The limit last used in that unit, for the field of the box.
+
+		let n = unit === "seconds" ? config.ai_limit_seconds : config.ai_limit_nodes;
+
+		if (!Number.isSafeInteger(n) || n < 1) {
+			n = unit === "seconds" ? config_io.defaults.ai_limit_seconds : config_io.defaults.ai_limit_nodes;
+		}
+
+		return n.toString();
+	},
+
+	ai_language_name: function() {						// The language of the menus, in English, as the AI is told.
+
+		let names = {
+			"Français": "French", "Español": "Spanish", "Português": "Portuguese", "Deutsch": "German", "Norsk": "Norwegian",
+			"Polski": "Polish", "Türkçe": "Turkish", "Русский": "Russian", "Українська": "Ukrainian", "Беларуская": "Belarusian",
+			"繁體中文": "Traditional Chinese", "简体中文": "Simplified Chinese", "हिंदी": "Hindi", "বাংলা": "Bengali",
+			"فارسی": "Persian", "עברית": "Hebrew", "العربية": "Arabic",
+		};
+
+		return names[config.language] || "English";
+	},
+
+	ai_fetch_lichess_name: function() {
+
+		// With a Lichess API token and no name saved, the name field gets the name of the Lichess account, which is the
+		// name advised: the player is then the same here and on Lichess.
+
+		if (this.ai_box.name || !config.lichess_token || this.lichess_refusal() !== null) {
+			return;
+		}
+
+		this.lichess_busy = true;
+
+		this.lichess_fetch("https://lichess.org/api/account", "application/json", true).then(text => {
+			let account = JSON.parse(text);
+			let input = document.getElementById("ai_name");
+			if (input && input.value.trim() === "" && account && typeof account.username === "string") {
+				input.value = account.username;
+			}
+		}).catch(err => {
+			console.log(err);								// The name is typed instead.
+		}).finally(() => {
+			this.lichess_busy = false;
+		});
+	},
+
+	ai_box_showing: function() {
+		return fullbox.style.display === "block" && document.getElementById("ai_cancel") !== null;
+	},
+
+	ai_box_read: function() {							// The fields of the box, into this.ai_box, before it is drawn again.
+
+		if (!this.ai_box || !this.ai_box_showing()) {
+			return;
+		}
+
+		for (let key of ["name", "elo", "language", "question", "limit"]) {
+			let input = document.getElementById(`ai_${key}`);
+			if (input) {
+				this.ai_box[key] = input.value;
+			}
+		}
+	},
+
+	draw_ai_box: function(message = "", colour = "yellow") {
+
+		// Short lines: the box does not wrap text (white-space: pre) and hides what overflows. A choice shows the one taken
+		// between brackets, the others in blue, to click.
+
+		let b = this.ai_box;
+
+		let choice = (id, label, chosen) => chosen ? `<span class="green">[${label}]</span>` : `<span id="${id}" class="blue">${label}</span>`;
+		let field = (key, cls) => `<input id="ai_${key}" class="ai_input${cls ? " " + cls : ""}" type="text" value="${SafeStringHTML(b[key])}">`;
+
+		let engine;
+
+		if (this.engine.filepath && this.engine.ever_received_readyok) {
+			let name = this.engine.id_name || path.basename(this.engine.filepath);
+			engine = `the engine that runs, ${SafeStringHTML(name)}`;
+		} else {
+			engine = "no engine is running (Engine > Choose engine...)";
+		}
+
+		let divs = [];
+
+		divs.push(`<div class="infoline green">AI analysis of your game</div>`);
+		divs.push(`<div class="infoline">Nibbler-NG writes a prompt for any AI chat, with the game and the figures of the engine.<br>` +
+				  `It goes into the clipboard: paste it into the AI of your choice.</div>`);
+
+		divs.push(`<div class="infoline">Your name:<br>${field("name")}<br><span class="gray">Your Lichess name is the one advised.</span></div>`);
+		divs.push(`<div class="infoline">Your Elo, roughly (optional):<br>${field("elo")}</div>`);
+		divs.push(`<div class="infoline">Your colour: ${choice("ai_colour_w", "White", b.colour === "w")} | ` +
+				  `${choice("ai_colour_b", "Black", b.colour === "b")} | ${choice("ai_colour_n", "Neither, comment both sides", b.colour === "")}</div>`);
+		divs.push(`<div class="infoline">Remember my name and Elo on this computer: ${choice("ai_remember_y", "Yes", b.remember)} | ` +
+				  `${choice("ai_remember_n", "No", !b.remember)}</div>`);
+
+		divs.push(`<div class="infoline">Language of the answer:<br>${field("language")}</div>`);
+		divs.push(`<div class="infoline">The AI speaks to you: ${choice("ai_address_i", "informally (tu, du)", !b.formal)} | ` +
+				  `${choice("ai_address_f", "formally (vous, Sie)", b.formal)}</div>`);
+		divs.push(`<div class="infoline">What do you want to understand? (optional)<br>${field("question", "ai_wide")}</div>`);
+
+		divs.push(`<div class="infoline">Evaluate the whole game first, with ${engine}:<br>` +
+				  `${choice("ai_analyse_y", "Yes", b.analyse)} | ${choice("ai_analyse_n", "No, use the evaluations already there", !b.analyse)}</div>`);
+
+		if (b.analyse) {
+			divs.push(`<div class="infoline">Limit for each position:<br>${field("limit")} ` +
+					  `${choice("ai_unit_nodes", "nodes", b.unit === "nodes")} | ${choice("ai_unit_seconds", "seconds", b.unit === "seconds")}</div>`);
+		}
+
+		divs.push(`<div class="infoline"><span id="ai_go" class="blue">${b.analyse ? "Evaluate, then copy the prompt" : "Copy the prompt"}</span> | ` +
+				  `<span id="ai_cancel" class="red">Cancel</span></div>`);
+		divs.push(`<div id="ai_message" class="infoline">${message ? `<span class="${colour}">${SafeStringHTML(message)}</span>` : "&nbsp;"}</div>`);
+
+		fullbox_content.innerHTML = divs.join("");
+		this.show_fullbox();
+
+		for (let input of document.querySelectorAll(".ai_input")) {
+			input.addEventListener("keydown", (event) => {
+				if (event.key === "Enter") {
+					this.apply_ai_box();
+				}
+			});
+		}
+	},
+
+	ai_box_choose: function(what, value) {				// A click on a choice of the box.
+
+		if (!this.ai_box) {
+			return;
+		}
+
+		this.ai_box_read();
+
+		let b = this.ai_box;
+
+		switch (what) {
+		case "colour":
+			b.colour = value === "w" || value === "b" ? value : "";
+			break;
+		case "remember":
+			b.remember = value === "y";
+			break;
+		case "address":
+			b.formal = value === "f";
+			break;
+		case "analyse":
+			b.analyse = value === "y";
+			break;
+		case "unit":
+			if (b.unit !== value) {								// The limit of the other unit, as last used.
+				b.unit = value === "seconds" ? "seconds" : "nodes";
+				b.limit = this.ai_limit_text(b.unit);
+			}
+			break;
+		}
+
+		this.draw_ai_box();
+	},
+
+	apply_ai_box: function() {
+
+		if (!this.ai_box) {
+			return;
+		}
+
+		this.ai_box_read();
+
+		let b = this.ai_box;
+		let root = this.tree.root;
+
+		let refusal = AiAnalysisRefusal(root);				// The game may have changed since the box opened, but be safe.
+		if (refusal) {
+			this.draw_ai_box(refusal, "red");
+			return;
+		}
+
+		let limit = null;
+
+		if (b.analyse) {
+
+			let s = b.limit.trim().replace(/[ ,_]/g, "");
+			let n = /^[0-9]+$/.test(s) ? parseInt(s, 10) : NaN;
+
+			if (!Number.isSafeInteger(n) || n < 1 || (b.unit === "seconds" && n > 3600)) {
+				this.draw_ai_box(b.unit === "seconds" ? "Please enter a whole number of seconds, from 1 to 3600." :
+														"Please enter a whole number of nodes, 1 or more.", "red");
+				return;
+			}
+
+			if (!this.engine.filepath || !this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
+				this.draw_ai_box("No engine is ready. Choose one with Engine > Choose engine..., or answer No.", "red");
+				return;
+			}
+
+			// An engine of the Lc0 family keeps its many lines and, without a GPU, takes minutes a position at the
+			// default limit: the evaluation is for Stockfish and the like.
+
+			if (this.engine.leelaish) {
+				this.draw_ai_box("Lc0 is too slow for this. Load Stockfish (Engine > Choose known engine...), or answer No.", "red");
+				return;
+			}
+
+			limit = n;
+		}
+
+		// What the box remembers. The name and the Elo only if the user says so, and they are forgotten otherwise.
+
+		config.ai_language = b.language.trim();
+		config.ai_formal = b.formal;
+		config.ai_analyse = b.analyse;
+		config.ai_remember = b.remember;
+
+		if (b.analyse) {
+			config.ai_limit_unit = b.unit;
+			if (b.unit === "seconds") {
+				config.ai_limit_seconds = limit;
+			} else {
+				config.ai_limit_nodes = limit;
+			}
+		}
+
+		config.ai_player_name = b.remember ? b.name.trim() : "";
+		config.ai_player_elo = b.remember ? b.elo.trim() : "";
+		this.save_config();
+
+		let record = this.ai_play_record && this.ai_play_record.root === root ? this.ai_play_record : null;
+
+		this.ai_answers = {
+			root: root,
+			side: b.colour,
+			name: b.name.trim(),
+			elo: b.elo.trim(),
+			language: b.language.trim() || "English",
+			formal: b.formal,
+			question: b.question.trim(),
+			record: record,
+		};
+
+		this.ai_box = null;
+		this.hide_fullbox();
+
+		this.ai_start_opening(root);
+
+		if (!b.analyse) {
+			this.ai_finish(null);
+			return;
+		}
+
+		// The run: from the start of the game, as Analysis > Auto-evaluate line does from the position on screen.
+
+		if (this.tree.goto_root()) {
+			this.position_changed(false, true);
+		}
+
+		let multipv = !this.engine.leelaish && this.engine.known("MultiPV");
+
+		this.ai_run = {
+			engine: this.engine,
+			root: root,
+			limit: b.unit === "seconds" ? limit * 1000 : limit,
+			by_time: b.unit === "seconds",
+			text: b.unit === "seconds" ? `${limit} second${limit === 1 ? "" : "s"}` : `${limit} node${limit === 1 ? "" : "s"}`,
+			name: this.engine.id_name || path.basename(this.engine.filepath),
+			multipv: multipv,
+			done: false,
+		};
+
+		if (multipv) {
+			this.engine.setoption("MultiPV", 1);
+		}
+
+		this.set_special_message("Evaluating the game for the AI analysis...", "blue", 5000);
+		this.set_behaviour("auto_analysis");
+	},
+
+	ai_run_active: function() {						// Whether the search to come is one of the run.
+		return this.ai_run !== null && this.ai_run.engine === this.engine && config.behaviour === "auto_analysis";
+	},
+
+	ai_run_end: function() {
+
+		// Called by set_behaviour_direct() when the run leaves Auto-evaluate line: at the end of the game (done), or because
+		// the user stopped it or did something else. The MultiPV of the engine comes back, if it is still the same engine.
+
+		let run = this.ai_run;
+		this.ai_run = null;
+
+		if (run.multipv && run.engine === this.engine) {
+			this.restore_engine_option("MultiPV", 1);
+		}
+
+		if (run.done && this.tree.root === run.root) {
+			this.ai_finish(run);
+		} else {
+			this.set_special_message("AI analysis stopped: no prompt was copied.", "yellow", 5000);
+		}
+	},
+
+	ai_start_opening: function(root) {
+
+		// The name of the opening, asked of the masters database of the Lichess opening explorer, which needs an API token:
+		// the position after each move of the game in turn, one request a second, until the database has no game of the
+		// position. The last name given is that of the opening. Not asked for a game whose tags name its opening already
+		// (Lichess writes it in the PGN of its games).
+
+		this.ai_opening = null;
+
+		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?") || this.lichess_refusal() !== null) {
+			return;
+		}
+
+		let nodes = AiAnalysisMainLine(root);
+		let pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+		this.lichess_busy = true;
+
+		let promise = (async () => {
+
+			let found = null;
+
+			for (let i = 1; i < nodes.length && i <= 40; i++) {
+
+				if (i > 1) {
+					await pause(1000);
+				}
+
+				if (this.tree.root !== root) {
+					break;
+				}
+
+				let fen = ReplaceAll(nodes[i].board.fen(true, true), " ", "%20");
+				let o = JSON.parse(await this.lichess_fetch(`https://explorer.lichess.org/masters?topGames=0&fen=${fen}`, "application/json", true));
+
+				if (o.opening && typeof o.opening.name === "string") {
+					found = {
+						eco: typeof o.opening.eco === "string" ? o.opening.eco : "",
+						name: o.opening.name,
+						after: AiAnalysisMoveLabel(nodes[i - 1].board, nodes[i].move),
+					};
+				}
+
+				if ((o.white || 0) + (o.draws || 0) + (o.black || 0) === 0) {
+					break;
+				}
+			}
+
+			return found;
+
+		})().catch(err => {
+			console.log(err);
+			return {error: err.message};
+		}).finally(() => {
+			this.lichess_busy = false;
+		});
+
+		this.ai_opening = {root, promise};
+	},
+
+	ai_finish: function(run) {
+
+		// Makes the prompt and copies it into the clipboard, once Lichess has named the opening, if it was asked.
+
+		let answers = this.ai_answers;
+
+		if (!answers || answers.root !== this.tree.root) {
+			return;
+		}
+
+		let waiting = this.ai_opening && this.ai_opening.root === answers.root ? this.ai_opening.promise : Promise.resolve(null);
+
+		if (this.ai_opening && this.ai_opening.root === answers.root) {
+			this.set_special_message("Asking Lichess for the name of the opening...", "blue", Infinity);
+		}
+
+		waiting.then(opening => {
+
+			this.set_special_message("");
+
+			if (answers.root !== this.tree.root) {
+				return;
+			}
+
+			let template;
+
+			try {
+				template = fs.readFileSync(AI_ANALYSIS_TEMPLATE, "utf8");
+			} catch (err) {
+				alert(`Could not read ${AI_ANALYSIS_TEMPLATE}: ${err.message}`);
+				return;
+			}
+
+			let record = answers.record;
+			let opponent = "";
+			let opponent_engine = "";
+			let opponent_elo = "";
+
+			if (record && answers.side === record.colour) {
+				let st = record.strength;
+				opponent_engine = record.opponent;
+				if (st && st.kind === "elo") {
+					opponent = `the engine ${record.opponent}, set by Nibbler-NG to play at about ${st.value} Elo (UCI_Elo)`;
+					opponent_engine = `${record.opponent}, ${st.value} Elo`;
+					opponent_elo = st.value.toString();
+				} else if (st && st.kind === "maia") {
+					opponent = `the Maia network ${st.value}, played by ${record.opponent}: it plays like Lichess players ` +
+							   `rated about ${st.value}, without searching`;
+					opponent_engine = `Maia ${st.value}`;
+					opponent_elo = st.value.toString();
+				} else {
+					opponent = `the engine ${record.opponent}, at full strength`;
+				}
+			}
+
+			let engine_name = "";
+			let engine_line = "";
+
+			if (run) {
+				engine_name = `${run.name} at ${run.text} per position${run.multipv ? ", one line (MultiPV 1)" : ""}`;
+				engine_line = `Engine: ${run.name}, ${run.text} per position${run.multipv ? ", one line (MultiPV 1)" : ""}.`;
+			} else {
+				engine_name = "the evaluations already in Nibbler-NG, whose depth may vary from move to move";
+				engine_line = "Engine: the evaluations already in Nibbler-NG; their depth may vary from move to move.";
+			}
+
+			let result = AiAnalysisPrompt({
+				root: answers.root,
+				side: answers.side,
+				name: answers.name,
+				elo: answers.elo,
+				language: answers.language,
+				formal: answers.formal,
+				question: answers.question,
+				opponent: opponent,
+				opponent_engine: opponent_engine,
+				opponent_elo: opponent_elo,
+				played_here: record !== null,
+				engine_name: engine_name,
+				engine_line: engine_line,
+				opening: opening && opening.name ? opening : null,
+				book: this.book,
+				template: template,
+			});
+
+			this.ai_last_prompt = result.text;
+			clipboard_write(result.text);
+			this.show_ai_done_box(result.data, opening);
+		});
+	},
+
+	show_ai_done_box: function(data, opening) {
+
+		let divs = [];
+
+		divs.push(`<div class="infoline green">AI analysis of your game</div>`);
+		divs.push(`<div class="infoline">The prompt is in the clipboard: paste it into the AI chat of your choice.<br>` +
+				  `${this.ai_last_prompt.length} characters, the game and the figures of the engine included.</div>`);
+		divs.push(`<div class="infoline">Moves evaluated: ${data.plies_evaluated} of ${data.plies}.</div>`);
+
+		if (this.ai_answers && this.ai_answers.side) {
+			let weak = data.weak_of_player;
+			// The box does not wrap: a few moves a line, none cut in two.
+			let lines = [];
+			let line = "Your weak moves:";
+			if (weak.length === 0) {
+				line += " none";
+			}
+			weak.forEach((w, i) => {
+				let item = " " + w + (i < weak.length - 1 ? "," : "");
+				if (line.length + item.length > 60 && line.trim() !== "Your weak moves:") {
+					lines.push(line);
+					line = "   ";
+				}
+				line += item;
+			});
+			lines.push(line + ".");
+			divs.push(`<div class="infoline">${lines.map(l => SafeStringHTML(l)).join("<br>")}</div>`);
+		}
+
+		if (opening && opening.name) {
+			divs.push(`<div class="infoline">Opening, named by Lichess: ${SafeStringHTML(opening.eco)} ${SafeStringHTML(opening.name)}.</div>`);
+		} else if (opening && opening.error) {
+			divs.push(`<div class="infoline yellow">The opening was not named: ${SafeStringHTML(opening.error)}</div>`);
+		}
+
+		divs.push(`<div class="infoline">An AI can still be wrong: check what it says on the board.</div>`);
+		divs.push(`<div class="infoline"><span id="ai_copy_again" class="blue">Copy again</span> | <span id="ai_close" class="blue">Close</span></div>`);
+
+		fullbox_content.innerHTML = divs.join("");
+		this.show_fullbox();
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -4051,6 +4629,39 @@ let hub_props = {
 			let filepath = this.play_engine_choices[n];					// The array is remade every time the box is drawn
 			if (filepath && event.button !== 2) {
 				this.play_box_switch_engine(filepath, false);
+			}
+			return;
+		}
+
+		// Fork: the boxes of Play > AI game analysis...
+
+		for (let what of ["colour", "remember", "address", "analyse", "unit"]) {
+			let value = EventPathString(event, `ai_${what}_`);
+			if (value !== null) {
+				if (event.button !== 2) {
+					this.ai_box_choose(what, value);
+				}
+				return;
+			}
+		}
+
+		if (EventPathString(event, "ai_go") !== null) {
+			if (event.button !== 2) {
+				this.apply_ai_box();
+			}
+			return;
+		}
+
+		if (EventPathString(event, "ai_cancel") !== null || EventPathString(event, "ai_close") !== null) {
+			this.ai_box = null;
+			this.hide_fullbox();
+			return;
+		}
+
+		if (EventPathString(event, "ai_copy_again") !== null) {
+			if (event.button !== 2 && this.ai_last_prompt) {
+				clipboard_write(this.ai_last_prompt);
+				this.set_special_message("Prompt copied again.", "blue", 3000);
 			}
 			return;
 		}

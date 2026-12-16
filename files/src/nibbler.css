@@ -265,6 +265,26 @@ input[type=text]:focus {
 	width: 12em;
 }
 
+.ai_input {
+	background: #101010;
+	border: 1px solid #444444;
+	box-sizing: border-box;
+	color: #dddddd;
+	font-family: inherit;
+	font-size: inherit;
+	max-width: 100%;
+	width: 16em;
+}
+
+.ai_input:focus {
+	border-color: #444444;
+	outline: none;
+}
+
+.ai_wide {
+	width: 100%;
+}
+
 td {
 	background-color: transparent;
 	background-size: contain;
