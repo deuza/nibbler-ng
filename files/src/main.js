@@ -4341,6 +4341,12 @@ function menu_build() {
 					}
 				},
 				{
+					label: translate.t("AI game analysis..."),	// Fork: a prompt for any AI chat, once the game is over (see show_ai_box())
+					click: () => {
+						win.webContents.send("call", "show_ai_box");
+					}
+				},
+				{
 					type: "separator"
 				},
 				{

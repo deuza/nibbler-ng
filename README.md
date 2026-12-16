@@ -35,6 +35,7 @@ This README explains how to install and use Nibbler-NG. Its engines, those that 
   * [What Nibbler-NG can do](#what-nibbler-ng-can-do)
   * [Play against an engine](#play-against-an-engine)
   * [Mate puzzles](#mate-puzzles)
+  * [AI game analysis](#ai-game-analysis)
   * [Tips](#tips)
 * [To download yourself](#to-download-yourself)
   * [Other opening books](#other-opening-books)
@@ -130,7 +131,7 @@ The menu names below are those of the English menus, which are the default.
 * **Automatic analysis.** Analysis > Auto-evaluate line (F12) evaluates the current position, then moves to the next one, up to the end of the line. Analysis > Auto-evaluate line, backwards (Shift+F12) goes the other way. Each position gets the limit of Engine > Limit - auto-eval / play.
 * **The choices of the engine.** Tree > Play engine choice plays its first to fourth choice (F1 to F4). Analysis > PV clicks sets what a click on a line of the infobox does: nothing, going to its position, or adding it to the game as a variation.
 * **Games and variations.** PGN files, PGN or FEN from the clipboard, variations of any depth, and Chess960 (File > New 960 game, if the engine supports it). The Tree menu returns to the main line (Ctrl/Cmd+R), promotes a variation to the main line (Ctrl/Cmd+L) or by one level (Ctrl/Cmd+Up), and deletes the current move with what follows it (Ctrl/Cmd+Backspace) or the other lines. The list of a file of several games shows them by pages of 100. A saved game keeps the evaluations of the engine (`[%eval]`), which come back onto the graph and the evaluation bar when you open it again.
-* **Playing.** Play > Play against an engine... starts a new game against the engine, at the strength you choose: an Elo for Stockfish and the other engines that have this setting, and for Maia, which Lc0 plays (see "Play against an engine"). Play > Resign, just under it, gives that game up. Play > Play this colour (F9) and Play > Start self-play (F11) start from any position. With Lc0, Play > Temperature and Play > Temp Decay Moves make its moves less predictable, at some cost to their quality, without changing the analysis. Play > Mate puzzles gives mate puzzles taken from Lichess, from mate in 1 to mate in 5 or more, or at a level kept secret (see "Mate puzzles").
+* **Playing.** Play > Play against an engine... starts a new game against the engine, at the strength you choose: an Elo for Stockfish and the other engines that have this setting, and for Maia, which Lc0 plays (see "Play against an engine"). Play > Resign, just under it, gives that game up. Play > Play this colour (F9) and Play > Start self-play (F11) start from any position. With Lc0, Play > Temperature and Play > Temp Decay Moves make its moves less predictable, at some cost to their quality, without changing the analysis. Play > Mate puzzles gives mate puzzles taken from Lichess, from mate in 1 to mate in 5 or more, or at a level kept secret (see "Mate puzzles"). Play > AI game analysis... turns a finished game into a prompt to paste into an AI chat (see "AI game analysis").
 * **Engines.** Lc0 and Stockfish come with Nibbler-NG (see [Engines included](ENGINES.md#engines-included) in ENGINES.md), and any UCI engine works: Engine > Choose engine..., then its executable. Nibbler-NG asks for the node limit of each new engine (see "Safe defaults"). Engine > Choose known engine... switches between those you have used, each with its own settings (see [Setting up an engine](ENGINES.md#setting-up-an-engine) in ENGINES.md). For Lc0, choose its network in Engine > Weights, unless Lc0 already finds one by itself. Engine > Custom scripts sends commands of your own to the engine, and Engine > Restart engine restarts it.
 * **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once). The opening book of GNU Chess comes with Nibbler-NG (see "Opening book included"), and Play > Use Polyglot book... and Play > Use PGN book... load others, up to Play > Book depth limit, with the arrows of Display > Book frequency arrows. Play > Reload book at startup loads the last book again at each start.
 * **Display.** Display > Flip board (Ctrl/Cmd+F), the coordinates of the board (Display > Coordinates), the type of the arrows (Display > Arrowhead type, F5 to F8) and the moves that get one (Display > Arrow filter (Lc0) and Display > Arrow filter (others)), only the arrows of the piece you click (Display > Piece-click spotlight), the move actually played (Display > Always show actual move (if known)), your own pieces (Display > Pieces > Choose pieces folder...: SVG or PNG files named like `Q.png` for a white queen and `_Q.png` for a black one) and your own background (Display > Background > Choose background image...).
@@ -205,6 +206,29 @@ Good to know:
 * **Nothing kept.** Nibbler-NG keeps no history and no score of your puzzles: no file is written as you play them.
 * **A new version of Nibbler-NG.** Each release comes with the puzzle database of Lichess of the time. The puzzles installed keep working after an update. To get the new ones, install the database again: the box says which database you have.
 * **More details**, on the database, the download and its checks, and how the puzzles are drawn: [Mate puzzles](TECHNICAL.md#mate-puzzles) in TECHNICAL.md.
+
+### AI game analysis
+
+Play > AI game analysis... turns a finished game into a prompt for an AI chat, such as ChatGPT, Claude, Copilot, Gemini or Le Chat: instructions written for a chess coach, then the game in PGN, then the figures of the engine for each move. Nibbler-NG copies the prompt into the clipboard, and you paste it into the AI of your choice. Nibbler-NG itself sends nothing to any AI.
+
+1. **A finished game.** The game must end in checkmate or a draw, or have a result: a game that you resigned (Play > Resign), or a PGN that gives one, such as a game from Lichess. A game that starts from a position set up (a FEN, a puzzle, Chess960) is refused too. Otherwise a message says why.
+2. **The box.** It asks, in English like the other boxes:
+   * your name and your Elo, roughly, both optional. Your Lichess name is the one advised: with a Lichess API token, the field already has the name of your account.
+   * your colour: White, Black, or Neither, to have both sides commented on. After a game of Play > Play against an engine..., your colour is already chosen, and so it is when the name saved is one of the players of the game.
+   * whether Nibbler-NG remembers your name and Elo on this computer, Yes at first. No forgets them.
+   * the language of the answer, at first that of the menus, and whether the AI speaks to you informally (tu, du) or formally (vous, Sie).
+   * a question of yours, optional, which the AI answers at the end.
+   * whether the engine that runs evaluates the whole game first, and its limit for each position: 1,000,000 nodes at first, or a number of seconds.
+3. **The evaluation.** With Yes, Nibbler-NG goes back to the start of the game and evaluates each position, as Analysis > Auto-evaluate line does. Stockfish and the like then search one line only (MultiPV 1), which is faster, and get your MultiPV back afterwards. Lc0 and the engines of its family are refused here, too slow without a GPU: load Stockfish first, or answer No. Analysis > Halt, or any move through the game, stops the evaluation, and nothing is copied. With No, the prompt uses the evaluations already there, those of an earlier analysis or the `[%eval]` of a PGN.
+4. **The prompt.** A last box says that the prompt is in the clipboard, how many moves were evaluated, and which of your moves are weak. Copy again copies it again.
+
+Good to know:
+
+* **What the prompt holds.** For each move: its evaluation, whether it is an inaccuracy, a mistake or a blunder and what it lost, whether the reply punished it, the better line of the engine and the position (FEN) before it, and whether it was in the opening book. Then the castlings, when the queens left the board, when the endgame began, and from which move the winner kept a decisive advantage. The more facts the AI gets, the less it makes up.
+* **The name of the opening.** With a Lichess API token, Nibbler-NG asks the opening explorer of Lichess for it, one position a second, during the evaluation. Without a token, the AI is told to describe the first moves rather than invent a name. A game from Lichess has its opening in its PGN already.
+* **No clock.** A game played in Nibbler-NG has no clock, and the prompt says so. For a game from Lichess, the time control is given, but not the clock of each move.
+* **An AI can still be wrong.** Check what it says on the board. The prompt asks it to use only the figures of the engine and to check its PGN, but each AI follows this more or less well.
+* **More details**, on the figures, the thresholds and what is asked of Lichess: [AI game analysis](TECHNICAL.md#ai-game-analysis) in TECHNICAL.md.
 
 ### Tips
 
