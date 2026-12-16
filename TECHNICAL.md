@@ -29,6 +29,12 @@ This document completes the [README](README.md) of Nibbler-NG with its technical
 * [Installation scripts](#installation-scripts)
 * [Verifying a release](#verifying-a-release)
 * [Build it yourself](#build-it-yourself)
+  * [1. The tools](#1-the-tools)
+  * [2. The sources](#2-the-sources)
+  * [3. The engines](#3-the-engines)
+  * [4. The file of Lichess](#4-the-file-of-lichess)
+  * [5. The build](#5-the-build)
+  * [6. The comparison](#6-the-comparison)
 * [Running from the sources](#running-from-the-sources)
 * [Testing a change](#testing-a-change)
 
@@ -423,12 +429,25 @@ Without a key of your own, the warning stays. Once the fingerprint has been chec
 
 You don't have to take the archives on trust either: you can build them yourself, from the signed tag, and compare.
 
+### 1. The tools
+
+The archives are built by the script `files/scripts/release.sh`.
+
+The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar`, `gzip` and `zstd` (for the package of mate puzzles), plus `find`, `sort`, `touch` (GNU coreutils, for `touch -d @SECONDS`), `chmod`, `awk` and `sed`. It is written for a POSIX shell and has been tested on Debian.
+
+On Debian or Ubuntu, as root, this command installs those that are missing, along with `gpg`, which `git verify-tag` uses at step 2. The others come with any installation:
+
+```bash
+apt install git curl gnupg python3 zip zstd
+```
+
+### 2. The sources
+
 ```bash
 git clone https://github.com/deuza/nibbler-ng.git
 cd nibbler-ng
 git verify-tag v4.2.0
 git checkout v4.2.0
-sh files/scripts/release.sh
 ```
 
 `git verify-tag` checks the signature of the tag against the keys of your gpg keyring, so the maintainer's key must be there first. If gpg answers `No public key`, get the key with the first command of "Verifying a release", or from a keyserver:
@@ -439,6 +458,8 @@ gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91A
 
 Then run `git verify-tag v4.2.0` again. It must report a good signature from `root@deuza.net`. If it shows a `Primary key fingerprint` line, that line must be the fingerprint given above. As with `gpg --verify`, it also shows the warning about certification, for the same reason.
 
+### 3. The engines
+
 If the release comes with engines, that is if its `files/scripts/engines.lock` lists some, place their official archives in `files/scripts/engines_zipped` before running `release.sh`, which checks them but never downloads them. The same goes for the extra engines, some of which are published as a bare executable. From the root of the clone:
 
 ```bash
@@ -446,6 +467,8 @@ mkdir -p files/scripts/engines_zipped
 awk '$1 == "archive" || $1 == "file" { print $5 }' files/scripts/engines.lock |
 	(cd files/scripts/engines_zipped && xargs -n 1 curl -fLO)
 ```
+
+### 4. The file of Lichess
 
 The same goes for the file of Lichess that the package of mate puzzles is made from, named by `files/src/mate_puzzles.json` (see [Mate puzzles](#mate-puzzles)):
 
@@ -455,6 +478,16 @@ curl -fL -o files/scripts/puzzles_zipped/lichess_db_puzzle.csv.zst https://datab
 ```
 
 Lichess serves only the latest version of that file. Once it has replaced the one of the release, `release.sh` refuses the new one, whose SHA256 differs: `SKIP_MATE_PUZZLES=1 sh files/scripts/release.sh` then builds the four other files, which are the same, without the package of mate puzzles.
+
+For a release with newer puzzles, see "A new database" in [Mate puzzles](#mate-puzzles).
+
+### 5. The build
+
+From the root of the clone:
+
+```bash
+sh files/scripts/release.sh
+```
 
 `files/scripts/release.sh` then:
 
@@ -467,6 +500,16 @@ Lichess serves only the latest version of that file. Once it has replaced the on
 
 At the top of each archive of Nibbler-NG, next to the executable, `builder.py` puts the licence of Nibbler-NG, `LICENSE.md` (GPL v3), and its documentation: `README.md`, `ENGINES.md`, `TECHNICAL.md`, their French versions and `CHANGELOG.md`, the same files as in the repository. The screenshots that the README and ENGINES show come with them, in `files/misc/screenshots`, where these documents look for them. The licence of Electron (MIT), which its archive names `LICENSE`, is renamed `LICENSE.electron.txt`, as electron-builder does, so that it does not pass for that of Nibbler-NG. Next to it, `LICENSES.chromium.html` gives the licences of Chromium and of the libraries it uses.
 
+### 6. The comparison
+
+Download the `SHA256SUMS` of the release from its page, and check your archives against it:
+
+```bash
+(cd files/scripts/dist && sha256sum -c --ignore-missing /path/to/the/downloaded/SHA256SUMS)
+```
+
+Each of your archives must report `OK`.
+
 Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are identical to the published ones, byte for byte, so the two `SHA256SUMS` files are identical too. If your versions of these tools give a different archive, compare the contents instead, which must be identical whatever the tools:
 
 ```bash
@@ -477,8 +520,6 @@ diff -r published mine && echo "Identical contents"
 ```
 
 One file then differs, `engines/extra.json`, since it holds the SHA256 of your own archive of extra engines: compare the contents of the two archives of extra engines in the same way.
-
-The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar`, `gzip` and `zstd` (for the package of mate puzzles), plus `find`, `sort`, `touch` (GNU coreutils, for `touch -d @SECONDS`), `chmod`, `awk` and `sed`. It is written for a POSIX shell and has been tested on Debian.
 
 ## Running from the sources
 
