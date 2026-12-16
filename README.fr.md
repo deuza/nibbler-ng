@@ -137,6 +137,9 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 * **Tailles.** Le menu Tailles règle l'échiquier (de 416 à 1280 pixels), les polices de l'infobox et de la liste des coups, les flèches et le graphique (0 le masque). Des valeurs plus fines se règlent dans `config.json` (voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages)).
 * **Lichess et données en ligne.** Fichier > Charger mes parties Lichess charge vos parties, vos études et vos problèmes Lichess, Fichier > Charger une partie Lichess du presse-papiers une seule partie à partir de son adresse, et Fichier > Charger le problème du jour Lichess le problème du jour de Lichess, avec la partie dont il est tiré : Nibbler-NG juge vos coups comme Lichess, sans moteur jusqu'à la fin, et Fichier > Afficher la solution du problème donne la solution (voir "Lichess"). Affichage > API en ligne ajoute à chaque coup de l'infobox une ligne tirée d'une base en ligne : l'évaluation de ChessDB.cn, comme `API: +0.35`, ou les résultats de l'explorateur d'ouvertures de Lichess, pour les parties des maîtres ou de tous ses joueurs. Les coups que le moteur n'a pas encore examinés sont classés selon ces données. Les recherches s'arrêtent après le coup 25, sauf si Affichage > Autoriser API après coup 25 est coché.
 * **Langues.** Le menu Langue (Language en anglais) propose 18 langues. Dans chacune, tous les menus sont traduits. Les messages et les boîtes sont en anglais dans toutes les langues, sauf le message qui suit un changement de langue et la question avant de quitter une partie contre un moteur.
+
+  ![Le menu Jouer en allemand (Partie), ouvert sur Problèmes de mat (Mattaufgaben)](files/misc/screenshots/menu-mate-puzzles-de.png)
+
 * **Mises à jour.** Au démarrage, Nibbler-NG demande à GitHub si une nouvelle version est sortie, et propose alors d'ouvrir sa page (voir "Recherche d'une nouvelle version"). Il ne télécharge et n'installe jamais rien de lui-même : il ne télécharge que les moteurs en plus et les problèmes de mat, quand vous les demandez (voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md, et "Problèmes de mat").
 * **Réglages.** Vos choix sont conservés d'un démarrage à l'autre. Dev > Afficher config.json et Dev > Afficher engines.json ouvrent le dossier où ils sont enregistrés, décrit dans [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages).
 * **Journaux.** Dev > Afficher journal erreurs affiche les messages du moteur et de Nibbler-NG. Dev > Journalisation > Utiliser fichier journal... écrit les échanges avec le moteur dans un fichier.
@@ -175,9 +178,22 @@ Jouer > Jouer contre un moteur... ouvre une boîte qui demande trois choses, pui
 Jouer > Problèmes de mat vous donne des positions où vous avez un mat à trouver : les problèmes de la base de problèmes de Lichess qui finissent par un mat, près de deux millions, tirés de parties jouées sur Lichess, du mat en 1 au mat en 5 ou plus.
 
 1. **Installer la base, une fois.** Jouer > Problèmes de mat > Installer la base des problèmes... ouvre une boîte qui dit ce qu'elle téléchargerait, d'où, et dans quel dossier : environ 70 Mo, depuis la release de votre version de Nibbler-NG, sur GitHub, dans son dossier de réglages, où la base occupe environ 160 Mo. Rien n'est téléchargé avant que vous cliquiez sur Download and install. D'ici là, Nouveau problème et les niveaux sont grisés. Cela marche sous Windows, Linux et macOS, avec ou sans moteur.
+
+   ![La boîte de Jouer > Problèmes de mat > Installer la base des problèmes..., avant le téléchargement](files/misc/screenshots/fr/mate-install-box.png)
+
+   ![La même boîte une fois la base installée](files/misc/screenshots/fr/mate-install-done.png)
+
 2. **Choisir un niveau.** Cochez Mat en 1, Mat en 2, Mat en 3, Mat en 4, Mat en 5 ou plus, ou Niveau mystère. Mat en 1 est coché au départ, et Nibbler-NG garde votre choix.
+
+   ![Jouer > Problèmes de mat, avec Mat en 2 coché](files/misc/screenshots/fr/menu-mate-puzzles.png)
+
 3. **Nouveau problème.** Jouer > Problèmes de mat > Nouveau problème charge un problème de ce niveau, tiré au hasard. La partie commence juste avant le dernier coup de votre adversaire, qui vient en premier dans la liste des coups : l'échiquier s'ouvre après lui, tourné de votre côté, et c'est à vous de jouer. La barre d'état donne le niveau et le camp qui a le trait, par exemple "Mate in 2, White to play.". Nouveau problème, de nouveau, en tire un autre.
+
+   ![Un mat en 2 : les Noirs jouent, après le dernier coup de l'adversaire](files/misc/screenshots/fr/mate-puzzle.png)
+
 4. **Trouver le mat.** Jouez vos coups sur l'échiquier, comme pour le problème du jour (voir "Charger le problème du jour Lichess") : un bon coup reçoit "Correct, keep going." et la réponse de votre adversaire, un mauvais coup reçoit "Not the move, try again." et il est repris, et le mat reçoit "Puzzle solved!". Tout coup qui fait mat résout le problème, même si ce n'est pas celui de Lichess. Comme sur Lichess, aucun moteur ne vous aide jusqu'à la fin.
+
+   ![Le même problème, résolu en deux coups](files/misc/screenshots/fr/mate-puzzle-solved.png)
 
 À savoir :
 
@@ -351,6 +367,6 @@ Les problèmes de mat viennent de la [base de problèmes de Lichess](https://dat
 
 Les pièces viennent de Lichess ([lichess.org](https://lichess.org)). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 
-Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.2.0, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858, d'autres parties célèbres jouées de 1851 à 1925, et un problème du jour de Lichess.
+Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.2.0, ou 4.3.0 pour celles du menu Jouer et des problèmes de mat, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858, d'autres parties célèbres jouées de 1851 à 1925, un problème du jour de Lichess, et un problème de mat de sa base de problèmes.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>

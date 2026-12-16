@@ -137,6 +137,9 @@ The menu names below are those of the English menus, which are the default.
 * **Sizes.** The Sizes menu sets the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
 * **Lichess and online data.** File > Load my Lichess games loads your Lichess games, studies and puzzles, File > Load Lichess game from clipboard a single game from its address, and File > Load Lichess puzzle of the day the puzzle of the day of Lichess, with the game it comes from: Nibbler-NG judges your moves as Lichess does, with no engine until the end, and File > Show puzzle solution gives the solution (see "Lichess"). Display > Online API adds to each move of the infobox a line from an online database: the evaluation of ChessDB.cn, such as `API: +0.35`, or the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop after move 25, unless Display > Allow API after move 25 is ticked.
 * **Languages.** The Language menu offers 18 languages. In each of them, all the menus are translated. The messages and boxes are in English in every language, except the message that follows a change of language and the question before leaving a game against an engine.
+
+  ![The Play menu in German (Partie), open on Mate puzzles (Mattaufgaben)](files/misc/screenshots/menu-mate-puzzles-de.png)
+
 * **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself: it only downloads the extra engines and the mate puzzles, when you ask for them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md, and "Mate puzzles").
 * **Settings.** Your choices are kept from one start to the next. Dev > Show config.json and Dev > Show engines.json open the folder where they are saved, described in [Settings files](TECHNICAL.md#settings-files).
 * **Logs.** Dev > Show error log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file.
@@ -175,9 +178,22 @@ Good to know:
 Play > Mate puzzles gives you positions where you have a mate to find: the puzzles of the puzzle database of Lichess that end in a mate, nearly two million, taken from games played on Lichess, from mate in 1 to mate in 5 or more.
 
 1. **Install the database, once.** Play > Mate puzzles > Install the puzzle database... opens a box that says what it would download, from where, and into which folder: about 70 MB, from the release of your version of Nibbler-NG, on GitHub, into its settings folder, where the database takes about 160 MB. Nothing is downloaded before you click Download and install. Until then, New puzzle and the levels are greyed. It works on Windows, Linux and macOS, with or without an engine.
+
+   ![The box of Play > Mate puzzles > Install the puzzle database..., before the download](files/misc/screenshots/en/mate-install-box.png)
+
+   ![The same box once the database is installed](files/misc/screenshots/en/mate-install-done.png)
+
 2. **Choose a level.** Tick Mate in 1, Mate in 2, Mate in 3, Mate in 4, Mate in 5 or more, or Mystery level. Mate in 1 is ticked at first, and Nibbler-NG keeps your choice.
+
+   ![Play > Mate puzzles, with Mate in 2 ticked](files/misc/screenshots/en/menu-mate-puzzles.png)
+
 3. **New puzzle.** Play > Mate puzzles > New puzzle loads a puzzle of that level, drawn at random. The game starts just before the last move of your opponent, which comes first in the move list: the board opens after it, turned to your side, and it is your turn. The status bar gives the level and the side to play, such as "Mate in 2, White to play.". New puzzle again draws another one.
+
+   ![A mate in 2: Black to play, after the last move of the opponent](files/misc/screenshots/en/mate-puzzle.png)
+
 4. **Find the mate.** Play your moves on the board, as for the puzzle of the day (see "Load Lichess puzzle of the day"): a right move gets "Correct, keep going." and the reply of your opponent, a wrong move gets "Not the move, try again." and is taken back, and the mate gets "Puzzle solved!". Any move that gives checkmate solves the puzzle, even if it is not the one of Lichess. As on Lichess, no engine helps you until the end.
+
+   ![The same puzzle, solved in two moves](files/misc/screenshots/en/mate-puzzle-solved.png)
 
 Good to know:
 
@@ -351,6 +367,6 @@ The mate puzzles come from the [puzzle database of Lichess](https://database.lic
 
 The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
-The screenshots were taken on Linux, with Nibbler-NG 4.2.0, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, and a puzzle of the day of Lichess.
+The screenshots were taken on Linux, with Nibbler-NG 4.2.0, or 4.3.0 for those of the Play menu and of the mate puzzles, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, a puzzle of the day of Lichess, and a mate puzzle of its puzzle database.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>
