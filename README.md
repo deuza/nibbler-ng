@@ -7,7 +7,7 @@
 ![GitHub commit activity](https://img.shields.io/github/commit-activity/t/deuza/nibbler-ng?style=plastic)
 ![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/deuza/nibbler-ng?style=plastic)
 
-![Electron](https://img.shields.io/badge/Electron-45.7.0-47848F?style=plastic&logo=electron&logoColor=white)
+![Electron](https://img.shields.io/badge/Electron-45.8.2-47848F?style=plastic&logo=electron&logoColor=white)
 [![Lc0](https://img.shields.io/badge/Lc0-0.32.1-blue?style=plastic)](https://lczero.org)
 [![Stockfish](https://img.shields.io/badge/Stockfish-19-blue?style=plastic)](https://stockfishchess.org)
 [![Lichess](https://img.shields.io/badge/Lichess-API-000000?style=plastic&logo=lichess&logoColor=white)](https://lichess.org)
@@ -67,7 +67,7 @@ The Windows and Linux archives also hold an `engines` folder, next to the execut
 
 On every system, macOS included, Nibbler-NG can also install a database of mate puzzles, when you ask for it: see "Mate puzzles".
 
-Nibbler-NG is built on Electron 45.7.0, a version that is still supported, and needs a 64-bit system: Windows 10 or later, macOS 13 (Ventura) or later, or Linux. The Windows and Linux archives are built for x64 processors. See [A current Electron](TECHNICAL.md#a-current-electron).
+Nibbler-NG is built on Electron 45.8.2, a version that is still supported, and needs a 64-bit system: Windows 10 or later, macOS 13 (Ventura) or later, or Linux. The Windows and Linux archives are built for x64 processors. See [A current Electron](TECHNICAL.md#a-current-electron).
 
 Each release comes with the list of the checksums of its archives, signed by the OpenPGP key of the maintainer ([Verifying a release](TECHNICAL.md#verifying-a-release)), and its archives can be rebuilt identical from the sources ([Build it yourself](TECHNICAL.md#build-it-yourself)).
 
