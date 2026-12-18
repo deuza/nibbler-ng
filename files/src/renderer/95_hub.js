@@ -871,7 +871,11 @@ let hub_props = {
 	draw_canvas_arrows: function() {
 		boardctx.clearRect(0, 0, canvas.width, canvas.height);
 		if (this.play_game_running()) {
-			this.info_handler.draw_arrows(null);		// Fork: no arrow during a game against an engine. This only empties the one-click moves.
+			// Fork: during a game against an engine, only the moves of the piece clicked (Display > Piece-click spotlight), all
+			// drawn alike, as for a position that the engine has not looked at: nothing tells what it thinks. Without a piece
+			// clicked, this only empties the one-click moves.
+			let arrow_spotlight_square = config.click_spotlight ? this.active_square : null;
+			this.info_handler.draw_arrows(arrow_spotlight_square ? this.tree.node : null, arrow_spotlight_square, null, true);
 		} else if (config.book_explorer) {
 			this.draw_explorer_arrows();
 		} else if (config.lichess_explorer) {
