@@ -1870,6 +1870,29 @@ let hub_props = {
 		return `${this.play_strength.kind === "maia" ? "Maia" : "Elo"} ${this.play_strength.value}`;
 	},
 
+	play_game_result: function(node) {
+
+		// For the status line, after the reason why a position ends the game (see node.terminal_reason()): the result seen
+		// from the user, ": you win, 1-0", ": you lose, 0-1", ": draw, 1/2-1/2"... if the position is one of the game that
+		// the box started, a variation played afterwards included. Else "": a game played with Play > Play this colour
+		// alone, an opened PGN, a game resigned (see resign_play_game()), which is no longer that of the box.
+
+		let reason = node.terminal_reason();
+		let record = this.ai_play_record;
+
+		if (!reason || !this.play_game || !record || record.root !== this.tree.root) {
+			return "";
+		}
+
+		if (reason !== "Checkmate") {
+			return ": draw, 1/2-1/2";					// Stalemate, Insufficient Material, 50 Move Rule, Triple Repetition.
+		}
+
+		let loser = node.board.active;					// The side to move is the side mated.
+
+		return `: ${loser === record.colour ? "you lose" : "you win"}, ${loser === "w" ? "0-1" : "1-0"}`;
+	},
+
 	play_game_running: function(node = this.tree.node) {
 
 		// Whether a game that the box started is being played at that node: the engine plays one colour (Play > Play this
