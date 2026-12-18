@@ -132,7 +132,10 @@ function NewStatusHandler() {
 
 					let stoppedtext = "";
 
-					if (config.behaviour !== "halt") {
+					// Fork: not in a game of Play > Play against an engine..., whose move may wait once the search is over
+					// (see hub.play_move_wait()).
+
+					if (config.behaviour !== "halt" && !hub.play_game_running(node)) {
 						stoppedtext = ` <span class="blue">(stopped)</span>`;
 					}
 /*

@@ -374,12 +374,13 @@ let hub_props = {
 		let correct_behaviour = config.behaviour;
 
 		// Use a setTimeout to prevent recursion (since move() will cause a call to behave())
+		// Fork: in a game started by Play > Play against an engine..., the move of the book waits as that of the engine does.
 
 		setTimeout(() => {
 			if (this.tree.node === correct_node && config.behaviour === correct_behaviour) {
 				this.move(move);
 			}
-		}, 0);
+		}, this.play_move_wait());
 
 		return true;
 	},
@@ -1067,7 +1068,7 @@ let hub_props = {
 	// ---------------------------------------------------------------------------------------------------------------------
 	// Info receivers...
 
-	receive_bestmove: function(s, relevant_node) {
+	receive_bestmove: function(s, relevant_node, waited) {		// Fork: waited, see below.
 
 		let ok;		// Could be used by 2 different parts of the switch (but not at time of writing...)
 
@@ -1084,6 +1085,23 @@ let hub_props = {
 			}
 
 			let tokens = s.split(" ").filter(z => z !== "");
+
+			// Fork: in a game started by Play > Play against an engine..., the move may first wait (see play_move_wait()). This
+			// function then plays it, once waited, unless the position or the behaviour has changed meanwhile: the user has
+			// resigned, or left the game, which halts the engine.
+
+			let wait = waited ? 0 : this.play_move_wait();
+
+			if (wait > 0) {
+				let behaviour = config.behaviour;
+				setTimeout(() => {
+					if (this.tree.node === relevant_node && config.behaviour === behaviour && !relevant_node.destroyed) {
+						this.receive_bestmove(s, relevant_node, true);
+					}
+				}, wait);
+				break;
+			}
+
 			ok = this.move(tokens[1]);
 
 			if (!ok) {
@@ -1922,6 +1940,32 @@ let hub_props = {
 		let active = this.tree.node.board.active;
 
 		return (config.behaviour === "play_white" && active === "w") || (config.behaviour === "play_black" && active === "b");
+	},
+
+	play_move_wait: function() {
+
+		// How long the move of the engine, or of the book for it, waits before it is played, in ms, in a game that the box
+		// started (see play_game_running()). A human takes some time to answer, where an engine at a chosen strength
+		// often answers at once, and Maia and the book always do. Each move waits for a time drawn at random between
+		// play_delay_min and play_delay_max (config.json, no menu), counted from the last move on the board: nothing is
+		// added to an engine that took longer. Any number from 0 to 60000 for each, the first not above the second, else
+		// both defaults. Nothing for a game of Play > Play this colour alone, nor for a self-play.
+
+		if (!this.play_game_running()) {
+			return 0;
+		}
+
+		let min = config.play_delay_min;
+		let max = config.play_delay_max;
+
+		if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || min > max || max > 60000) {
+			min = config_io.defaults.play_delay_min;
+			max = config_io.defaults.play_delay_max;
+		}
+
+		let delay = min + Math.random() * (max - min);
+
+		return Math.max(0, Math.round(this.position_change_time + delay - performance.now()));
 	},
 
 	play_game_leave_ok: function(node = this.tree.node) {

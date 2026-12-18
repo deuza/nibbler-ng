@@ -150,6 +150,8 @@ exports.defaults = {
 	"play_elo": 1500,			// Fork: strength last chosen in Play > Play against an engine... (the Elo typed, for an engine or for Maia).
 	"play_skill": null,			// Fork: the Skill Level last typed there, for an engine without an Elo setting. Null: the middle of its scale.
 	"play_movetime": 1000,		// Fork: time the engine takes for each of its moves, in ms, in a game at a chosen Elo or Skill Level.
+	"play_delay_min": 500,		// Fork: least time before a move of the engine shows, in ms, counted from the move before, in a game of that box.
+	"play_delay_max": 1500,		// Fork: and the most: each move draws its time between the two. No menu.
 	"extra_engines_url": "",	// Fork: address to download the archive of extra engines from, in place of the release of this version. No menu.
 	"mate_puzzles_level": "1",	// Fork: level checked in Play > Mate puzzles: "1" to "4", "5" (mate in 5 or more) or "mystery".
 	"mate_puzzles_url": "",		// Fork: address to download the package of mate puzzles from, in place of the release of this version. No menu.
