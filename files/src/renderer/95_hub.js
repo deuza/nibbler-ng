@@ -1238,6 +1238,9 @@ let hub_props = {
 			if (this.play_strength.kind === "maia") {
 				return 1;								// A Maia network gives its move without any search.
 			}
+			if (this.play_strength.kind === "maia3") {
+				return 1;								// So does Maia-3, which ignores any limit of "go" but infinite.
+			}
 			if (typeof config.play_movetime === "number" && config.play_movetime >= 1) {
 				return Math.floor(config.play_movetime);
 			}
@@ -1384,14 +1387,15 @@ let hub_props = {
 		// Fork: whether node_limit() is a time in ms rather than a number of nodes. A game at a chosen Elo is always played
 		// by time, whatever Engine > Limit by time instead of nodes says: at any Elo, Stockfish searches all the nodes of its
 		// play limit (10,000,000 for a new engine, 12 seconds a move when tried), and Arasan ignores a limit in nodes.
-		// A Maia network needs a limit of one node.
+		// A Maia network needs a limit of one node, and so does Maia-3. A game at a chosen Skill Level is played by time,
+		// as one at a chosen Elo.
 
 		if (this.ai_run_active()) {
 			return this.ai_run.by_time;
 		}
 
 		if (this.play_strength_active()) {
-			return this.play_strength.kind === "elo";
+			return this.play_strength.kind === "elo" || this.play_strength.kind === "skill";
 		}
 
 		return engineconfig[this.engine.filepath].limit_by_time;
@@ -1403,6 +1407,7 @@ let hub_props = {
 	// A box asks which engine, how strong, and the colour of the user, then starts a new game. The strength is either an
 	// Elo, for an engine that announces UCI_LimitStrength and UCI_Elo, or for Maia: the Maia networks that come with
 	// Nibbler-NG are listed in the box as one more engine, which an engine of the Lc0 family plays (see maia_engine_filepath()).
+	// Two other settings come after UCI_Elo, in this order: the Elo of Maia-3, and Skill Level (see play_box_offer()).
 	// Any other engine, Lc0 itself included, plays at full strength, as in Play > Play this colour.
 	//
 	// The strength belongs to the game, never to the engine: it is kept in this.play_strength, not in engines.json, and it is
@@ -1420,6 +1425,8 @@ let hub_props = {
 		//		{kind: "noengine"}						there is no engine
 		//		{kind: "wait"}							it has not answered yet (uciok, readyok)
 		//		{kind: "elo", min, max}					it announces UCI_LimitStrength and UCI_Elo
+		//		{kind: "maia3", min, max}				it announces Elo, SelfElo and OppoElo, as Maia-3 does, and not the above
+		//		{kind: "skill", min, max}				it announces Skill Level, and none of the above
 		//		{kind: "maia", min, max, levels}		the box is for Maia, and this engine can play its networks
 		//		{kind: "nomaia"}						the box is for Maia, and this engine cannot play its networks
 		//		{kind: "none"}							nothing: it plays at full strength
@@ -1455,6 +1462,34 @@ let hub_props = {
 
 			if (min && max && parseInt(min[1], 10) < parseInt(max[1], 10)) {
 				return {kind: "elo", min: parseInt(min[1], 10), max: parseInt(max[1], 10)};
+			}
+		}
+
+		// Maia-3 has three settings, SelfElo for the side to move, OppoElo for the other side, and Elo, which sets both: the
+		// box sends Elo, so that the engine plays as a player of that Elo against a player of that Elo.
+
+		if (this.engine.known("Elo") && this.engine.known("SelfElo") && this.engine.known("OppoElo")) {
+
+			let info = this.engine.known_options["elo"];					// Such as "type spin default 1500 min 0 max 5000"
+			let min = / min (-?\d+)/.exec(info);
+			let max = / max (-?\d+)/.exec(info);
+
+			if (min && max && parseInt(min[1], 10) < parseInt(max[1], 10)) {
+				return {kind: "maia3", min: parseInt(min[1], 10), max: parseInt(max[1], 10)};
+			}
+		}
+
+		// Skill Level is a level of the engine's own, on a scale that changes from one engine to the next, and not an Elo:
+		// it is only offered when the engine has no Elo setting.
+
+		if (this.engine.known("Skill Level")) {
+
+			let info = this.engine.known_options["skill level"];			// Such as "type spin default 20 min 0 max 20"
+			let min = / min (-?\d+)/.exec(info);
+			let max = / max (-?\d+)/.exec(info);
+
+			if (min && max && parseInt(min[1], 10) < parseInt(max[1], 10)) {
+				return {kind: "skill", min: parseInt(min[1], 10), max: parseInt(max[1], 10)};
 			}
 		}
 
@@ -1625,10 +1660,16 @@ let hub_props = {
 
 			divs.push(`<div class="infoline yellow">Waiting for the engine...</div>`);
 
-		} else if (offer.kind === "elo") {
+		} else if (offer.kind === "elo" || offer.kind === "maia3") {
 
 			divs.push(`<div class="infoline">Its Elo, from ${offer.min} to ${offer.max}.<br>` +
 					  `A rough guide, not a rating: each engine has its own scale.</div>`);
+			divs.push(`<div class="infoline"><input id="play_elo_input" type="text" value=""></div>`);
+
+		} else if (offer.kind === "skill") {
+
+			divs.push(`<div class="infoline">Its Skill Level, from ${offer.min} to ${offer.max}: it has no Elo setting.<br>` +
+					  `A level of its own, not an Elo: each engine has its own scale.</div>`);
 			divs.push(`<div class="infoline"><input id="play_elo_input" type="text" value=""></div>`);
 
 		} else if (offer.kind === "maia") {
@@ -1645,7 +1686,8 @@ let hub_props = {
 
 		} else if (offer.kind === "none") {
 
-			divs.push(`<div class="infoline">This engine has no Elo setting (UCI_LimitStrength, UCI_Elo): it plays at full strength.</div>`);
+			divs.push(`<div class="infoline">This engine has no strength setting that Nibbler-NG knows: it plays at full strength.<br>` +
+					  `Known: UCI_LimitStrength with UCI_Elo, the Elo of Maia-3, Skill Level.</div>`);
 
 		}
 
@@ -1671,6 +1713,9 @@ let hub_props = {
 
 		if (input) {
 			let elo = typeof config.play_elo === "number" ? Math.round(config.play_elo) : config_io.defaults.play_elo;
+			if (offer.kind === "skill") {				// The Skill Level typed last, else the middle of the scale of the engine.
+				elo = typeof config.play_skill === "number" ? Math.round(config.play_skill) : Math.round((offer.min + offer.max) / 2);
+			}
 			input.value = Math.min(offer.max, Math.max(offer.min, elo)).toString();
 			input.addEventListener("keydown", (event) => {
 				if (event.key === "Enter" && this.play_box_elo(offer) !== null) {		// The colour is still to choose.
@@ -1695,8 +1740,8 @@ let hub_props = {
 
 	play_box_elo: function(offer) {
 
-		// The Elo typed in the box, or null, with the reason shown in the box, if it is not a whole number that the
-		// engine accepts.
+		// The Elo typed in the box, or the Skill Level, or null, with the reason shown in the box, if it is not a whole
+		// number that the engine accepts.
 
 		let input = document.getElementById("play_elo_input");
 		let s = input ? input.value.trim() : "";
@@ -1751,7 +1796,7 @@ let hub_props = {
 			return;										// The box has no colour to click then, but be safe.
 		}
 
-		if (offer.kind === "elo" || offer.kind === "maia") {
+		if (offer.kind === "elo" || offer.kind === "maia" || offer.kind === "maia3" || offer.kind === "skill") {
 
 			typed = this.play_box_elo(offer);
 
@@ -1761,6 +1806,8 @@ let hub_props = {
 
 			if (offer.kind === "elo") {
 				strength = {filepath: this.engine.filepath, kind: "elo", value: typed};
+			} else if (offer.kind === "maia3" || offer.kind === "skill") {
+				strength = {filepath: this.engine.filepath, kind: offer.kind, value: typed};
 			} else {
 				strength = {filepath: this.engine.filepath, kind: "maia", value: this.nearest_maia_level(offer.levels, typed)};
 			}
@@ -1777,7 +1824,9 @@ let hub_props = {
 			this.toggle_flip();							// The user sits behind the pieces of the colour chosen.
 		}
 
-		if (typed !== null) {
+		if (typed !== null && offer.kind === "skill") {
+			config.play_skill = typed;					// Offered again next time, as the Elo below.
+		} else if (typed !== null) {
 			config.play_elo = typed;					// Offered again next time.
 		}
 
@@ -1804,10 +1853,14 @@ let hub_props = {
 			   (config.behaviour === "play_white" || config.behaviour === "play_black");
 	},
 
-	play_strength_label: function() {					// For the status line: "Elo 1500", "Maia 1100", or "".
+	play_strength_label: function() {					// For the status line: "Elo 1500", "Maia 1100", "Skill Level 5", or "".
 
 		if (!this.play_strength_active()) {
 			return "";
+		}
+
+		if (this.play_strength.kind === "skill") {
+			return `Skill Level ${this.play_strength.value}`;
 		}
 
 		return `${this.play_strength.kind === "maia" ? "Maia" : "Elo"} ${this.play_strength.value}`;
@@ -1947,6 +2000,10 @@ let hub_props = {
 			if (want.value !== sent.value) {				// Another game against the same engine: only the value changes.
 				if (want.kind === "elo") {
 					this.engine.setoption("UCI_Elo", want.value);
+				} else if (want.kind === "maia3") {
+					this.engine.setoption("Elo", want.value);
+				} else if (want.kind === "skill") {
+					this.engine.setoption("Skill Level", want.value);
 				} else {
 					this.send_play_network(this.maia_filepath(want.value));
 				}
@@ -1958,6 +2015,10 @@ let hub_props = {
 				if (sent.kind === "elo") {
 					this.restore_engine_option("UCI_LimitStrength", false);
 					this.restore_engine_option("UCI_Elo");
+				} else if (sent.kind === "maia3") {
+					this.restore_maia3_elo();
+				} else if (sent.kind === "skill") {
+					this.restore_engine_option("Skill Level");
 				} else {
 					this.send_play_network(this.engine_option_baseline("WeightsFile"));
 				}
@@ -1967,6 +2028,10 @@ let hub_props = {
 				if (want.kind === "elo") {
 					this.engine.setoption("UCI_LimitStrength", true);
 					this.engine.setoption("UCI_Elo", want.value);
+				} else if (want.kind === "maia3") {
+					this.engine.setoption("Elo", want.value);			// SelfElo and OppoElo with it.
+				} else if (want.kind === "skill") {
+					this.engine.setoption("Skill Level", want.value);
 				} else {
 					this.send_play_network(this.maia_filepath(want.value));
 				}
@@ -2009,6 +2074,14 @@ let hub_props = {
 
 		if (sent.kind === "elo") {
 			return o["uci_limitstrength"] === "true" && o["uci_elo"] === sent.value.toString();
+		}
+
+		if (sent.kind === "maia3") {
+			return o["elo"] === sent.value.toString();
+		}
+
+		if (sent.kind === "skill") {
+			return o["skill level"] === sent.value.toString();
 		}
 
 		return o["weightsfile"] === this.maia_filepath(sent.value);
@@ -2082,6 +2155,21 @@ let hub_props = {
 
 		if (value !== undefined) {
 			this.engine.setoption(name, value);
+		}
+	},
+
+	restore_maia3_elo: function() {
+
+		// The same for Maia-3, whose Elo sets SelfElo and OppoElo as well: Elo gets its value back, then SelfElo and OppoElo
+		// get theirs if engines.json sets them, in its order, as when the engine started (see engine_send_all_options()).
+
+		this.restore_engine_option("Elo");
+
+		for (let [key, value] of Object.entries(engineconfig[this.engine.filepath].options)) {
+			let lower = key.toLowerCase();
+			if ((lower === "selfelo" || lower === "oppoelo") && value !== null && value !== undefined) {
+				this.engine.setoption(key, value);
+			}
 		}
 	},
 
@@ -2545,6 +2633,13 @@ let hub_props = {
 					opponent = `the engine ${record.opponent}, set by Nibbler-NG to play at about ${st.value} Elo (UCI_Elo)`;
 					opponent_engine = `${record.opponent}, ${st.value} Elo`;
 					opponent_elo = st.value.toString();
+				} else if (st && st.kind === "maia3") {
+					opponent = `the engine ${record.opponent}, set by Nibbler-NG to play at about ${st.value} Elo (its option Elo, as in Maia-3)`;
+					opponent_engine = `${record.opponent}, ${st.value} Elo`;
+					opponent_elo = st.value.toString();
+				} else if (st && st.kind === "skill") {
+					opponent = `the engine ${record.opponent}, set by Nibbler-NG to its Skill Level ${st.value}, a level of its own, not an Elo`;
+					opponent_engine = `${record.opponent}, Skill Level ${st.value}`;
 				} else if (st && st.kind === "maia") {
 					opponent = `the Maia network ${st.value}, played by ${record.opponent}: it plays like Lichess players ` +
 							   `rated about ${st.value}, without searching`;
