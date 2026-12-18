@@ -15,7 +15,7 @@ ok() {
 # plant a folder of that name beforehand, nor change what the script builds in it.
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/nibbler-ng-install.XXXXXXXX")"
 VERSION="4.3.0"
-ELECTRON_VERSION="45.7.0"
+ELECTRON_VERSION="45.8.2"
 
 # Remove the work folder whenever the script ends, as install.sh does: after an error, a refusal
 # or Ctrl-C, and after a success, which removes it below once the application is installed.
