@@ -29,7 +29,9 @@ let looker_props = {
 		this.pending = null;
 	},
 
-	add_to_queue: function(board) {
+	add_to_queue: function(node) {				// Fork: takes the node, not its board, to look at the positions before it.
+
+		let board = node.board;
 
 		if (!config.looker_api || !board.normalchess) {
 			return;
@@ -39,7 +41,7 @@ let looker_props = {
 			return;
 		}
 
-		if (!config.look_past_25 && board.fullmove > 25) {
+		if (this.exhausted(config.looker_api, node)) {
 			return;
 		}
 
@@ -87,6 +89,36 @@ let looker_props = {
 		if (next_query) {
 			this.send_query(next_query);
 		}
+	},
+
+	exhausted: function(db_name, node) {
+
+		// Fork: true once the database has had no move for 3 positions of the line that leads to this one, with no position
+		// after them where it had some. Lichess then has nothing more to say about the line (a transposition back into its
+		// games is the rare exception), so there is no point in asking: the requests stop where the database runs out, at
+		// move 5 or at move 40. The positions never asked about (those skipped here, or those of a game loaded then jumped
+		// through) are passed over, so a line that was never asked about at all is asked.
+
+		let db = this.get_db(db_name);
+		if (!db) {
+			return false;
+		}
+
+		let empty = 0;
+		for (let n = node.parent; n; n = n.parent) {
+			let entry = db[n.board.fen(false, true)];
+			if (!entry) {
+				continue;
+			}
+			if (Object.keys(entry.moves).length > 0) {
+				return false;
+			}
+			empty++;
+			if (empty >= 3) {
+				return true;
+			}
+		}
+		return false;
 	},
 
 	get_db: function(db_name) {					// Creates it if needed.
@@ -154,9 +186,7 @@ let looker_props = {
 
 		let url;
 
-		if (query.db_name === "chessdbcn") {
-			url = `https://www.chessdb.cn/cdb.php?action=queryall&json=1&board=${fen_for_web}`;
-		} else if (query.db_name === "lichess_masters") {
+		if (query.db_name === "lichess_masters") {
 			url = `https://explorer.lichess.org/masters?topGames=0&fen=${fen_for_web}`;
 		} else if (query.db_name === "lichess_plebs") {
 			url = `https://explorer.lichess.org/lichess?variant=standard&topGames=0&recentGames=0&fen=${fen_for_web}`;
@@ -218,9 +248,7 @@ let looker_props = {
 			let move = raw_item.uci;
 			move = board.c960_castling_converter(move);
 
-			if (query.db_name === "chessdbcn") {
-				o.moves[move] = new_chessdbcn_move(board, raw_item);
-			} else if (query.db_name === "lichess_masters" || query.db_name === "lichess_plebs") {
+			if (query.db_name === "lichess_masters" || query.db_name === "lichess_plebs") {
 				o.moves[move] = new_lichess_move(board, raw_item, lichess_position_total);
 			}
 		}
@@ -234,36 +262,6 @@ let looker_props = {
 // Below are some functions which use the info a server sends about a single move to create our
 // own object containing just what we need (and with a prototype containing some useful methods).
 
-
-function new_chessdbcn_move(board, raw_item) {			// The object with info about a single move in a chessdbcn object.
-	let ret = Object.create(chessdbcn_move_props);
-	ret.active = board.active;
-	ret.score = raw_item.score / 100;
-	return ret;
-}
-
-let chessdbcn_move_props = {
-
-	text: function(pov) {								// pov can be null for current
-
-		let score = this.score;
-
-		if ((pov === "w" && this.active === "b") || (pov === "b" && this.active === "w")) {
-			score = 0 - this.score;
-		}
-
-		let s = score.toFixed(2);
-		if (s !== "0.00" && s[0] !== "-") {
-			s = "+" + s;
-		}
-
-		return `API: <span class="blue">${s}</span>`;
-	},
-
-	sort_score: function() {
-		return this.score;
-	},
-};
 
 function new_lichess_move(board, raw_item, position_total) {		// The object with info about a single move in a lichess object.
 	let ret = Object.create(lichess_move_props);

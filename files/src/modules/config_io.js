@@ -101,7 +101,6 @@ exports.defaults = {
 	"hover_method": 2,
 
 	"looker_api": null,
-	"look_past_25": false,
 
 	"lichess_token": "",
 
@@ -260,6 +259,13 @@ function fix(cfg) {
 	}
 	if (cfg.wdl_white_pov) {
 		cfg.wdl_pov = "w";
+	}
+
+	// Fork: the online API is one of the two explorers of Lichess, or nothing. ChessDB.cn was removed (a config.json
+	// that still names it means no online API). The key look_past_25 is gone too: it is no longer read, nor written.
+
+	if (cfg.looker_api !== "lichess_masters" && cfg.looker_api !== "lichess_plebs") {
+		cfg.looker_api = null;
 	}
 
 	// Too many people are setting this...
