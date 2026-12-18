@@ -1884,6 +1884,23 @@ let hub_props = {
 			   !node.terminal_reason();
 	},
 
+	play_engine_turn: function() {
+
+		// Whether the engine is to move in a game that the box started (see play_game_running()), whether it searches or the
+		// book gives its move. Meanwhile the board refuses any click and any drag (see boardfriends_click() and 97_drag.js):
+		// otherwise the user could move a piece of the engine in its place, and the move that the engine was searching, for
+		// a position no longer on the board, would be dropped. A game of Play > Play this colour alone still lets the user
+		// move the pieces of the engine, as it always has.
+
+		if (!this.play_game_running()) {
+			return false;
+		}
+
+		let active = this.tree.node.board.active;
+
+		return (config.behaviour === "play_white" && active === "w") || (config.behaviour === "play_black" && active === "b");
+	},
+
 	play_game_leave_ok: function(node = this.tree.node) {
 
 		// Called before what would end a game being played at that node. Asks the user, and ends the game if the answer is
@@ -4558,6 +4575,12 @@ let hub_props = {
 		let p = Point(s);
 
 		if (!p) {
+			return;
+		}
+
+		if (this.play_engine_turn()) {										// Fork: the board waits for the move of the engine.
+			this.set_active_square(null);
+			this.set_special_message("Wait for the engine's move.", "yellow", 2000);
 			return;
 		}
 
