@@ -532,6 +532,13 @@ let hub_props = {
 
 	draw: function() {
 
+		// Until the first piece set has finished loading, there are no sprites to draw with. The main
+		// loop doesn't start before then, but other things can call us, e.g. a menu click at startup.
+
+		if (!images.fully_loaded()) {
+			return;
+		}
+
 		// We do the :hover reaction first. This way, we are detecting hover based on the previous cycle's state.
 		// This should prevent the sort of flicker that can occur if we try to detect hover based on changes we
 		// just made (i.e. if we drew then detected hover instantly).
@@ -3099,6 +3106,19 @@ let hub_props = {
 	// ---------------------------------------------------------------------------------------------------------------------
 	// Loading PGN...
 
+	cancel_pgn_loading: function() {
+
+		// A PGN loader works in the background, and when it finishes, its game replaces whatever is
+		// on the board. So this must be called whenever the user replaces the game by other means,
+		// or an old loader could turn up later and replace the thing the user actually wanted.
+
+		for (let loader of this.loaders) {
+			if (loader.type === "pgn") {
+				loader.shutdown();
+			}
+		}
+	},
+
 	open: function(filename) {
 
 		if (filename === __dirname || filename === ".") {		// Can happen when extra args are passed to main process. Silently return.
@@ -3112,11 +3132,7 @@ let hub_props = {
 			return;
 		}
 
-		for (let loader of this.loaders) {
-			if (loader.type === "pgn") {
-				loader.shutdown();
-			}
-		}
+		this.cancel_pgn_loading();
 
 		console.log(`Loading PGN: ${filename}`);
 
@@ -3369,11 +3385,7 @@ let hub_props = {
 		let buf = Buffer.from(s);
 		console.log(`Loading PGN from string...`);
 
-		for (let loader of this.loaders) {
-			if (loader.type === "pgn") {
-				loader.shutdown();
-			}
-		}
+		this.cancel_pgn_loading();
 
 		let loader = NewFastPGNLoader(buf, (err, pgndata) => {
 			if (!err) {
@@ -3410,6 +3422,8 @@ let hub_props = {
 			alert(err);
 			return;
 		}
+
+		this.cancel_pgn_loading();
 
 		this.tree.replace_tree(NewRoot(board));
 		this.position_changed(true, true);
@@ -4627,6 +4641,7 @@ let hub_props = {
 		n = EventPathN(event, "pgn_chooser_");
 		if (typeof n === "number") {
 			if (this.pgndata && n >= 0 && n < this.pgndata.count()) {
+				this.cancel_pgn_loading();
 				this.load_pgn_object(this.pgndata.getrecord(n));
 			}
 			return;
@@ -5011,14 +5026,18 @@ let hub_props = {
 				alert(messages.invalid_pieces_directory);
 				return;
 			}
-			images.load_from(directory);
 		} else {
 			directory = null;
-			images.load_from(path.join(__dirname, "pieces"));
 		}
-		this.friendly_draws = New2DArray(8, 8, null);
-		this.enemy_draws = New2DArray(8, 8, null);
-		config["override_piece_directory"] = directory;
+		images.load_from(directory || path.join(__dirname, "pieces"), (success) => {
+			if (!success) {										// We still have the old pieces.
+				alert(messages.pieces_failed_to_load);
+				return;
+			}
+			this.friendly_draws = New2DArray(8, 8, null);
+			this.enemy_draws = New2DArray(8, 8, null);
+			config["override_piece_directory"] = directory;
+		});
 	},
 
 	change_background: function(file, config_save = true) {

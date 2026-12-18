@@ -29,6 +29,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Display > Allow API after move 25, replaced by the end of the lookups where the database runs out. Its key `look_past_25` is no longer read, nor written.
 
+### Fixed
+
+- An engine that quits without being asked to (a crash, its process killed) is now reported: the analysis halts and the alert `The engine has quit unexpectedly.` shows once. Nothing said so before: the analysis seemed to go on, frozen, and the next Go only showed `Desync... (restart engine via Engine menu)` in the status bar. Engine > Restart engine starts it again. ENGINES: point "An engine that quits" ("Un moteur qui s'arrête" in French). TECHNICAL: the same point, in "Testing a change" ("Essayer une modification" in French).
+
+- A PGN file that is slow to read (a network drive, say) no longer replaces, once loaded, the game begun in the meantime with File > New game, File > New 960 game, a position loaded from a FEN, a game picked in the list of a PGN or Play > Play against an engine...: these now cancel the load, as opening another file already did. TECHNICAL: "A PGN that comes too late" ("Un PGN qui arrive trop tard" in French), in "Testing a change".
+
+- A pieces folder with an image that cannot be read (a damaged file) no longer stops Nibbler-NG from starting. Display > Pieces > Choose pieces folder... refuses it with the alert `Some of the pieces in that folder could not be loaded.`, and the pieces and `config.json` stay as they were. At startup, such a folder in `config.json` gives the pieces of Nibbler-NG instead. Before, the folder was kept in `config.json`, and Nibbler-NG then stayed on `Starting up...` at each start, until `config.json` was edited by hand. README: point "Display" ("Affichage" in French). TECHNICAL: "A pieces folder that cannot be read" ("Un dossier de pièces illisible" in French), in "Testing a change".
+
+- These three fixes are those of upstream Nibbler 2.5.9 (commits 34fc909, 5732225, 20c354c and 0008e14), taken as they are.
+
 ## [4.3.0] - 2026-12-16
 
 ### Added
