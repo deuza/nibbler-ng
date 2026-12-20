@@ -36,6 +36,7 @@ This README explains how to install and use Nibbler-NG. Its engines, those that 
   * [Play against an engine](#play-against-an-engine)
   * [Mate puzzles](#mate-puzzles)
   * [AI game analysis](#ai-game-analysis)
+  * [Pieces and boards](#pieces-and-boards)
   * [Tips](#tips)
 * [To download yourself](#to-download-yourself)
   * [Other opening books](#other-opening-books)
@@ -135,7 +136,7 @@ The menu names below are those of the English menus, which are the default.
 * **Playing.** Play > Play against an engine... starts a new game against the engine, at the strength you choose: an Elo for Stockfish and the other engines that have such a setting, and for Maia, which Lc0 plays, or a Skill Level for an engine that only has that (see "Play against an engine"). Play > Resign, just under it, gives that game up. Play > Play this colour (F9) and Play > Start self-play (F11) start from any position. With Lc0, Play > Temperature and Play > Temp Decay Moves make its moves less predictable, at some cost to their quality, without changing the analysis. Play > Mate puzzles gives mate puzzles taken from Lichess, from mate in 1 to mate in 5 or more, or at a level kept secret (see "Mate puzzles"). Play > AI game analysis... turns a finished game into a prompt to paste into an AI chat (see "AI game analysis").
 * **Engines.** Lc0 and Stockfish come with Nibbler-NG (see [Engines included](ENGINES.md#engines-included) in ENGINES.md), and any UCI engine works: Engine > Choose engine..., then its executable. Nibbler-NG asks for the node limit of each new engine (see "Safe defaults"). Engine > Choose known engine... switches between those you have used, each with its own settings (see [Setting up an engine](ENGINES.md#setting-up-an-engine) in ENGINES.md). For Lc0, choose its network in Engine > Weights, unless Lc0 already finds one by itself. Engine > Custom scripts sends commands of your own to the engine, and Engine > Restart engine restarts it.
 * **Tablebases and books.** Engine > Choose Syzygy path... (several folders can be selected at once). The opening book of GNU Chess comes with Nibbler-NG (see "Opening book included"), and Play > Use Polyglot book... and Play > Use PGN book... load others, up to Play > Book depth limit, with the arrows of Display > Book frequency arrows. Play > Reload book at startup loads the last book again at each start.
-* **Display.** Display > Flip board (Ctrl/Cmd+F), the coordinates of the board (Display > Coordinates), the type of the arrows (Display > Arrowhead type, F5 to F8) and the moves that get one (Display > Arrow filter (Lc0) and Display > Arrow filter (others)), only the arrows of the piece you click (Display > Piece-click spotlight), the move actually played (Display > Always show actual move (if known)), your own pieces (Display > Pieces > Choose pieces folder...: SVG or PNG files named like `Q.png` for a white queen and `_Q.png` for a black one) and your own background (Display > Background > Choose background image...). A pieces folder with an image that cannot be read is refused (`Some of the pieces in that folder could not be loaded.`), and the pieces stay as they were.
+* **Display.** Display > Flip board (Ctrl/Cmd+F), the coordinates of the board (Display > Coordinates), the type of the arrows (Display > Arrowhead type, F5 to F8) and the moves that get one (Display > Arrow filter (Lc0) and Display > Arrow filter (others)), only the arrows of the piece you click (Display > Piece-click spotlight), the move actually played (Display > Always show actual move (if known)), the pieces and the board, among those of Lichess that come with Nibbler-NG (Display > Pieces and Display > Background, see "Pieces and boards"), your own pieces (Display > Pieces > Choose pieces folder...: SVG or PNG files named like `Q.png` or `wQ.svg` for a white queen and `_Q.png` or `bQ.svg` for a black one) and your own background (Display > Background > Choose background image...). A pieces folder with an image that cannot be read is refused (`Some of the pieces in that folder could not be loaded.`), and the pieces stay as they were.
 * **Sizes.** The Sizes menu sets the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
 * **Lichess.** The Lichess menu gathers what talks to Lichess. Load my Lichess games loads your Lichess games, studies and puzzles, Load Lichess game from clipboard a single game from its address, and Puzzle of the day the puzzle of the day of Lichess, with the game it comes from: Nibbler-NG judges your moves as Lichess does, with no engine until the end, and Show the solution gives the solution. Results (masters) and Results (players) add to each move of the infobox the results of the opening explorer of Lichess, for the games of masters or of all its players. The moves that the engine has not searched yet are sorted by these figures. The lookups stop by themselves where the database runs out (see "Lichess").
 * **Languages.** The Language menu offers 18 languages. In each of them, all the menus are translated. The messages and boxes are in English in every language, except the message that follows a change of language and the questions before leaving or resigning a game against an engine.
@@ -233,6 +234,20 @@ Good to know:
 * **No clock.** A game played in Nibbler-NG has no clock, and the prompt says so. For a game from Lichess, the time control is given, but not the clock of each move.
 * **An AI can still be wrong.** Check what it says on the board. The prompt asks it to use only the figures of the engine and to check its PGN, but each AI follows this more or less well.
 * **More details**, on the figures, the thresholds and what is asked of Lichess: [AI game analysis](TECHNICAL.md#ai-game-analysis) in TECHNICAL.md.
+
+### Pieces and boards
+
+Besides its own pieces and its grey board, Nibbler-NG comes with 16 piece sets and 24 boards of Lichess, which Display > Pieces and Display > Background offer.
+
+* **Pieces.** Display > Pieces gives the 16 sets by the names their authors gave them, the same in every language: Cburnett, Celtic, Chessnut, Fantasy, Firi, Kiwen-suwi, Letter, Merida, Mpchess, Papercut, Pirouetti, Pixel, Rhosgfx, Shapes, Spatial and Totoy. Default gives back the pieces of Nibbler-NG.
+* **Boards.** Display > Background offers five boards of two colours (Brown, Blue, Green, Purple and Khaki), then 19 boards in images: wood, maple, marble, metal, leather, canvas and others. Default gives back the grey board.
+* **A click is enough.** The pieces or the board change at once, the menu ticks them, and Nibbler-NG keeps them for the next start.
+
+  ![Display > Pieces, with Cburnett ticked, on the board Wood 4](files/misc/screenshots/en/menu-pieces.png)
+
+* **Your own pieces and images.** Display > Pieces > Choose pieces folder... takes a folder of yours: SVG or PNG files named like `Q.png` for a white queen and `_Q.png` for a black one, or as Lichess names them, `wQ.svg` and `bQ.svg`, so that a piece set of Lichess works as it is. Display > Background > Choose background image... takes an image of the whole board. No entry of the menu is then ticked. A set or a board of the menu takes their place, and so does Default.
+* **A new installation.** Nibbler-NG remembers the name of the set and of the board, not where their files are, so it finds them again in the folder of a new installation.
+* **Licences.** The sets and the boards are free, each under the licence of its authors: [Pieces and boards included](TECHNICAL.md#pieces-and-boards-included) in TECHNICAL.md lists them, and says how to check the files.
 
 ### Tips
 
@@ -395,7 +410,7 @@ The Maia networks that come with Nibbler-NG are the work of Reid McIlroy-Young, 
 
 The mate puzzles come from the [puzzle database of Lichess](https://database.lichess.org/#puzzles), under the Creative Commons CC0 licence (see "Mate puzzles").
 
-The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
+The drawing of the default pieces is that of Merida, by Armando Hernandez Marroquin, a set that Lichess ([lichess.org](https://lichess.org)) offers. The 16 piece sets and the 24 boards of Display > Pieces and Display > Background come from Lichess too, each under the licence of its authors (see [Pieces and boards included](TECHNICAL.md#pieces-and-boards-included)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
 The screenshots were taken on Linux, with Nibbler-NG 4.4.0, or 4.2.0 for the box that says that a new version is out, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, a puzzle of the day of Lichess, and a mate puzzle of its puzzle database.
 

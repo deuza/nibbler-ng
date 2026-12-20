@@ -29,6 +29,7 @@ if (config.disable_hw_accel) {
 // Other requires...
 
 const alert = require("./modules/alert_main");
+const bundled_themes = require("./modules/bundled_themes");
 const custom_uci = require("./modules/custom_uci");
 const engineconfig_io = require("./modules/engineconfig_io");
 const extra_engines = require("./modules/extra_engines");
@@ -210,6 +211,14 @@ function startup() {
 		if (typeof text === "string") {
 			electron.clipboard.writeText(text);
 		}
+	});
+
+	electron.ipcMain.on("ack_piece_set", (event, msg) => {		// Fork: msg is the name of a set, "" for the default pieces, null for a folder of the user's.
+		set_checks("Display", "Pieces", bundled_themes.piece_set_label(msg));
+	});
+
+	electron.ipcMain.on("ack_board_theme", (event, msg) => {	// Fork: the same for the boards.
+		set_checks("Display", "Background", bundled_themes.board_label(msg));
 	});
 
 	electron.ipcMain.on("ack_logfile", (event, msg) => {
@@ -684,6 +693,26 @@ function menu_build() {
 	// date afterwards (ack_lichess_token).
 
 	let has_lichess_token = typeof config.lichess_token === "string" && config.lichess_token.trim() !== "";
+
+	// Fork: Display > Pieces and Display > Background tick the set and the board shown (modules/bundled_themes.js). This
+	// is a first guess from config.json, which the renderer corrects if needed (ack_piece_set, ack_board_theme).
+
+	let shown_piece_set = bundled_themes.piece_set_label(config.override_piece_directory ? null : config.piece_set);
+	let shown_board = bundled_themes.board_label(config.override_board ? null : config.board_theme);
+
+	let board_entries = (boards) => boards.map(board => {
+		return {
+			label: translate.t(board.label),
+			type: "checkbox",
+			checked: shown_board === board.label,
+			click: () => {
+				win.webContents.send("call", {
+					fn: "set_board_theme",
+					args: [board.name]
+				});
+			}
+		};
+	});
 
 	const million = 1000 * 1000;
 	const billion = 1000 * million;
@@ -1958,6 +1987,36 @@ function menu_build() {
 					label: translate.t("Pieces"),
 					submenu: [
 						{
+							label: translate.t("Default"),
+							type: "checkbox",
+							checked: shown_piece_set === "Default",
+							click: () => {
+								win.webContents.send("call", {
+									fn: "change_piece_set",
+									args: [null]
+								});
+							}
+						},
+						{
+							type: "separator"
+						},
+						...bundled_themes.piece_sets.map(([name, label]) => {		// Fork: the sets that come with Nibbler-NG.
+							return {
+								label: label,							// A proper name, the same in every language.
+								type: "checkbox",
+								checked: shown_piece_set === label,
+								click: () => {
+									win.webContents.send("call", {
+										fn: "set_piece_set",
+										args: [name]
+									});
+								}
+							};
+						}),
+						{
+							type: "separator"
+						},
+						{
 							label: translate.t("Choose pieces folder..."),
 							click: () => {
 								let folders = open_dialog(win, {
@@ -1977,15 +2036,6 @@ function menu_build() {
 							}
 						},
 						{
-							label: translate.t("Default"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "change_piece_set",
-									args: [null]
-								});
-							}
-						},
-						{
 							type: "separator"
 						},
 						{
@@ -1999,6 +2049,28 @@ function menu_build() {
 				{
 					label: translate.t("Background"),
 					submenu: [
+						{
+							label: translate.t("Default"),
+							type: "checkbox",
+							checked: shown_board === "Default",
+							click: () => {
+								win.webContents.send("call", {
+									fn: "change_background",
+									args: [null]
+								});
+							}
+						},
+						{
+							type: "separator"
+						},
+						...board_entries(bundled_themes.boards.filter(board => !board.file)),		// Fork: the boards of two colours,
+						{
+							type: "separator"
+						},
+						...board_entries(bundled_themes.boards.filter(board => board.file)),		// then the images.
+						{
+							type: "separator"
+						},
 						{
 							label: translate.t("Choose background image..."),
 							click: () => {
@@ -2016,15 +2088,6 @@ function menu_build() {
 									config.background_dialog_folder = path.dirname(file);
 									win.webContents.send("set", {background_dialog_folder: path.dirname(file)});
 								}
-							}
-						},
-						{
-							label: translate.t("Default"),
-							click: () => {
-								win.webContents.send("call", {
-									fn: "change_background",
-									args: [null]
-								});
 							}
 						},
 					]

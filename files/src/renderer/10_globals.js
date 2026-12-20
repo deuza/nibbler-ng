@@ -34,6 +34,7 @@ try {
 
 const background = require("./modules/background");
 const bundled_engines = require("./modules/bundled_engines");
+const bundled_themes = require("./modules/bundled_themes");
 const child_process = require("child_process");
 const config_io = require("./modules/config_io");
 const custom_uci = require("./modules/custom_uci");
@@ -100,6 +101,12 @@ let alert = (msg) => {
 if (images.validate_folder(config.override_piece_directory)) {
 	images.load_from(config.override_piece_directory, (success) => {
 		if (!success) {											// Some image in the folder is unusable.
+			images.load_from(path.join(__dirname, "pieces"));
+		}
+	});
+} else if (images.validate_folder(bundled_themes.piece_folder(config.piece_set))) {		// Fork: a set that comes with Nibbler-NG.
+	images.load_from(bundled_themes.piece_folder(config.piece_set), (success) => {
+		if (!success) {
 			images.load_from(path.join(__dirname, "pieces"));
 		}
 	});

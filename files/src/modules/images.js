@@ -7,6 +7,7 @@ let sprites = {
 
 	ready: false,			// Whether a complete set of sprites exists.
 	load_id: 0,				// Identifies the most recent call to load_from().
+	directory: null,		// Fork: the folder of the sprites in use, once ready.
 
 	fully_loaded: function() {
 		return this.ready;
@@ -19,21 +20,30 @@ let sprites = {
 		}
 
 		for (let c of "KkQqRrBbNnPp") {
-
-			if (!fs.existsSync(path.join(directory, `${c.toUpperCase()}.svg`))) {
-				if (!fs.existsSync(path.join(directory, `${c.toUpperCase()}.png`))) {
-					return false;
-				}
-			}
-
-			if (!fs.existsSync(path.join(directory, `_${c.toUpperCase()}.svg`))) {
-				if (!fs.existsSync(path.join(directory, `_${c.toUpperCase()}.png`))) {
-					return false;
-				}
+			if (!sprites.piece_file(directory, c)) {
+				return false;
 			}
 		}
 
 		return true;
+	},
+
+	// Fork: the file of the piece c ("K" for the white king, "k" for the black king) in the folder, or null. The names
+	// of Nibbler come first ("K.svg", "K.png", "_K.svg", "_K.png"), then those of Lichess ("wK.svg", "wK.png", "bK.svg",
+	// "bK.png"), so that a folder of Lichess can be used as it is, and the sets that come from Lichess stay unchanged.
+
+	piece_file: function(directory, c) {
+		let upper = c.toUpperCase();
+		let names = (c === upper) ? [upper, `w${upper}`] : [`_${upper}`, `b${upper}`];
+		for (let name of names) {
+			for (let ext of ["svg", "png"]) {
+				let file = path.join(directory, `${name}.${ext}`);
+				if (fs.existsSync(file)) {
+					return file;
+				}
+			}
+		}
+		return null;
 	},
 
 	// The images are loaded in the background. Only when all 12 have loaded do they replace the
@@ -60,6 +70,7 @@ let sprites = {
 					sprites[c] = new_sprites[c];
 				}
 				sprites.ready = true;
+				sprites.directory = directory;
 			}
 			if (callback) {
 				callback(success);
@@ -83,10 +94,10 @@ let sprites = {
 				finish(false);
 			}, {once: true});
 
-			if (fs.existsSync(path.join(directory, `${name}.svg`))) {
-				new_sprites[c].src = path.join(urlsafe_directory, `${name}.svg`);
-			} else if (fs.existsSync(path.join(directory, `${name}.png`))) {
-				new_sprites[c].src = path.join(urlsafe_directory, `${name}.png`);
+			let file = sprites.piece_file(directory, c);		// Fork: the names of Nibbler, or else those of Lichess.
+
+			if (file) {
+				new_sprites[c].src = path.join(urlsafe_directory, path.basename(file));
 			} else {
 				console.log(`Failed to find image ${name}.svg or ${name}.png`);
 				finish(false);

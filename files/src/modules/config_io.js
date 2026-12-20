@@ -169,6 +169,8 @@ exports.defaults = {
 	"save_enabled": false,
 	"override_piece_directory": null,
 	"override_board": null,
+	"piece_set": "",					// Fork: a set that comes with Nibbler-NG, by its name on Lichess. "" for the default pieces.
+	"board_theme": "",					// Fork: the same for the board. "" for the default board, of light_square and dark_square.
 
 	"leelaish_names": ["Lc0", "Leela", "Ceres"],		// If this gets updated, will need to fix old config files.
 
