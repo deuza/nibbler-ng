@@ -320,8 +320,10 @@ let hub_props = {
 		if (ok) {
 			this.position_changed(false, false);
 		} else {
-			if (this.ai_run && config.behaviour === "auto_analysis") {
-				this.ai_run.done = true;				// Fork: the whole game is evaluated, the prompt can be made (see ai_run_end()).
+			// Fork: the whole game is evaluated, the prompt can be made (see ai_run_end()). Only at the last position of the
+			// game: the end of another line is not the end of the evaluation.
+			if (this.ai_run && config.behaviour === "auto_analysis" && this.tree.node === this.ai_run.root.get_end()) {
+				this.ai_run.done = true;
 			}
 			this.set_behaviour("halt");
 		}
@@ -3164,6 +3166,14 @@ let hub_props = {
 		if (illegal_reason) {
 			console.log(`hub.move(${s}) - ${illegal_reason}`);
 			return false;
+		}
+
+		// Fork: a move played during the evaluation of the game for the AI analysis ends it, and nothing is copied, as a move
+		// through the game does. Auto-evaluate line would go on from the new position, to the end of a line that is not the
+		// game, or past a position of the game left half evaluated.
+
+		if (this.ai_run) {
+			this.set_behaviour("halt");
 		}
 
 		this.tree.make_move(s);
