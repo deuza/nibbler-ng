@@ -2623,7 +2623,8 @@ let hub_props = {
 		// The name of the opening, asked of the masters database of the Lichess opening explorer, which needs an API token:
 		// the position after each move of the game in turn, one request a second, until the database has no game of the
 		// position. The last name given is that of the opening. Not asked for a game whose tags name its opening already
-		// (Lichess writes it in the PGN of its games).
+		// (Lichess writes it in the PGN of its games). If a request fails, the last name given until then is kept, with the
+		// error, which the final box tells: the name may be less precise than the one a later position would have given.
 
 		this.ai_opening = null;
 
@@ -2636,9 +2637,9 @@ let hub_props = {
 
 		this.lichess_busy = true;
 
-		let promise = (async () => {
+		let found = null;
 
-			let found = null;
+		let promise = (async () => {
 
 			for (let i = 1; i < nodes.length && i <= 40; i++) {
 
@@ -2670,7 +2671,7 @@ let hub_props = {
 
 		})().catch(err => {
 			console.log(err);
-			return {error: err.message};
+			return Object.assign({error: err.message}, found);
 		}).finally(() => {
 			this.lichess_busy = false;
 		});
@@ -2822,6 +2823,9 @@ let hub_props = {
 
 		if (opening && opening.name) {
 			divs.push(`<div class="infoline">Opening, named by Lichess: ${SafeStringHTML(opening.eco)} ${SafeStringHTML(opening.name)}.</div>`);
+			if (opening.error) {						// A later request failed: see ai_start_opening().
+				divs.push(`<div class="infoline yellow">The name may be incomplete: ${SafeStringHTML(opening.error)}</div>`);
+			}
 		} else if (opening && opening.error) {
 			divs.push(`<div class="infoline yellow">The opening was not named: ${SafeStringHTML(opening.error)}</div>`);
 		}
