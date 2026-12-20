@@ -261,6 +261,7 @@ function AiAnalysisData(root, side, book) {
 			flags: [],
 			extra: [],
 			weak: null,
+			judged: false,
 		};
 
 		// The opening book...
@@ -282,12 +283,17 @@ function AiAnalysisData(root, side, book) {
 			}
 		}
 
-		// A weak move: the expected score that it lost, against the best move of the engine...
+		// A weak move: the expected score that it lost, against the best move of the engine. The engine judges a move only
+		// if the position before it and the position after it are both evaluated: any other move is marked "not judged",
+		// since nothing says whether it is weak. So it is for every move of a game played against the engine and never
+		// evaluated since, in which the engine only searched at its own turn, one position out of two.
 
 		let eb = evals[i];
 		let ea = evals[i + 1];
 
 		if (eb && ea && !eb.over) {
+
+			line.judged = true;
 
 			let best = eb.pv.length > 0 ? eb.pv[0] : null;
 			let best_nice = best && !before.board.illegal(best) ? before.board.nice_string(best) : null;
@@ -326,6 +332,9 @@ function AiAnalysisData(root, side, book) {
 					line.extra.push(`FEN ${before.board.fen(true)}`);
 				}
 			}
+
+		} else {
+			line.flags.push("not judged");
 		}
 
 		// Facts...
@@ -417,6 +426,7 @@ function AiAnalysisData(root, side, book) {
 	}
 
 	let weak_of_player = side ? lines.filter(line => line.weak && line.mover === side).map(line => `${line.label} (${line.weak})`) : [];
+	let of_player = side ? lines.filter(line => line.mover === side) : [];
 
 	return {
 		nodes, evals, lines, result, facts, warning, book_used,
@@ -424,6 +434,9 @@ function AiAnalysisData(root, side, book) {
 		plies_evaluated: evals.slice(1).filter(e => e !== null).length,
 		any_eval: evals.some(e => e && !e.over),
 		weak_of_player,
+		judged: lines.filter(line => line.judged).length,				// The moves that the engine judged, weak or not...
+		player_moves: of_player.length,									// ...and those of the player, of all their moves.
+		player_judged: of_player.filter(line => line.judged).length,
 	};
 }
 
@@ -684,6 +697,8 @@ function AiAnalysisPrompt(o) {
 		PLIES_EVALUATED: data.plies_evaluated,
 		PLAYER_WEAK_COUNT: data.weak_of_player.length === 1 ? "this one" : `these ${data.weak_of_player.length}`,
 		PLAYER_WEAK_MOVES: data.weak_of_player.join(", "),
+		PLAYER_MOVES: data.player_moves,
+		PLAYER_JUDGED: data.player_judged,
 		OPENING: opening,
 		CLOCK: clock,
 		RESULT_ALERT: data.warning ? data.warning.charAt(0).toUpperCase() + data.warning.slice(1) : "",
@@ -702,6 +717,9 @@ function AiAnalysisPrompt(o) {
 		PARTIAL: data.plies_evaluated < data.plies,
 		BOOK: data.book_used || data.lines.some(line => line.flags.some(f => f.startsWith("out of book"))),
 		NO_WEAK_MOVE: data.weak_of_player.length === 0,
+		UNJUDGED: data.judged < data.plies,								// Some moves are marked "not judged"...
+		PLAYER_UNJUDGED: data.player_judged < data.player_moves,		// ...some of the player's among them...
+		PLAYER_JUDGED: data.player_judged > 0,							// ...but not all of the player's.
 		OPPONENT_ENGINE: o.opponent_engine ? true : false,
 		OPENING_KNOWN: opening !== "",
 		QUESTION: o.question ? true : false,

@@ -48,7 +48,7 @@ function NewHub() {
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
 	hub.play_game_answer_time = 0;						// Fork: when its question was last answered (performance.now()), see the wheel in 99_start.js.
 	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(), for Play > Resign.
-	hub.ai_play_record = null;							// Fork: the last game of that box, for Play > AI game analysis...: {root, colour, opponent, elo}.
+	hub.ai_play_record = null;							// Fork: the last game of that box, for Play > AI game analysis...: {root, colour, opponent, strength}.
 	hub.ai_box = null;									// Fork: the choices of the box of Play > AI game analysis..., while it shows.
 	hub.ai_answers = null;								// Fork: what that box was last answered, for the prompt.
 	hub.ai_run = null;									// Fork: the evaluation of the whole game that the box started: {engine, root, limit, by_time, multipv, done}.
@@ -286,10 +286,22 @@ let hub_props = {
 	},
 
 	play_this_colour: function() {
+
 		if (this.tree.node.board.active === "w") {
 			this.set_behaviour("play_white");
 		} else {
 			this.set_behaviour("play_black");
+		}
+
+		// Fork: in a game started by Play > Play against an engine... that goes on, the engine has the colour to move, at the
+		// strength of the game, and the user the other one: at the user's turn, they have changed sides. The colour of the
+		// user is kept up to date, for the result in the status bar (see play_game_result()) and for the colour that Play >
+		// AI game analysis... offers. Not on a position that ends the game, whose result must stay what it was.
+
+		let record = this.ai_play_record;
+
+		if (record && record.root === this.tree.root && this.play_game_running()) {
+			record.colour = config.behaviour === "play_white" ? "b" : "w";
 		}
 	},
 
@@ -320,8 +332,10 @@ let hub_props = {
 		if (ok) {
 			this.position_changed(false, false);
 		} else {
-			if (this.ai_run && config.behaviour === "auto_analysis") {
-				this.ai_run.done = true;				// Fork: the whole game is evaluated, the prompt can be made (see ai_run_end()).
+			// Fork: the whole game is evaluated, the prompt can be made (see ai_run_end()). Only at the last position of the
+			// game: the end of another line is not the end of the evaluation.
+			if (this.ai_run && config.behaviour === "auto_analysis" && this.tree.node === this.ai_run.root.get_end()) {
+				this.ai_run.done = true;
 			}
 			this.set_behaviour("halt");
 		}
@@ -2621,7 +2635,8 @@ let hub_props = {
 		// The name of the opening, asked of the masters database of the Lichess opening explorer, which needs an API token:
 		// the position after each move of the game in turn, one request a second, until the database has no game of the
 		// position. The last name given is that of the opening. Not asked for a game whose tags name its opening already
-		// (Lichess writes it in the PGN of its games).
+		// (Lichess writes it in the PGN of its games). If a request fails, the last name given until then is kept, with the
+		// error, which the final box tells: the name may be less precise than the one a later position would have given.
 
 		this.ai_opening = null;
 
@@ -2634,9 +2649,9 @@ let hub_props = {
 
 		this.lichess_busy = true;
 
-		let promise = (async () => {
+		let found = null;
 
-			let found = null;
+		let promise = (async () => {
 
 			for (let i = 1; i < nodes.length && i <= 40; i++) {
 
@@ -2668,7 +2683,7 @@ let hub_props = {
 
 		})().catch(err => {
 			console.log(err);
-			return {error: err.message};
+			return Object.assign({error: err.message}, found);
 		}).finally(() => {
 			this.lichess_busy = false;
 		});
@@ -2770,11 +2785,11 @@ let hub_props = {
 
 			this.ai_last_prompt = result.text;
 			clipboard_write(result.text);
-			this.show_ai_done_box(result.data, opening);
+			this.show_ai_done_box(result.data, opening, run !== null);
 		});
 	},
 
-	show_ai_done_box: function(data, opening) {
+	show_ai_done_box: function(data, opening, evaluated) {		// evaluated: whether the engine has just evaluated the whole game.
 
 		let divs = [];
 
@@ -2783,17 +2798,32 @@ let hub_props = {
 				  `${this.ai_last_prompt.length} characters, the game and the figures of the engine included.</div>`);
 		divs.push(`<div class="infoline">Moves evaluated: ${data.plies_evaluated} of ${data.plies}.</div>`);
 
-		if (this.ai_answers && this.ai_answers.side) {
+		// The engine judges a move, weak or not, only if the positions before and after it are both evaluated (see
+		// AiAnalysisData()): every move after the evaluation of the whole game, none in a game just played against the
+		// engine, which only searched at its own turn. The box says how many, of the user's moves if their colour is known,
+		// so that "no weak move" is never read where the engine judged nothing.
+
+		let side = this.ai_answers ? this.ai_answers.side : "";
+		let judged = side ? data.player_judged : data.judged;
+		let total = side ? data.player_moves : data.plies;
+
+		if (judged < total) {
+			divs.push(`<div class="infoline yellow">${side ? "Your moves" : "Moves"} judged by the engine: ${judged} of ${total}.` +
+					  (evaluated ? "" : `<br>To have them all judged, answer Yes to "Evaluate the whole game first".`) + `</div>`);
+		}
+
+		if (side && (judged > 0 || total === 0)) {
 			let weak = data.weak_of_player;
+			let label = judged < total ? "Your weak moves among them:" : "Your weak moves:";
 			// The box does not wrap: a few moves a line, none cut in two.
 			let lines = [];
-			let line = "Your weak moves:";
+			let line = label;
 			if (weak.length === 0) {
 				line += " none";
 			}
 			weak.forEach((w, i) => {
 				let item = " " + w + (i < weak.length - 1 ? "," : "");
-				if (line.length + item.length > 60 && line.trim() !== "Your weak moves:") {
+				if (line.length + item.length > 60 && line.trim() !== label) {
 					lines.push(line);
 					line = "   ";
 				}
@@ -2805,6 +2835,9 @@ let hub_props = {
 
 		if (opening && opening.name) {
 			divs.push(`<div class="infoline">Opening, named by Lichess: ${SafeStringHTML(opening.eco)} ${SafeStringHTML(opening.name)}.</div>`);
+			if (opening.error) {						// A later request failed: see ai_start_opening().
+				divs.push(`<div class="infoline yellow">The name may be incomplete: ${SafeStringHTML(opening.error)}</div>`);
+			}
 		} else if (opening && opening.error) {
 			divs.push(`<div class="infoline yellow">The opening was not named: ${SafeStringHTML(opening.error)}</div>`);
 		}
@@ -3149,6 +3182,14 @@ let hub_props = {
 		if (illegal_reason) {
 			console.log(`hub.move(${s}) - ${illegal_reason}`);
 			return false;
+		}
+
+		// Fork: a move played during the evaluation of the game for the AI analysis ends it, and nothing is copied, as a move
+		// through the game does. Auto-evaluate line would go on from the new position, to the end of a line that is not the
+		// game, or past a position of the game left half evaluated.
+
+		if (this.ai_run) {
+			this.set_behaviour("halt");
 		}
 
 		this.tree.make_move(s);
@@ -5129,6 +5170,7 @@ let hub_props = {
 		}
 
 		this.looker.clear_queue();
+		this.looker.refused_token = null;				// Fork: a choice of explorer asks again, even with a token that Lichess refused.
 
 		if (value) {
 			this.looker.add_to_queue(this.tree.node);
