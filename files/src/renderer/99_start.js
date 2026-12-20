@@ -67,6 +67,10 @@ rightgridder.style["height"] = `${canvas.height}px`;
 
 hub.change_background(config.override_board, false);
 
+if (!config.override_board && config.board_theme) {		// Fork: a board that comes with Nibbler-NG.
+	hub.set_board_theme(config.board_theme, false);
+}
+
 for (let y = 0; y < 8; y++) {
 	let tr1 = document.createElement("tr");
 	let tr2 = document.createElement("tr");
@@ -318,6 +322,7 @@ setTimeout(force_gc, 300000);
 
 function enter_loop() {
 	if (images.fully_loaded()) {
+		hub.send_ack_piece_set();				// Fork: ticks the pieces in use in Display > Pieces.
 		hub.spin();
 		ipcRenderer.send("renderer_ready", null);
 	} else {

@@ -5284,11 +5284,35 @@ let hub_props = {
 		images.load_from(directory || path.join(__dirname, "pieces"), (success) => {
 			if (!success) {										// We still have the old pieces.
 				alert(messages.pieces_failed_to_load);
+				this.send_ack_piece_set();						// Fork: the tick goes back to them.
 				return;
 			}
 			this.friendly_draws = New2DArray(8, 8, null);
 			this.enemy_draws = New2DArray(8, 8, null);
 			config["override_piece_directory"] = directory;
+			config.piece_set = "";								// Fork: a folder of the user's, or the default pieces.
+			this.send_ack_piece_set();
+		});
+	},
+
+	set_piece_set: function(name) {					// Fork: a set that comes with Nibbler-NG, by its name (modules/bundled_themes.js).
+		let directory = bundled_themes.piece_folder(name);
+		if (images.validate_folder(directory) === false) {
+			alert(messages.invalid_pieces_directory);
+			this.send_ack_piece_set();
+			return;
+		}
+		images.load_from(directory, (success) => {
+			if (!success) {										// We still have the old pieces.
+				alert(messages.pieces_failed_to_load);
+				this.send_ack_piece_set();
+				return;
+			}
+			this.friendly_draws = New2DArray(8, 8, null);
+			this.enemy_draws = New2DArray(8, 8, null);
+			config.override_piece_directory = null;
+			config.piece_set = name;
+			this.send_ack_piece_set();
 		});
 	},
 
@@ -5302,7 +5326,29 @@ let hub_props = {
 		}
 		if (config_save) {
 			config.override_board = file;
+			config.board_theme = "";							// Fork: an image of the user's, or the default board.
 		}
+		this.send_ack_board_theme((file && fs.existsSync(file)) ? null : "");		// Fork
+	},
+
+	set_board_theme: function(name, config_save = true) {		// Fork: a board that comes with Nibbler-NG, by its name (modules/bundled_themes.js).
+		let board = bundled_themes.board(name);
+		if (!board) {											// Unknown, or its image is missing: the default board.
+			this.change_background(null, config_save);
+			return;
+		}
+		if (board.file) {
+			let img = new Image();
+			img.src = board.file;
+			boardsquares.style["background-image"] = `url("${img.src}")`;
+		} else {
+			boardsquares.style["background-image"] = background(board.light, board.dark, config.square_size);
+		}
+		if (config_save) {
+			config.override_board = null;
+			config.board_theme = name;
+		}
+		this.send_ack_board_theme(name);
 	},
 
 	rebuild_sizes: function() {
@@ -5360,6 +5406,18 @@ let hub_props = {
 
 	send_ack_logfile: function() {
 		ipcRenderer.send("ack_logfile", config.logfile);
+	},
+
+	send_ack_piece_set: function() {				// Fork: which entry of Display > Pieces the main process ticks.
+		let msg = "";											// The default pieces.
+		if (images.directory && path.resolve(images.directory) !== path.resolve(__dirname, "pieces")) {
+			msg = bundled_themes.piece_set_of(images.directory);		// null for a folder of the user's.
+		}
+		ipcRenderer.send("ack_piece_set", msg);
+	},
+
+	send_ack_board_theme: function(msg) {			// Fork: the same for Display > Background. "" the default board, null an image of the user's.
+		ipcRenderer.send("ack_board_theme", msg);
 	},
 
 	save_config: function() {
