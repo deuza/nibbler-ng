@@ -144,7 +144,7 @@ The menu names below are those of the English menus, which are the default.
 
 * **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything by itself: it only downloads the extra engines and the mate puzzles, when you ask for them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md, and "Mate puzzles").
 * **Settings.** Your choices are kept from one start to the next. Dev > Show config.json and Dev > Show engines.json open the folder where they are saved, described in [Settings files](TECHNICAL.md#settings-files).
-* **Logs.** Dev > Show error log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file.
+* **Logs.** Dev > Show log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file.
 
 ### Play against an engine
 

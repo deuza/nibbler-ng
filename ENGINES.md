@@ -250,7 +250,7 @@ Lc0 also reads an `lc0.config` file placed in the same folder as its executable,
 
 **A new engine.** Its entry starts with a limit of 1 node for Engine > Limit - normal (`search_nodes`) and of 10,000 nodes for Engine > Limit - auto-eval / play (`search_nodes_special`). Nibbler-NG treats an engine as Leela-like when the name it gives (UCI `id name`) contains one of the words of the `leelaish_names` key of `config.json`: Lc0, Leela and Ceres. When it starts any other engine whose entry has no MultiPV yet, it sets its MultiPV to 3 and its limit for automatic analysis and play to 10,000,000 nodes. With Engine > Limit by time instead of nodes (`limit_by_time`), both limits are milliseconds, sent to the engine as `go movetime`. A game at a chosen strength has its own limit (see [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md).
 
-**What the engine is told.** Dev > List sent options lists the options sent to the engine in use, with their values. Dev > Logging > Use logfile... writes the exchanges with the engine to a file, where the lines sent to the engine start with `-->`. Dev > Show error log shows what the engine writes to its error output, with the messages of Nibbler-NG.
+**What the engine is told.** Dev > List sent options lists the options sent to the engine in use, with their values. Dev > Logging > Use logfile... writes the exchanges with the engine to a file, where the lines sent to the engine start with `-->`. Dev > Show log shows what the engine writes to its error output, with the messages of Nibbler-NG.
 
 **Lc0 and memory.** Lc0 can run out of memory if a search goes on for too long. Set a node limit in Engine > Limit - normal, for instance 10,000,000.
 

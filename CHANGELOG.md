@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The screenshots of the README and ENGINES are taken again on Linux with Nibbler-NG 4.4.0, so that they show its menus: the menu bar with the Lichess menu, between Play and Dev, and the Play menu with Play > AI game analysis..., under Play > Resign. Of the 46 images of `files/misc/screenshots`, 44 change, with the same scenes and the same names, in English and in French, the Play menu in German included: the one of the book reloaded at startup, taken again, comes out the same, and the box that says that a new version is out keeps its screenshot of 4.2.0, as its caption says. README: the credits, which give the version of the screenshots.
 
+- Dev > Show error log is now Dev > Show log, and the word for error leaves its translations in the 17 other languages too (in French: Dev > Afficher le journal): it shows all that the engine writes to its error output, with the messages of Nibbler-NG, such as the books loaded, and not only errors. The lines that report an error or a warning are still in red. README, ENGINES and TECHNICAL: the menu cited.
+
 ### Removed
 
 - Display > Online API > ChessDB.cn evals, and with it Display > Online API: the Lichess menu now holds the two explorers, and Display > Online API > None is a click on the explorer ticked. A `config.json` that still chooses ChessDB.cn means no online API, and the interface may no longer connect to www.chessdb.cn (content security policy).
