@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - In such a game, the pieces of the engine stay put during its turn: a click or a drag on the board does nothing, and the status bar says `Wait for the engine's move.` Before, one of its pieces could be moved in its place: the move searched by the engine was then dropped, and you were to move again. README: point "Its pieces stay put" ("Ses pièces ne bougent pas" in French). TECHNICAL: point "The turn of the engine" ("Le tour du moteur").
 
+- When a download of the extra engines (Engine > Install the extra engines...) or of the mate puzzles (Play > Mate puzzles > Install the puzzle database...) fails once its box is closed, the red message of the status bar is now short enough for the bar at the default size of the window: `Extra engines not installed (see the Engine menu)` and `Mate puzzles not installed (see Play > Mate puzzles)`. Before, it gave the whole path of the menu entry and was cut off before its end, since 4.2.0 for the engines and since 4.3.0 for the puzzles.
+
 ## [4.3.0] - 2026-12-16
 
 ### Added
