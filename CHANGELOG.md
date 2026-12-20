@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-20
+
 ### Added
 
 - Play > Resign, just under Play > Play against an engine..., gives up the game of that box once its question is answered (`Resign the game?`), and is greyed out when no such game is played. The entry and its question are translated in the 17 languages other than English (in French: Jouer > Abandonner, `Abandonner la partie ?`). You lose: the `Result` tag of the game gets `0-1` or `1-0`, which a saved PGN writes as the PGN standard notes a resignation, with no other tag. The engine stops, its analysis shows again, and the game ends for good, its strength with it: Play > Play this colour then plays at full strength. The moves and the position on the board stay as they are. README: point "Resigning" ("Abandonner" in French), and the screenshots of the Play menu taken again. TECHNICAL: point "Resign" ("Abandonner").
