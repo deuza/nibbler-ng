@@ -37,6 +37,10 @@ const drag_handler = {
 
 		event.preventDefault();							// I forget why?
 
+		if (hub.play_engine_turn()) {					// Fork: no drag while the engine is to move in a game against it.
+			return;
+		}
+
 		let piece_style = overlay_td.style.backgroundImage;
 		if (!piece_style || piece_style === "none") {
 			return;

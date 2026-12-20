@@ -69,7 +69,9 @@ function NewStatusHandler() {
 
 		} else if (node.terminal_reason()) {
 
-			statusbox.innerHTML = `<span class="yellow">${node.terminal_reason()}</span>`;
+			// Fork: and the result of a game started by Play > Play against an engine..., seen from the user.
+
+			statusbox.innerHTML = `<span class="yellow">${node.terminal_reason()}${SafeStringHTML(hub.play_game_result(node))}</span>`;
 
 		} else {
 
@@ -130,7 +132,10 @@ function NewStatusHandler() {
 
 					let stoppedtext = "";
 
-					if (config.behaviour !== "halt") {
+					// Fork: not in a game of Play > Play against an engine..., whose move may wait once the search is over
+					// (see hub.play_move_wait()).
+
+					if (config.behaviour !== "halt" && !hub.play_game_running(node)) {
 						stoppedtext = ` <span class="blue">(stopped)</span>`;
 					}
 /*

@@ -2,9 +2,11 @@
 
 let arrow_props = {
 
-	draw_arrows: function(node, specific_source, show_move) {		// If not nullish, specific_source is a Point() and show_move is a string
+	draw_arrows: function(node, specific_source, show_move, neutral) {		// If not nullish, specific_source is a Point() and show_move is a string
 
 		// Function is responsible for updating the one_click_moves array.
+		// Fork: if neutral is true, every arrow is drawn as for a move that the engine has not looked at, in the same colour
+		// and with a "?" in its head, whatever the engine knows of it: during a game against an engine (see hub).
 
 		for (let x = 0; x < 8; x++) {
 			for (let y = 0; y < 8; y++) {
@@ -179,6 +181,10 @@ let arrow_props = {
 					colour = config.terrible_colour;
 				}
 
+				if (neutral) {
+					colour = config.terrible_colour;	// Fork: as for a move that the engine has not looked at.
+				}
+
 				let x_head_adjustment = 0;				// Adjust head of arrow for castling moves...
 				let normal_castling_flag = false;
 
@@ -343,6 +349,10 @@ let arrow_props = {
 
 			if (show_move_was_forced && o.info.move === show_move) {
 				s = "?";
+			}
+
+			if (neutral) {
+				s = "?";								// Fork: likewise.
 			}
 
 			boardctx.fillText(s, cc2.cx, cc2.cy + 1);
