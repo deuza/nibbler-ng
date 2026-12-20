@@ -48,7 +48,7 @@ function NewHub() {
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
 	hub.play_game_answer_time = 0;						// Fork: when its question was last answered (performance.now()), see the wheel in 99_start.js.
 	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(), for Play > Resign.
-	hub.ai_play_record = null;							// Fork: the last game of that box, for Play > AI game analysis...: {root, colour, opponent, elo}.
+	hub.ai_play_record = null;							// Fork: the last game of that box, for Play > AI game analysis...: {root, colour, opponent, strength}.
 	hub.ai_box = null;									// Fork: the choices of the box of Play > AI game analysis..., while it shows.
 	hub.ai_answers = null;								// Fork: what that box was last answered, for the prompt.
 	hub.ai_run = null;									// Fork: the evaluation of the whole game that the box started: {engine, root, limit, by_time, multipv, done}.
@@ -286,10 +286,22 @@ let hub_props = {
 	},
 
 	play_this_colour: function() {
+
 		if (this.tree.node.board.active === "w") {
 			this.set_behaviour("play_white");
 		} else {
 			this.set_behaviour("play_black");
+		}
+
+		// Fork: in a game started by Play > Play against an engine... that goes on, the engine has the colour to move, at the
+		// strength of the game, and the user the other one: at the user's turn, they have changed sides. The colour of the
+		// user is kept up to date, for the result in the status bar (see play_game_result()) and for the colour that Play >
+		// AI game analysis... offers. Not on a position that ends the game, whose result must stay what it was.
+
+		let record = this.ai_play_record;
+
+		if (record && record.root === this.tree.root && this.play_game_running()) {
+			record.colour = config.behaviour === "play_white" ? "b" : "w";
 		}
 	},
 
