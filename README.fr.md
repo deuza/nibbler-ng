@@ -144,7 +144,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 
 * **Mises à jour.** Au démarrage, Nibbler-NG demande à GitHub si une nouvelle version est sortie, et propose alors d'ouvrir sa page (voir "Recherche d'une nouvelle version"). Il ne télécharge et n'installe jamais rien de lui-même : il ne télécharge que les moteurs en plus et les problèmes de mat, quand vous les demandez (voir [Moteurs en plus](ENGINES.fr.md#moteurs-en-plus) dans ENGINES.fr.md, et "Problèmes de mat").
 * **Réglages.** Vos choix sont conservés d'un démarrage à l'autre. Dev > Afficher config.json et Dev > Afficher engines.json ouvrent le dossier où ils sont enregistrés, décrit dans [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages).
-* **Journaux.** Dev > Afficher journal erreurs affiche les messages du moteur et de Nibbler-NG. Dev > Journalisation > Utiliser fichier journal... écrit les échanges avec le moteur dans un fichier.
+* **Journaux.** Dev > Afficher le journal affiche les messages du moteur et de Nibbler-NG. Dev > Journalisation > Utiliser fichier journal... écrit les échanges avec le moteur dans un fichier.
 
 ### Jouer contre un moteur
 

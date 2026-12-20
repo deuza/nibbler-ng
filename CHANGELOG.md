@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The screenshots of the README and ENGINES are taken again on Linux with Nibbler-NG 4.4.0, so that they show its menus: the menu bar with the Lichess menu, between Play and Dev, and the Play menu with Play > AI game analysis..., under Play > Resign. Of the 46 images of `files/misc/screenshots`, 44 change, with the same scenes and the same names, in English and in French, the Play menu in German included: the one of the book reloaded at startup, taken again, comes out the same, and the box that says that a new version is out keeps its screenshot of 4.2.0, as its caption says. README: the credits, which give the version of the screenshots.
 
+- Dev > Show error log is now Dev > Show log, and the word for error leaves its translations in the 17 other languages too (in French: Dev > Afficher le journal): it shows all that the engine writes to its error output, with the messages of Nibbler-NG, such as the books loaded, and not only errors. The lines that report an error or a warning are still in red. README, ENGINES and TECHNICAL: the menu cited.
+
 ### Removed
 
 - Display > Online API > ChessDB.cn evals, and with it Display > Online API: the Lichess menu now holds the two explorers, and Display > Online API > None is a click on the explorer ticked. A `config.json` that still chooses ChessDB.cn means no online API, and the interface may no longer connect to www.chessdb.cn (content security policy).
@@ -58,6 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In such a game, the pieces of the engine stay put during its turn: a click or a drag on the board does nothing, and the status bar says `Wait for the engine's move.` Before, one of its pieces could be moved in its place: the move searched by the engine was then dropped, and you were to move again. README: point "Its pieces stay put" ("Ses pièces ne bougent pas" in French). TECHNICAL: point "The turn of the engine" ("Le tour du moteur").
 
 - When a download of the extra engines (Engine > Install the extra engines...) or of the mate puzzles (Play > Mate puzzles > Install the puzzle database...) fails once its box is closed, the red message of the status bar is now short enough for the bar at the default size of the window: `Extra engines not installed (see the Engine menu)` and `Mate puzzles not installed (see Play > Mate puzzles)`. Before, it gave the whole path of the menu entry and was cut off before its end, since 4.2.0 for the engines and since 4.3.0 for the puzzles.
+
+- `files/scripts/install_mac.sh` is now executable in the repository, as `install.sh` and the other scripts of `files/scripts` are: `./files/scripts/install_mac.sh` works from a clone, and `release.sh` copies it as such into `files/scripts/dist`. A script downloaded alone, from a release or elsewhere, is never executable, since a download over HTTP does not carry the mode of a file: `bash install_mac.sh`, as the README says, needs none. TECHNICAL: the point "Where to get them" of "Installation scripts" ("Où les trouver", "Scripts d'installation" in French).
 
 ## [4.3.0] - 2026-12-16
 

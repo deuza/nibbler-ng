@@ -5147,7 +5147,7 @@ function menu_build() {
 					}
 				},
 				{
-					label: translate.t("Show error log"),
+					label: translate.t("Show log"),
 					click: () => {
 						win.webContents.send("call", "show_error_log");
 					}
