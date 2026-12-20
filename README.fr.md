@@ -396,6 +396,6 @@ Les problèmes de mat viennent de la [base de problèmes de Lichess](https://dat
 
 Les pièces viennent de Lichess ([lichess.org](https://lichess.org)). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
 
-Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.2.0, ou 4.3.0 pour celles des problèmes de mat, ou 4.4.0 pour celles du menu Jouer, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858, d'autres parties célèbres jouées de 1851 à 1925, un problème du jour de Lichess, et un problème de mat de sa base de problèmes.
+Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.4.0, ou 4.2.0 pour la boîte qui annonce une nouvelle version, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858, d'autres parties célèbres jouées de 1851 à 1925, un problème du jour de Lichess, et un problème de mat de sa base de problèmes.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>
