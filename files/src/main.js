@@ -39,6 +39,7 @@ const running_as_electron = require("./modules/running_as_electron");
 const stringify = require("./modules/stringify");
 const translate = require("./modules/translate");
 const url = require("url");
+const windows_shortcuts = require("./modules/windows_shortcuts");
 
 translate.register_startup_language(config.language);
 
@@ -184,6 +185,8 @@ function startup() {
 		if (config.check_new_version) {				// Fork: once per start, never again until the next one.
 			check_new_version();
 		}
+
+		shortcuts_at_startup();						// Fork: Windows only.
 	});
 
 	electron.ipcMain.on("alert", (event, msg) => {
@@ -262,6 +265,21 @@ function startup() {
 
 	electron.ipcMain.on("ack_puzzle_over", (event, msg) => {
 		set_one_enabled(msg ? true : false, "Play", "Mate puzzles", "See the puzzle on Lichess");
+	});
+
+	// Fork: the box of the shortcuts and File > Add to Start menu and desktop (Windows only) ask for the shortcuts:
+	// all of them, or only those that exist, pointed to this copy of Nibbler-NG (see windows_shortcuts.js).
+
+	electron.ipcMain.on("make_shortcuts", (event, existing_only) => {
+		if (!windows_shortcuts.available()) {
+			return;
+		}
+		existing_only = existing_only ? true : false;
+		let failed = windows_shortcuts.make(electron.app.getPath("exe"), existing_only);
+		win.webContents.send("call", {
+			fn: "shortcuts_made",
+			args: [failed, existing_only],
+		});
 	});
 
 	// Fork: the menu Lichess. The renderer says which explorer of Lichess is used (or null), and whether a token is set.
@@ -631,6 +649,35 @@ function check_new_version() {
 	});
 }
 
+// Fork: on Windows, once the renderer is ready, the box of the shortcuts (see show_shortcuts_box() in 95_hub.js). It shows
+// once if they were never offered (an empty windows_shortcuts in config.json, on the first start or on an earlier config.json),
+// then, as long as the user wants them ("yes"), each time a shortcut of Nibbler-NG opens another copy, which is what a new
+// version extracted into its own folder does. Never after a no ("no"): File > Add to Start menu and desktop remains.
+
+function shortcuts_at_startup() {
+
+	if (!windows_shortcuts.available()) {
+		return;
+	}
+
+	let exe = electron.app.getPath("exe");
+	let other = "";
+
+	if (config.windows_shortcuts === "yes") {
+		other = windows_shortcuts.other_copy(exe);
+		if (!other) {
+			return;
+		}
+	} else if (config.windows_shortcuts) {
+		return;
+	}
+
+	win.webContents.send("call", {
+		fn: "shortcuts_box",
+		args: [other, exe],
+	});
+}
+
 function menu_build() {
 
 	// Fork: the two entries that remove the Lichess token are greyed while there is none. The renderer keeps them up to
@@ -672,6 +719,14 @@ function menu_build() {
 						});
 					}
 				},
+				...(windows_shortcuts.available() ? [			// Fork: Windows only, see windows_shortcuts.js
+					{
+						label: translate.t("Add to Start menu and desktop"),
+						click: () => {
+							win.webContents.send("call", "add_shortcuts");
+						}
+					},
+				] : []),
 				{
 					type: "separator"
 				},

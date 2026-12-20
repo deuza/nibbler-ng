@@ -20,6 +20,7 @@ function NewHub() {
 	hub.node_limit_chooser_path = null;					// Engine that show_node_limit_chooser() was last shown for.
 	hub.node_limit_queue = [];							// Fork: engines whose node limit box shows next, on the first start.
 	hub.bundled_book_question = false;					// Fork: whether the box of the bundled book shows after those, on the first start.
+	hub.shortcuts_question = null;						// Fork: [other, exe] for the box of the shortcuts (Windows), until it shows.
 	hub.extra_engines = null;							// Fork: what the box of Engine > Install the extra engines... knows: {state, stage, ...}.
 	hub.mate_puzzles = null;							// Fork: the same for the box of Play > Mate puzzles > Install the puzzle database...
 	hub.fullbox_config_item = null;						// Name of config item currently being edited in fullbox.
@@ -4999,7 +5000,7 @@ let hub_props = {
 
 		if (EventPathString(event, "bundled_book_yes") !== null) {
 			if (event.button !== 2) {
-				this.hide_fullbox();
+				this.next_startup_box();						// Fork: the box of the shortcuts, if it waits (Windows)
 				this.set_book_reload_at_startup(true);
 				this.load_bundled_book();
 			}
@@ -5007,6 +5008,26 @@ let hub_props = {
 		}
 
 		if (EventPathString(event, "bundled_book_no") !== null) {
+			if (event.button !== 2) {
+				this.next_startup_box();
+			}
+			return;
+		}
+
+		// Fork: the box of the shortcuts (Windows): yes for all of them, or only for those that exist.
+
+		let shortcuts = EventPathString(event, "shortcuts_yes_");
+		if (shortcuts !== null) {
+			if (event.button !== 2) {
+				this.hide_fullbox();
+				config.windows_shortcuts = "yes";
+				this.save_config();
+				ipcRenderer.send("make_shortcuts", shortcuts === "existing");
+			}
+			return;
+		}
+
+		if (EventPathString(event, "shortcuts_no") !== null) {
 			if (event.button !== 2) {
 				this.hide_fullbox();
 			}
@@ -6142,7 +6163,8 @@ let hub_props = {
 		// Fork: on the first start, the node limit of the engines that came with Nibbler and are not running is asked in
 		// turn, one box per engine (see start_bundled_engine()). A click in a box shows the next one; closing a box
 		// without a click ends the sequence (see hide_fullbox()). The entry is made when its box shows, as engine_start()
-		// does for a new engine, so that closing the box keeps 1, as the box says. The box of the bundled book comes last.
+		// does for a new engine, so that closing the box keeps 1, as the box says. The box of the bundled book comes next,
+		// then, on Windows, that of the shortcuts (see next_startup_box()).
 
 		while (this.node_limit_queue.length > 0) {
 			let filepath = this.node_limit_queue.shift();
@@ -6159,7 +6181,7 @@ let hub_props = {
 			return;
 		}
 
-		this.hide_fullbox();
+		this.next_startup_box();
 	},
 
 	show_bundled_book_box: function() {
@@ -6187,6 +6209,91 @@ let hub_props = {
 
 		fullbox_content.innerHTML = divs.join("");
 		this.show_fullbox();
+	},
+
+	next_startup_box: function() {
+
+		// Fork: ends a box of the start (a node limit, the bundled book), then shows the box of the shortcuts if it waits for
+		// them (see shortcuts_box()). hide_fullbox() alone forgets it, as closing a box (Escape) ends the boxes of the start.
+
+		let question = this.shortcuts_question;
+		this.hide_fullbox();
+
+		if (question) {
+			this.shortcuts_question = question;
+			this.show_shortcuts_box();
+		}
+	},
+
+	shortcuts_box: function(other, exe) {
+
+		// Fork: called by the main process at startup, on Windows only (see shortcuts_at_startup() in main.js). other is ""
+		// when the shortcuts were never offered, else the copy of Nibbler-NG that they open in place of exe, this one. A box
+		// of the first start goes first, if one is open: this box follows the last of them (see next_startup_box()).
+
+		this.shortcuts_question = [other, exe];
+
+		if (fullbox.style.display !== "block") {
+			this.show_shortcuts_box();
+		}
+	},
+
+	show_shortcuts_box: function() {
+
+		// Fork: the box of the shortcuts (see windows_shortcuts.js). Its answer is no from the moment it shows, which is what
+		// closing it (Escape) means: Nibbler-NG then never asks again, and the first choice makes it yes. Short lines: the
+		// box does not wrap text (white-space: pre) and hides what overflows.
+
+		let [other, exe] = this.shortcuts_question;
+		this.shortcuts_question = null;
+
+		config.windows_shortcuts = "no";
+		this.save_config();
+
+		let divs = [];
+
+		divs.push(`<div class="infoline green">Shortcuts</div>`);
+
+		if (!other) {
+			divs.push(`<div class="infoline">Add Nibbler-NG to the Start menu and to the desktop?<br>` +
+					  `The Start menu gets a folder Nibbler-NG, with Nibbler-NG and a link to its page on GitHub.<br>` +
+					  `The shortcuts open this copy of Nibbler-NG:<br>` +
+					  `<span class="gray">    ${SafeStringHTML(exe)}</span></div>`);
+			divs.push(`<div class="infoline">You can also do it later: File > Add to Start menu and desktop.</div>`);
+			divs.push(`<div class="enginechooser" id="shortcuts_yes_all">Add the shortcuts</div>`);
+			divs.push(`<div class="enginechooser" id="shortcuts_no">No shortcuts</div>`);
+		} else {
+			divs.push(`<div class="infoline">The shortcuts of Nibbler-NG open another copy:<br>` +
+					  `<span class="gray">    ${SafeStringHTML(other)}</span><br>` +
+					  `Make them open this one?<br>` +
+					  `<span class="gray">    ${SafeStringHTML(exe)}</span></div>`);
+			divs.push(`<div class="infoline">If not, Nibbler-NG leaves them alone from now on.<br>` +
+					  `File > Add to Start menu and desktop makes them again at any time.</div>`);
+			divs.push(`<div class="enginechooser" id="shortcuts_yes_existing">Open this copy</div>`);
+			divs.push(`<div class="enginechooser" id="shortcuts_no">Leave them as they are</div>`);
+		}
+
+		fullbox_content.innerHTML = divs.join("");
+		this.show_fullbox();
+	},
+
+	add_shortcuts: function() {						// Fork: File > Add to Start menu and desktop (Windows only).
+		config.windows_shortcuts = "yes";
+		this.save_config();
+		ipcRenderer.send("make_shortcuts", false);
+	},
+
+	shortcuts_made: function(failed, existing_only) {
+
+		// Fork: the answer of the main process, once it has written the shortcuts (see windows_shortcuts.make()).
+
+		if (failed.length > 0) {
+			alert(`These shortcuts could not be written:\n\n${failed.join("\n")}`);
+		} else if (existing_only) {
+			this.set_special_message("The shortcuts now open this copy of Nibbler-NG.", "blue", 5000);
+		} else {
+			this.set_special_message("Shortcuts added to the Start menu and the desktop.", "blue", 5000);
+		}
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -6223,6 +6330,7 @@ let hub_props = {
 		this.fullbox_web_link = null;
 		this.node_limit_queue = [];				// Fork: closing a box ends the node limit boxes of the first start
 		this.bundled_book_question = false;		// Fork: and the box of the bundled book that follows them
+		this.shortcuts_question = null;			// Fork: and the box of the shortcuts, which then shows at the next start
 		this.lichess_games_type = null;
 		this.play_box_return = false;			// Fork: the box of Play > Play against an engine... does not come back
 		fullbox.style.display = "none";
