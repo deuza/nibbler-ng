@@ -30,6 +30,7 @@ exports.defaults = {
 
 	"disable_hw_accel": true,			// Fork: true by default, the official default is false.
 	"check_new_version": true,			// Fork: asks GitHub once per start whether a newer release exists. On by default.
+	"windows_shortcuts": "",			// Fork: Windows only. "" the box of the shortcuts was never shown, "yes" or "no" its answer.
 
 	"width": 1280,
 	"height": 835,
