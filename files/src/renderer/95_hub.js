@@ -5170,6 +5170,7 @@ let hub_props = {
 		}
 
 		this.looker.clear_queue();
+		this.looker.refused_token = null;				// Fork: a choice of explorer asks again, even with a token that Lichess refused.
 
 		if (value) {
 			this.looker.add_to_queue(this.tree.node);
