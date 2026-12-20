@@ -4466,7 +4466,7 @@ let hub_props = {
 		}).then(response => {
 			this.lichess_end();
 			if (response.status === 401) {
-				drop_token("Lichess did not know this token any more. It was deleted from this computer.");
+				drop_token("Token unknown to Lichess: deleted from this computer.");
 				return;
 			}
 			if (response.status === 429) {
@@ -4476,7 +4476,7 @@ let hub_props = {
 			if (!response.ok) {
 				throw new Error(`Lichess replied with HTTP status ${response.status}. The token was kept.`);
 			}
-			drop_token("The Lichess API token was revoked on Lichess and deleted from this computer.");
+			drop_token("Token revoked on Lichess and deleted from this computer.");
 		}).catch(err => {
 			this.lichess_end();
 			alert(err.message);
@@ -5936,7 +5936,7 @@ let hub_props = {
 				this.set_special_message("Extra engines installed", "green", 5000);
 			} else if (msg.stage === "failed") {
 				o.unseen = true;
-				this.set_special_message("Extra engines not installed (see Engine > Install the extra engines...)", "red", 5000);
+				this.set_special_message("Extra engines not installed (see the Engine menu)", "red", 5000);
 			}
 			return;
 		}
@@ -6094,7 +6094,7 @@ let hub_props = {
 				this.set_special_message("Mate puzzles installed", "green", 5000);
 			} else if (msg.stage === "failed") {
 				o.unseen = true;
-				this.set_special_message("Mate puzzles not installed (see Play > Mate puzzles > Install the puzzle database...)", "red", 5000);
+				this.set_special_message("Mate puzzles not installed (see Play > Mate puzzles)", "red", 5000);
 			}
 			return;
 		}
