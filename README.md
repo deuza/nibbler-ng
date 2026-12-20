@@ -396,6 +396,6 @@ The mate puzzles come from the [puzzle database of Lichess](https://database.lic
 
 The pieces are from Lichess ([lichess.org](https://lichess.org)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
 
-The screenshots were taken on Linux, with Nibbler-NG 4.2.0, or 4.3.0 for those of the mate puzzles, or 4.4.0 for those of the Play menu, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, a puzzle of the day of Lichess, and a mate puzzle of its puzzle database.
+The screenshots were taken on Linux, with Nibbler-NG 4.4.0, or 4.2.0 for the box that says that a new version is out, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, a puzzle of the day of Lichess, and a mate puzzle of its puzzle database.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>
