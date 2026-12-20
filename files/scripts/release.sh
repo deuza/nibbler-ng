@@ -50,8 +50,13 @@
 #      them, macOS included, and the build stops if the package differs.
 #      SKIP_MATE_PUZZLES=1 leaves the package out, for one who rebuilds an
 #      older release: Lichess serves the latest dump only, so the one that an
-#      older release names may be gone. The four other files are the same,
-#      and SHA256SUMS then lists them alone.
+#      older release names may be gone. The other files are the same, and
+#      SHA256SUMS then lists them alone.
+#   8. Copies the two installation scripts, files/scripts/install.sh and
+#      files/scripts/install_mac.sh, into files/scripts/dist, as they are in
+#      the commit, and lists them in SHA256SUMS after the archives: the
+#      release holds them, so that they can be downloaded from it with no
+#      clone of the repository, and the signature of SHA256SUMS covers them.
 #
 # All dates are set to SOURCE_DATE_EPOCH, see
 # https://reproducible-builds.org/specs/source-date-epoch/
@@ -107,8 +112,10 @@ cd "$repo_dir"
 # as they are on disk, and this script adds what files/engines and
 # engines.lock describe: any file that is not exactly the committed one
 # (modified, untracked or ignored) would end up in the archives without being
-# part of the commit.
+# part of the commit. The two installation scripts go to the release as they
+# are on disk too.
 committed="files/src files/res files/engines files/scripts/engines.lock"
+committed="$committed files/scripts/install.sh files/scripts/install_mac.sh"
 committed="$committed files/misc/screenshots"
 committed="$committed LICENSE.md README.md README.fr.md CHANGELOG.md"
 committed="$committed ENGINES.md ENGINES.fr.md TECHNICAL.md TECHNICAL.fr.md"
@@ -512,8 +519,14 @@ If ${puzzles_url##*/} is the dump wanted, write these two values in $puzzles_jso
 	info "$puzzles.tar.gz matches $puzzles_json"
 fi
 
+# The installation scripts, as they are in the commit (checked above): the
+# release holds them, so that they can be downloaded from it with no clone of
+# the repository, and SHA256SUMS lists them, so that its signature covers them.
+cp "$script_dir/install.sh" "$script_dir/install_mac.sh" "$dist_dir/"
+
 set -- "$windows.zip" "$linux.tar.gz" "$windows_engines.zip" "$linux_engines.tar.gz"
 [ -n "$skip_puzzles" ] || set -- "$@" "$puzzles.tar.gz"
+set -- "$@" install.sh install_mac.sh
 sha256sum "$@" >SHA256SUMS
 
 info "Done, in $dist_dir:"
