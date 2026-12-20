@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - When a download of the extra engines (Engine > Install the extra engines...) or of the mate puzzles (Play > Mate puzzles > Install the puzzle database...) fails once its box is closed, the red message of the status bar is now short enough for the bar at the default size of the window: `Extra engines not installed (see the Engine menu)` and `Mate puzzles not installed (see Play > Mate puzzles)`. Before, it gave the whole path of the menu entry and was cut off before its end, since 4.2.0 for the engines and since 4.3.0 for the puzzles.
 
+- `files/scripts/install_mac.sh` is now executable in the repository, as `install.sh` and the other scripts of `files/scripts` are: `./files/scripts/install_mac.sh` works from a clone, and `release.sh` copies it as such into `files/scripts/dist`. A script downloaded alone, from a release or elsewhere, is never executable, since a download over HTTP does not carry the mode of a file: `bash install_mac.sh`, as the README says, needs none. TECHNICAL: the point "Where to get them" of "Installation scripts" ("Où les trouver", "Scripts d'installation" in French).
+
 ## [4.3.0] - 2026-12-16
 
 ### Added
