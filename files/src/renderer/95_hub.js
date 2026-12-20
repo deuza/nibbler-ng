@@ -2770,11 +2770,11 @@ let hub_props = {
 
 			this.ai_last_prompt = result.text;
 			clipboard_write(result.text);
-			this.show_ai_done_box(result.data, opening);
+			this.show_ai_done_box(result.data, opening, run !== null);
 		});
 	},
 
-	show_ai_done_box: function(data, opening) {
+	show_ai_done_box: function(data, opening, evaluated) {		// evaluated: whether the engine has just evaluated the whole game.
 
 		let divs = [];
 
@@ -2783,17 +2783,32 @@ let hub_props = {
 				  `${this.ai_last_prompt.length} characters, the game and the figures of the engine included.</div>`);
 		divs.push(`<div class="infoline">Moves evaluated: ${data.plies_evaluated} of ${data.plies}.</div>`);
 
-		if (this.ai_answers && this.ai_answers.side) {
+		// The engine judges a move, weak or not, only if the positions before and after it are both evaluated (see
+		// AiAnalysisData()): every move after the evaluation of the whole game, none in a game just played against the
+		// engine, which only searched at its own turn. The box says how many, of the user's moves if their colour is known,
+		// so that "no weak move" is never read where the engine judged nothing.
+
+		let side = this.ai_answers ? this.ai_answers.side : "";
+		let judged = side ? data.player_judged : data.judged;
+		let total = side ? data.player_moves : data.plies;
+
+		if (judged < total) {
+			divs.push(`<div class="infoline yellow">${side ? "Your moves" : "Moves"} judged by the engine: ${judged} of ${total}.` +
+					  (evaluated ? "" : `<br>To have them all judged, answer Yes to "Evaluate the whole game first".`) + `</div>`);
+		}
+
+		if (side && (judged > 0 || total === 0)) {
 			let weak = data.weak_of_player;
+			let label = judged < total ? "Your weak moves among them:" : "Your weak moves:";
 			// The box does not wrap: a few moves a line, none cut in two.
 			let lines = [];
-			let line = "Your weak moves:";
+			let line = label;
 			if (weak.length === 0) {
 				line += " none";
 			}
 			weak.forEach((w, i) => {
 				let item = " " + w + (i < weak.length - 1 ? "," : "");
-				if (line.length + item.length > 60 && line.trim() !== "Your weak moves:") {
+				if (line.length + item.length > 60 && line.trim() !== label) {
 					lines.push(line);
 					line = "   ";
 				}

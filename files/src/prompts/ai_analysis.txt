@@ -32,7 +32,11 @@ one game for the player described below, who wants to improve.
 Below this prompt, Nibbler-NG, a chess program, gives you:
 - GAME: the complete game, in PGN.
 #! if ENGINE
+#! if PARTIAL
+- ENGINE: part of the moves evaluated by an engine, with facts that Nibbler-NG
+#! else
 - ENGINE: every move evaluated by an engine, with facts that Nibbler-NG
+#! end
   computed from the evaluations. These figures and facts are exact: they
   prevail over your own calculation and over your memory. Engine used:
   {{ENGINE}}.
@@ -76,6 +80,11 @@ need. Your answer has three parts, in this order:
 - The engine evaluated {{PLIES_EVALUATED}} of the {{PLIES}} moves. A dash
   marks the others: give no figure for them.
 #! end
+#! if UNJUDGED
+- "not judged" marks a move that the engine could not compare with its own
+  choice, because the evaluation before the move or after it is missing. The
+  engine says nothing of such a move: it may be good, it may be weak.
+#! end
 
 #! end
 === RULES ===
@@ -84,6 +93,10 @@ need. Your answer has three parts, in this order:
   yourself: when you judge without the engine, say it is your opinion.
 - Never contradict a fact of the ENGINE block: a move marked "not punished"
   was not punished, a move without a mark is not a weak move.
+#! if UNJUDGED
+- A move marked "not judged" was not checked by the engine. If you judge it
+  yourself, say that it is your opinion, never the engine's.
+#! end
 - Comment on every mistake and every blunder: what it allowed, what was
   better, and above all WHY, in words this player understands. Put the
   "better" variation right after the move.
@@ -100,6 +113,24 @@ need. Your answer has three parts, in this order:
   how a won or lost position is played out.
 #! if ENGINE
 #! if SIDE_KNOWN
+#! if PLAYER_UNJUDGED
+#! if PLAYER_JUDGED
+#! if NO_WEAK_MOVE
+- The engine judged {{PLAYER_JUDGED}} of the {{PLAYER_MOVES}} moves of the
+  player, and marks none of them as weak. Never write that the player made
+  no error: the moves marked "not judged" may hide some.
+#! else
+- The engine judged {{PLAYER_JUDGED}} of the {{PLAYER_MOVES}} moves of the
+  player. Among them, the weak moves are exactly {{PLAYER_WEAK_COUNT}}:
+  {{PLAYER_WEAK_MOVES}}. The moves marked "not judged" may hide others.
+  Never blame the player for a move of the opponent.
+#! end
+#! else
+- The engine judged none of the {{PLAYER_MOVES}} moves of the player: it
+  names no weak move, which proves nothing. Never write that the player made
+  no error, and never present an error that you find as the engine's.
+#! end
+#! else
 #! if NO_WEAK_MOVE
 - The engine marks no weak move of the player: say so, and attribute no
   error to the player.
@@ -107,6 +138,7 @@ need. Your answer has three parts, in this order:
 - The weak moves of the player are exactly {{PLAYER_WEAK_COUNT}}:
   {{PLAYER_WEAK_MOVES}}. Add none, and never blame the player for a move of
   the opponent.
+#! end
 #! end
 #! end
 #! end
