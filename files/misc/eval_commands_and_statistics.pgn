@@ -1,0 +1,17 @@
+[Event "Test eval commands next to engine statistics, two of them cut by an end of line"]
+[Site "local"]
+[Date "2026.12.06"]
+[Round "?"]
+[White "White"]
+[Black "Black"]
+[Result "*"]
+
+1. Nf3 {[%eval 0.19] EV: 51.4%, CP: +0.19, Depth: 33, WDL: 38 953 9} 1... g6
+{[%eval 0.46] EV: 45.0%, CP: -0.46, Depth: 32, WDL: 3 893 104} 2. d4 {[%eval
+0.19] EV: 59.0%, CP: +0.62, Depth: 1, Q: 0.179, WDL: 181 817 2} 2... Bg7 {[%eval
+0.56] EV: 42.6%, CP: -0.56, Depth: 32, WDL: 2 849 149} 3. e3 {[%eval 0.21] EV:
+51.7%, CP: +0.21, Depth: 34, WDL: 42 950 8} 3... Nf6 {[%eval 0.21] EV: 48.3%,
+CP: -0.21, Depth: 34, Q: -0.034, WDL: 8 950 42} 4. Bd3 {[%eval -0.04] EV: 49.7%,
+CP: -0.04, Depth: 30, WDL: 16 962 22} 4... O-O {[%eval 0.15] EV: 48.9%, CP:
+-0.15, Depth: 31, WDL: 10 957 33} 5. h3 {[%eval -0.12] EV: 49.1%, CP: -0.12,
+Depth: 33, WDL: 11 959 30} *
