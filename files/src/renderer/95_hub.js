@@ -6283,13 +6283,14 @@ let hub_props = {
 		}
 	},
 
-	shortcuts_box: function(other, exe) {
+	shortcuts_box: function(other, exe, others) {
 
 		// Fork: called by the main process at startup, on Windows only (see shortcuts_at_startup() in main.js). other is ""
-		// when the shortcuts were never offered, else the copy of Nibbler-NG that they open in place of exe, this one. A box
-		// of the first start goes first, if one is open: this box follows the last of them (see next_startup_box()).
+		// when the shortcuts were never offered, else the copy of Nibbler-NG that they open in place of exe, this one. others
+		// is the number of other shortcuts to Nibbler-NG that they would replace. A box of the first start goes first, if one
+		// is open: this box follows the last of them (see next_startup_box()).
 
-		this.shortcuts_question = [other, exe];
+		this.shortcuts_question = [other, exe, others];
 
 		if (fullbox.style.display !== "block") {
 			this.show_shortcuts_box();
@@ -6302,7 +6303,7 @@ let hub_props = {
 		// closing it (Escape) means: Nibbler-NG then never asks again, and the first choice makes it yes. Short lines: the
 		// box does not wrap text (white-space: pre) and hides what overflows.
 
-		let [other, exe] = this.shortcuts_question;
+		let [other, exe, others] = this.shortcuts_question;
 		this.shortcuts_question = null;
 
 		config.windows_shortcuts = "no";
@@ -6317,6 +6318,10 @@ let hub_props = {
 					  `The Start menu gets a folder Nibbler-NG, with Nibbler-NG and a link to its page on GitHub.<br>` +
 					  `The shortcuts open this copy of Nibbler-NG:<br>` +
 					  `<span class="gray">    ${SafeStringHTML(exe)}</span></div>`);
+			if (others > 0) {
+				divs.push(`<div class="infoline">Your ${others === 1 ? "other shortcut" : others + " other shortcuts"} to Nibbler-NG ` +
+						  `then ${others === 1 ? "goes" : "go"} to the Recycle Bin.</div>`);
+			}
 			divs.push(`<div class="infoline">You can also do it later: File > Add to Start menu and desktop.</div>`);
 			divs.push(`<div class="enginechooser" id="shortcuts_yes_all">Add the shortcuts</div>`);
 			divs.push(`<div class="enginechooser" id="shortcuts_no">No shortcuts</div>`);
@@ -6341,14 +6346,18 @@ let hub_props = {
 		ipcRenderer.send("make_shortcuts", false);
 	},
 
-	shortcuts_made: function(failed, existing_only) {
+	shortcuts_made: function(failed, existing_only, removed) {
 
-		// Fork: the answer of the main process, once it has written the shortcuts (see windows_shortcuts.make()).
+		// Fork: the answer of the main process, once it has written the shortcuts (see windows_shortcuts.make()), and moved the
+		// others to the Recycle Bin: removed says how many.
 
 		if (failed.length > 0) {
 			alert(`These shortcuts could not be written:\n\n${failed.join("\n")}`);
 		} else if (existing_only) {
 			this.set_special_message("The shortcuts now open this copy of Nibbler-NG.", "blue", 5000);
+		} else if (removed > 0) {
+			let others = removed === 1 ? "another" : `${removed} others`;
+			this.set_special_message(`Shortcuts added, ${others} moved to the Recycle Bin.`, "blue", 5000);
 		} else {
 			this.set_special_message("Shortcuts added to the Start menu and the desktop.", "blue", 5000);
 		}
