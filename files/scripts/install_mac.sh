@@ -170,6 +170,13 @@ PLIST="$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName Nibbler-NG" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.deuza.nibbler-ng" "$PLIST"
 
+# The icon of Nibbler-NG, in place of that of Electron, when the sources have it: 4.4.0 did not.
+ICON="$WORKDIR/$NIBBLER/files/res/macos/nibbler.icns"
+if [[ -f "$ICON" ]]; then
+	cp "$ICON" "$APP/Contents/Resources/nibbler.icns"
+	/usr/libexec/PlistBuddy -c "Set :CFBundleIconFile nibbler.icns" "$PLIST"
+fi
+
 mv "$APP" "$WORKDIR/electron/Nibbler-NG.app"
 ok "Built Nibbler-NG.app!"
 

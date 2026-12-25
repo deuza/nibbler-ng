@@ -91,6 +91,7 @@ function startup() {
 		resizable: true,
 		show: false,
 		useContentSize: true,
+		...(process.platform === "win32" ? {icon: path.join(__dirname, "nibbler.ico")} : {}),	// Fork: otherwise the icon of the executable, that of Electron.
 		webPreferences: {
 			backgroundThrottling: false,
 			contextIsolation: false,
@@ -276,18 +277,25 @@ function startup() {
 		set_one_enabled(msg ? true : false, "Play", "Mate puzzles", "See the puzzle on Lichess");
 	});
 
-	// Fork: the box of the shortcuts and File > Add to Start menu and desktop (Windows only) ask for the shortcuts:
-	// all of them, or only those that exist, pointed to this copy of Nibbler-NG (see windows_shortcuts.js).
+	// Fork: the box of the shortcuts and File > Add to Start menu and desktop (Windows only) ask for the shortcuts: all of
+	// them, in place of the other shortcuts to Nibbler-NG, or only those that exist, pointed to this copy (see windows_shortcuts.js).
 
-	electron.ipcMain.on("make_shortcuts", (event, existing_only) => {
+	electron.ipcMain.on("make_shortcuts", async (event, existing_only) => {
 		if (!windows_shortcuts.available()) {
 			return;
 		}
 		existing_only = existing_only ? true : false;
 		let failed = windows_shortcuts.make(electron.app.getPath("exe"), existing_only);
+		let removed = 0;
+		if (!existing_only && failed.length === 0) {
+			removed = await windows_shortcuts.remove_others();
+		}
+		if (win.isDestroyed()) {					// Closed while Windows was moving them.
+			return;
+		}
 		win.webContents.send("call", {
 			fn: "shortcuts_made",
-			args: [failed, existing_only],
+			args: [failed, existing_only, removed],
 		});
 	});
 
@@ -683,7 +691,7 @@ function shortcuts_at_startup() {
 
 	win.webContents.send("call", {
 		fn: "shortcuts_box",
-		args: [other, exe],
+		args: [other, exe, other ? 0 : windows_shortcuts.others().length],
 	});
 }
 

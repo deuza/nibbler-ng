@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Nibbler-NG has an icon of its own on the three systems, a Bengal cat that nibbles a pawn, drawn for it. On Windows, its window and its shortcuts had the icon of Electron. The shortcuts of an earlier version take the new icon when they are made to open this one, as Nibbler-NG offers when it starts, or by File > Add to Start menu and desktop. The file `nibbler-ng.exe` keeps the icon of Electron: it is the `electron.exe` of the official archive, renamed and not changed by a byte. On macOS, `install_mac.sh` gives the new icon to `Nibbler-NG.app`, which had that of Electron too. On Linux, it replaces the icon of Nibbler in your menu. README: Credits. TECHNICAL: new section "The icon" ("L'icône" in French).
+
+- On Windows, adding the shortcuts of Nibbler-NG, by the box of the start or by File > Add to Start menu and desktop, now replaces the others: the shortcuts of the desktop and of the Start menu of your account that open a `nibbler-ng.exe` go to the Recycle Bin, except those that give it arguments. The box says beforehand how many there are, and the status bar how many went. An icon of Nibbler-NG pinned to the taskbar opens this copy too, with the icon of Nibbler-NG: the taskbar shows the icon of what is pinned, not that of the window. README: "First steps". TECHNICAL: points "Your other shortcuts" and "The icon pinned to the taskbar" ("Vos autres raccourcis" and "L'icône épinglée à la barre des tâches" in French).
+
 ## [4.4.0] - 2026-12-20
 
 ### Added
