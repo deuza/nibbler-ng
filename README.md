@@ -410,7 +410,7 @@ The Maia networks that come with Nibbler-NG are the work of Reid McIlroy-Young, 
 
 The mate puzzles come from the [puzzle database of Lichess](https://database.lichess.org/#puzzles), under the Creative Commons CC0 licence (see "Mate puzzles").
 
-The drawing of the default pieces is that of Merida, by Armando Hernandez Marroquin, a set that Lichess ([lichess.org](https://lichess.org)) offers. The 16 piece sets and the 24 boards of Display > Pieces and Display > Background come from Lichess too, each under the licence of its authors (see [Pieces and boards included](TECHNICAL.md#pieces-and-boards-included)). The icon was designed by ciriousjoker, from a chess icon of SVG Repo.
+The drawing of the default pieces is that of Merida, by Armando Hernandez Marroquin, a set that Lichess ([lichess.org](https://lichess.org)) offers. The 16 piece sets and the 24 boards of Display > Pieces and Display > Background come from Lichess too, each under the licence of its authors (see [Pieces and boards included](TECHNICAL.md#pieces-and-boards-included)). The icon, a Bengal cat that nibbles a pawn, was drawn for Nibbler-NG.
 
 The screenshots were taken on Linux, with Nibbler-NG 4.4.0, or 4.2.0 for the box that says that a new version is out, Lc0 0.32.1 and its network 791556, and Stockfish 19. They show the Opera Game, Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858, other famous games played from 1851 to 1925, a puzzle of the day of Lichess, and a mate puzzle of its puzzle database.
 

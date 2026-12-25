@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Nibbler-NG has an icon of its own on the three systems, a Bengal cat that nibbles a pawn, drawn for it. On Windows, its window and its shortcuts had the icon of Electron. The shortcuts of an earlier version take the new icon when they are made to open this one, as Nibbler-NG offers when it starts, or by File > Add to Start menu and desktop. The file `nibbler-ng.exe` keeps the icon of Electron: it is the `electron.exe` of the official archive, renamed and not changed by a byte. On macOS, `install_mac.sh` gives the new icon to `Nibbler-NG.app`, which had that of Electron too. On Linux, it replaces the icon of Nibbler in your menu. README: Credits. TECHNICAL: new section "The icon" ("L'icône" in French).
+
 ## [4.4.0] - 2026-12-20
 
 ### Added

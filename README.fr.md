@@ -410,7 +410,7 @@ Les réseaux Maia fournis avec Nibbler-NG sont l'œuvre de Reid McIlroy-Young, S
 
 Les problèmes de mat viennent de la [base de problèmes de Lichess](https://database.lichess.org/#puzzles), sous licence Creative Commons CC0 (voir "Problèmes de mat").
 
-Le dessin des pièces par défaut est celui de Merida, d'Armando Hernandez Marroquin, un jeu que propose Lichess ([lichess.org](https://lichess.org)). Les 16 jeux de pièces et les 24 plateaux d'Affichage > Pièces et d'Affichage > Arrière-plan viennent eux aussi de Lichess, chacun sous la licence de ses auteurs (voir [Pièces et plateaux fournis](TECHNICAL.fr.md#pièces-et-plateaux-fournis)). L'icône a été dessinée par ciriousjoker, à partir d'une icône d'échecs de SVG Repo.
+Le dessin des pièces par défaut est celui de Merida, d'Armando Hernandez Marroquin, un jeu que propose Lichess ([lichess.org](https://lichess.org)). Les 16 jeux de pièces et les 24 plateaux d'Affichage > Pièces et d'Affichage > Arrière-plan viennent eux aussi de Lichess, chacun sous la licence de ses auteurs (voir [Pièces et plateaux fournis](TECHNICAL.fr.md#pièces-et-plateaux-fournis)). L'icône, un chat Bengal qui grignote un pion, a été dessinée pour Nibbler-NG.
 
 Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.4.0, ou 4.2.0 pour la boîte qui annonce une nouvelle version, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra, Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858, d'autres parties célèbres jouées de 1851 à 1925, un problème du jour de Lichess, et un problème de mat de sa base de problèmes.
 
