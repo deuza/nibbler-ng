@@ -24,6 +24,10 @@ const link_text = "[InternetShortcut]\r\nURL=https://github.com/deuza/nibbler-ng
 
 const description = "Nibbler-NG is a real-time analysis GUI for Leela Chess Zero (Lc0).";
 
+// The icon of the shortcuts, also that of the window (see main.js). The executable, electron.exe renamed, has that of Electron.
+
+const icon = path.join(__dirname, "..", "nibbler.ico");
+
 exports.available = function() {
 	return process.platform === "win32" && typeof electron.shell.writeShortcutLink === "function";
 };
@@ -69,6 +73,18 @@ function same_path(a, b) {
 	}
 }
 
+function on_network(file) {
+
+	// Whether file is on another computer. The final path that Windows gives (see same_path()) then starts with \\, as in
+	// \\server\share\..., for a mapped drive too. If Windows gives none, the path itself has to tell.
+
+	try {
+		return fs.realpathSync.native(file).startsWith("\\\\");
+	} catch (err) {
+		return file.startsWith("\\\\");
+	}
+}
+
 exports.other_copy = function(exe) {
 
 	// The target of a shortcut of Nibbler-NG, in the Start menu or on the desktop, that does not open exe: another copy of
@@ -100,6 +116,15 @@ exports.make = function(exe, existing_only) {
 		cwd: path.dirname(exe),
 		description: description,
 	};
+
+	// By default, Windows does not show the icon of a shortcut that comes from another computer (its policy "Allow the use of
+	// remote paths in file shortcut icons"): when Nibbler-NG runs from a network folder, its shortcuts keep the icon of the
+	// executable. Electron wants icon and iconIndex together.
+
+	if (!on_network(icon)) {
+		details.icon = icon;
+		details.iconIndex = 0;
+	}
 
 	for (let lnk of [p.start_menu, p.desktop]) {
 		if (existing_only && !fs.existsSync(lnk)) {

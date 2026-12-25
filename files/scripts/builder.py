@@ -45,9 +45,10 @@ for key, value in zips.items():
 	build_dir = "scripts/dist/nibbler-ng-{}-{}".format(version, key)
 	os.makedirs(build_dir)
 
-	# copy files
+	# copy files, without those of res that neither platform needs: the icon that install_mac.sh takes from the
+	# sources, and the drawing that the small sizes of nibbler.ico and nibbler.icns are made from
 	build_res_dir = os.path.join(build_dir, "resources")
-	shutil.copytree("res", build_res_dir)
+	shutil.copytree("res", build_res_dir, ignore=shutil.ignore_patterns("macos", "nibbler-small.svg"))
 	shutil.copytree("src", os.path.join(build_res_dir, "app"))
 
 	# extract electron

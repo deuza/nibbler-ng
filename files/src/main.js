@@ -91,6 +91,7 @@ function startup() {
 		resizable: true,
 		show: false,
 		useContentSize: true,
+		...(process.platform === "win32" ? {icon: path.join(__dirname, "nibbler.ico")} : {}),	// Fork: otherwise the icon of the executable, that of Electron.
 		webPreferences: {
 			backgroundThrottling: false,
 			contextIsolation: false,
