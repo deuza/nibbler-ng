@@ -2,7 +2,7 @@
 
 **English** | [Français](TECHNICAL.fr.md)
 
-This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN, the Site of a game and the fixes to its export, the game against an engine, the mate puzzles, how Nibbler-NG finds the engines included and installs the extra engines, the opening book included, the pieces and boards included, the installation scripts, the shortcuts on Windows, how to verify a release or build one, and how to run Nibbler-NG from the sources and test a change. The engines themselves, and how to set one up, are described in [ENGINES.md](ENGINES.md). Menu names are those of the English menus.
+This document completes the [README](README.md) of Nibbler-NG with its technical details: where its settings are kept and how to copy those of Nibbler, the Electron it is built with, what leaves your machine, the details of the Lichess commands and their error messages, the check for a new version, the evaluations kept in the PGN, the Site of a game and the fixes to its export, the game against an engine, the mate puzzles, how Nibbler-NG finds the engines included and installs the extra engines, the opening book included, the pieces and boards included, the installation scripts, the shortcuts on Windows, how to verify a release or build one, how to run Nibbler-NG from the sources and test a change, and how its website is made. The engines themselves, and how to set one up, are described in [ENGINES.md](ENGINES.md). Menu names are those of the English menus.
 
 ## Contents
 
@@ -42,6 +42,7 @@ This document completes the [README](README.md) of Nibbler-NG with its technical
   * [6. The comparison](#6-the-comparison)
 * [Running from the sources](#running-from-the-sources)
 * [Testing a change](#testing-a-change)
+* [The website](#the-website)
 
 ## Settings files
 
@@ -649,3 +650,25 @@ To go back, delete `app` and rename `app.before-test` to `app`. To start from ne
 **The sets and the boards included.** Display > Pieces > Cburnett, then Display > Background > Wood 4: the pieces and the board change at once, and each of the two submenus ticks that entry alone. After a restart, both are still there and still ticked, and `config.json` has `"piece_set": "cburnett"` and `"board_theme": "wood4"`. A copy of `files/src/pieces/lichess/merida`, chosen with Display > Pieces > Choose pieces folder..., gives its pieces, with no entry of Display > Pieces ticked. Without its `wQ.svg`, the same folder is refused, with `Did not find all pieces required!`, and the pieces stay as they were.
 
 **Under Linux without a screen.** Nibbler-NG runs under a virtual screen (`xvfb-run`), driven by Playwright (`_electron.launch`), with `--no-sandbox` as root and `XDG_CONFIG_HOME` pointing to a new folder for settings of its own. The menus are clicked from the main process (`Menu.getApplicationMenu()`), and `hub`, `config` and `engineconfig` can be read in the page. A question of the interface, such as `Leave the game against the engine?`, comes from `confirm()`, which Electron 45 turns into a `dialog.showMessageBox()` of the main process: replaced there, it answers OK with `{response: 0}` and Cancel with `{response: 1}`. The boxes of the interface do not wrap their lines and hide what goes beyond their right edge: measure each new box at the default width of the window, 1280 pixels (`fullbox_content.scrollWidth - fullbox_content.clientWidth` must be 0 or less). To check what an engine really receives, wrap the `stdin.write` of its process (`hub.engine.exe`): a `setoption` sent while a search runs waits in a queue, and only leaves once that search has ended.
+
+## The website
+
+The website of Nibbler-NG, [nibbler-ng.net](https://nibbler-ng.net), is a home page and a manual, in English and in French. Its sources are in `files/website`, which the archives of a release do not hold.
+
+**One text.** The manual is this documentation: `README.md`, `ENGINES.md`, `TECHNICAL.md` and their French versions, cut into pages, with the screenshots of `files/misc/screenshots`. A change to the documentation is a change to the site, and nothing is written twice. The page of the menus and of their shortcuts is read from `main.js`. Only the two home pages, `home.en.html` and `home.fr.html`, have a text of their own. The engines that they list, with the version and the site of each, come from `ENGINES.md`.
+
+**Building it.** `build.py` needs Python 3.9 or later and markdown-it-py. On Debian or Ubuntu, as root, `apt install python3-markdown-it` installs both. From the root of the repository:
+
+```bash
+python3 files/website/build.py
+```
+
+The site is then in `files/website/dist`, where it takes the place of the one built before, or in the folder that you name after the command, which must not exist yet. It only appears once everything has been checked. The site can be read straight from the disk: open its `index.html`.
+
+**Putting it online.** Copy what the folder holds to the root of the web server. These are plain files, with no program to run and no database. `404.html` is the page of the addresses that do not exist: with Apache, `ErrorDocument 404 /404.html`. The site has no script, no cookie and no tracker, and takes nothing from another site, not even its fonts, so the server can send the strictest `Content-Security-Policy` with it: `default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
+
+**After each release**, build it again, from the tag of that release. There is nothing to edit, because no version number is written in its sources: that of Nibbler-NG, with the links to its archives, comes from `files/src/package.json`, those of the engines from `ENGINES.md`, and that of Electron from `README.md` and `TECHNICAL.md`.
+
+**Changing it.** `pages.py` says which sections make each page, and what the site says in place of words such as "this README". `build.py` stops, and says why, if a section of the documentation is on no page, if a screenshot is shown nowhere, if a link leads nowhere, down to the section, or if `README.md` no longer says what the home page says. The look is in `page.html` and `static/site.css`, with the colours of the icon. `static/social.png`, the picture that a social network shows next to the address, is a screenshot of `social.html`.
+
+**Its fonts** are Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono, drawn for the Braille Institute, under the SIL Open Font License, whose text comes with them (`static/fonts/OFL.txt`).

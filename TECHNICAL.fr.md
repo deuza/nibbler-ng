@@ -2,7 +2,7 @@
 
 [English](TECHNICAL.md) | **Français**
 
-Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN, le Site d'une partie et les corrections de son export, la partie contre un moteur, les problèmes de mat, la façon dont Nibbler-NG trouve les moteurs fournis et installe les moteurs en plus, le livre d'ouverture fourni, les pièces et plateaux fournis, les scripts d'installation, les raccourcis sous Windows, comment vérifier ou construire une version, et comment lancer Nibbler-NG depuis les sources et essayer une modification. Les moteurs eux-mêmes, et comment en régler un, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
+Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails techniques : où sont rangés ses réglages et comment reprendre ceux de Nibbler, l'Electron avec lequel il est construit, ce qui sort de votre machine, les détails des commandes Lichess et leurs messages d'erreur, la recherche d'une nouvelle version, les évaluations conservées dans le PGN, le Site d'une partie et les corrections de son export, la partie contre un moteur, les problèmes de mat, la façon dont Nibbler-NG trouve les moteurs fournis et installe les moteurs en plus, le livre d'ouverture fourni, les pièces et plateaux fournis, les scripts d'installation, les raccourcis sous Windows, comment vérifier ou construire une version, comment lancer Nibbler-NG depuis les sources et essayer une modification, et comment son site web est fait. Les moteurs eux-mêmes, et comment en régler un, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
 
 ## Sommaire
 
@@ -42,6 +42,7 @@ Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails t
   * [6. La comparaison](#6-la-comparaison)
 * [Lancer depuis les sources](#lancer-depuis-les-sources)
 * [Essayer une modification](#essayer-une-modification)
+* [Le site web](#le-site-web)
 
 ## Fichiers de réglages
 
@@ -649,3 +650,25 @@ Pour revenir en arrière, supprimez `app` et renommez `app.avant-test` en `app`.
 **Les jeux et les plateaux fournis.** Affichage > Pièces > Cburnett, puis Affichage > Arrière-plan > Bois 4 : les pièces et le plateau changent aussitôt, et chacun des deux sous-menus coche cette entrée seule. Après un redémarrage, les deux sont toujours là et toujours cochés, et `config.json` contient `"piece_set": "cburnett"` et `"board_theme": "wood4"`. Une copie de `files/src/pieces/lichess/merida`, choisie avec Affichage > Pièces > Choisir dossier pièces..., donne ses pièces, sans aucune entrée cochée dans Affichage > Pièces. Sans son `wQ.svg`, le même dossier est refusé, avec `Did not find all pieces required!`, et les pièces restent en place.
 
 **Sous Linux sans écran.** Nibbler-NG tourne sous un écran virtuel (`xvfb-run`), piloté par Playwright (`_electron.launch`), avec `--no-sandbox` en root et `XDG_CONFIG_HOME` qui pointe vers un dossier neuf, pour des réglages à part. Les menus se cliquent depuis le processus principal (`Menu.getApplicationMenu()`), et `hub`, `config` et `engineconfig` se lisent dans la page. Une question de l'interface, comme `Quitter la partie contre le moteur ?`, vient de `confirm()`, qu'Electron 45 change en un `dialog.showMessageBox()` du processus principal : remplacé là, il répond OK avec `{response: 0}` et Cancel avec `{response: 1}`. Les boîtes de l'interface ne reviennent pas à la ligne et cachent ce qui dépasse à droite : mesurez chaque nouvelle boîte à la largeur par défaut de la fenêtre, 1280 pixels (`fullbox_content.scrollWidth - fullbox_content.clientWidth` doit valoir 0 ou moins). Pour vérifier ce qu'un moteur reçoit réellement, enveloppez le `stdin.write` de son processus (`hub.engine.exe`) : un `setoption` envoyé pendant une recherche attend dans une file, et ne part qu'une fois cette recherche terminée.
+
+## Le site web
+
+Le site web de Nibbler-NG, [nibbler-ng.net](https://nibbler-ng.net), est une page d'accueil et un manuel, en anglais et en français. Ses sources sont dans `files/website`, que les archives d'une version ne contiennent pas.
+
+**Un seul texte.** Le manuel est cette documentation : `README.md`, `ENGINES.md`, `TECHNICAL.md` et leurs versions françaises, découpés en pages, avec les captures d'écran de `files/misc/screenshots`. Une modification de la documentation est une modification du site, et rien n'est écrit deux fois. La page des menus et de leurs raccourcis est lue dans `main.js`. Seules les deux pages d'accueil, `home.en.html` et `home.fr.html`, ont un texte à elles. Les moteurs qu'elles listent, avec la version et le site de chacun, viennent d'`ENGINES.fr.md`.
+
+**Le construire.** `build.py` a besoin de Python 3.9 ou plus récent et de markdown-it-py. Sous Debian ou Ubuntu, en root, `apt install python3-markdown-it` installe les deux. Depuis la racine du dépôt :
+
+```bash
+python3 files/website/build.py
+```
+
+Le site est alors dans `files/website/dist`, où il prend la place du précédent, ou dans le dossier que vous nommez après la commande, qui ne doit pas encore exister. Il n'apparaît qu'une fois que tout a été vérifié. Le site se lit aussi directement depuis le disque : ouvrez son `index.html`.
+
+**Le mettre en ligne.** Copiez le contenu du dossier à la racine du serveur web. Ce sont de simples fichiers, sans programme à lancer ni base de données. `404.html` est la page des adresses qui n'existent pas : avec Apache, `ErrorDocument 404 /404.html`. Le site n'a ni script, ni cookie, ni pisteur, et ne prend rien sur un autre site, pas même ses polices : le serveur peut donc envoyer avec lui la `Content-Security-Policy` la plus stricte, `default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
+
+**Après chaque version**, construisez-le de nouveau, à partir du tag de cette version. Il n'y a rien à modifier, car aucun numéro de version n'est écrit dans ses sources : celui de Nibbler-NG, avec les liens vers ses archives, vient de `files/src/package.json`, ceux des moteurs d'`ENGINES.fr.md`, et celui d'Electron de `README.fr.md` et de `TECHNICAL.fr.md`.
+
+**Le modifier.** `pages.py` dit quelles sections font chaque page, et ce que le site écrit à la place de mots comme "ce README". `build.py` s'arrête, et dit pourquoi, si une section de la documentation n'est sur aucune page, si une capture d'écran n'est montrée nulle part, si un lien ne mène nulle part, jusqu'à la section, ou si `README.fr.md` ne dit plus ce que dit la page d'accueil. L'habillage est dans `page.html` et `static/site.css`, aux couleurs de l'icône. `static/social.png`, l'image qu'un réseau social montre à côté de l'adresse, est une capture de `social.html`.
+
+**Ses polices** sont Atkinson Hyperlegible Next et Atkinson Hyperlegible Mono, dessinées pour le Braille Institute, sous licence SIL Open Font License, dont le texte les accompagne (`static/fonts/OFL.txt`).

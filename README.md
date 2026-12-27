@@ -23,7 +23,7 @@ Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the 
 
 *Lc0 0.32.1, with the network 791556, analysing the Opera Game (Morphy, Paris 1858) after 8...c6: its first choice, 9. Bg5, is the move that Morphy played. The evaluation bar and the coordinates are switched on, and the graph was filled from the `[%eval]` comments of the PGN file.*
 
-This README explains how to install and use Nibbler-NG. Its engines, those that come with it and those that you add, are described in [ENGINES.md](ENGINES.md). Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, the mate puzzles, how Nibbler-NG finds and installs its engines, the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
+This README explains how to install and use Nibbler-NG. Its engines, those that come with it and those that you add, are described in [ENGINES.md](ENGINES.md). Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, the mate puzzles, how Nibbler-NG finds and installs its engines, the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change, the website) are in [TECHNICAL.md](TECHNICAL.md).
 
 ## Contents
 

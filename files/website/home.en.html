@@ -1,0 +1,155 @@
+<!-- title: Nibbler-NG: real-time analysis GUI for chess engines -->
+<!-- description: Nibbler-NG shows what a chess engine thinks while it thinks. Free software for Windows, Linux and macOS: live analysis, games at the strength you choose, mate puzzles, Lichess. -->
+<div class="hero">
+<div>
+<h1>Nibbler:<br>The Next Generation</h1>
+<p>Nibbler-NG shows what a chess engine thinks of the position, while it thinks. It analyses your games, plays against you at the strength you choose, and gives you mates to find.</p>
+<p class="actions"><a class="button" href="#download">Download version {{version}}</a> <a class="button second" href="{{manual}}">Read the manual</a></p>
+<p class="small">Free software, for Windows, Linux and macOS</p>
+</div>
+<div class="portrait"><img src="{{root}}nibbler.svg" width="640" height="640" alt="The icon of Nibbler-NG: a Bengal cat that nibbles a pawn held between its paws"></div>
+</div>
+<!-- main -->
+<main>
+
+<section class="live">
+<div>
+<h2>The engine thinks, the board shows it</h2>
+<p>Its best moves are arrows on the board, with their evaluations and their lines in the panel on the right. The evaluation bar and the graph follow the whole game.</p>
+<p><a href="{{page what-it-can-do}}">What Nibbler-NG can do</a></p>
+</div>
+{{screenshot analysis}}
+</section>
+
+<div class="squares">
+<section>
+<div>
+<h2>Play at the strength you choose</h2>
+<p>Pick an engine, type an Elo, choose your colour: the game starts. As long as it lasts, nothing of what the engine thinks is shown. Its analysis comes back when the game is over.</p>
+<p><a href="{{page play-against-an-engine}}">Play against an engine</a></p>
+</div>
+{{screenshot play-game}}
+</section>
+</div>
+
+<section class="strengths">
+<div>
+<h2>Opponents from {{elo_low}} to {{elo_high}} Elo</h2>
+<p>Stockfish comes with the Windows and Linux archives. The networks of Maia, trained on the games of Lichess players, come with every version, and Lc0 plays them. The others are extra engines, which Nibbler-NG installs on Windows and Linux when you ask for them. Each engine has its own scale: an Elo is a rough guide.</p>
+<p><a href="{{page engines-at-a-glance}}">The engines, system by system</a></p>
+</div>
+{{elo}}
+</section>
+
+<div class="squares">
+<section>
+<div>
+<h2>Nearly two million mates to find</h2>
+<p>The puzzles of <a href="https://lichess.org/">Lichess</a> that end in a mate, from mate in 1 to mate in 5 or more, or at a level kept secret. You install them once, from the menus, and no engine helps you until the end.</p>
+<p><a href="{{page mate-puzzles}}">Mate puzzles</a></p>
+</div>
+{{screenshot mate-puzzle}}
+</section>
+<section>
+<div>
+<h2>Lichess in one menu</h2>
+<p>Your games, your studies and your puzzles come as a list, with a personal token of Lichess. The puzzle of the day needs none. The opening explorer gives each move the results of the masters, or those of all the players.</p>
+<p><a href="{{page lichess}}">Lichess</a></p>
+</div>
+{{screenshot online-api}}
+</section>
+<section>
+<div>
+<h2>An opening book from the first start</h2>
+<p>The book of GNU Chess comes with Nibbler-NG: 180,358 moves, in the public domain. The engine plays them, drawn at random according to their weights, before it starts to search.</p>
+<p><a href="{{page opening-books}}">Opening books</a></p>
+</div>
+{{screenshot book-arrows}}
+</section>
+<section>
+<div>
+<h2>Your pieces, your board</h2>
+<p>16 piece sets and 24 boards of Lichess come with Nibbler-NG, and one click changes them. Your own pieces and images work too.</p>
+<p><a href="{{page pieces-and-boards}}">Pieces and boards</a></p>
+</div>
+{{screenshot menu-pieces}}
+</section>
+</div>
+
+<section class="also">
+<h2>And also</h2>
+<ul>
+<li><a href="{{page ai-game-analysis}}">AI game analysis</a>: a finished game becomes a prompt, with the figures of the engine for each move, to paste into the AI chat of your choice. Nibbler-NG itself sends nothing to any AI.</li>
+<li><a href="{{page options}}">Evaluations kept in the PGN</a>, as Lichess writes them, and read back when you open the file.</li>
+<li><a href="{{page setting-up-an-engine}}">Any UCI engine</a>, with its own settings, and Syzygy tablebases.</li>
+<li><a href="{{page what-it-can-do}}">Menus in 18 languages</a>, variations of any depth, Chess960.</li>
+<li><a href="{{page what-leaves-your-machine}}">What leaves your machine</a>, request by request: Nibbler-NG tells you.</li>
+</ul>
+</section>
+
+<section class="download" id="download">
+<h2>Download Nibbler-NG {{version}}</h2>
+<div class="systems">
+<section>
+<h3>Windows</h3>
+<p>64-bit, Windows 10 or later. Lc0 and Stockfish come with it.</p>
+<p><a class="button" href="{{repository}}/releases/download/v{{version}}/nibbler-ng-{{version}}-windows.zip">nibbler-ng-{{version}}-windows.zip</a></p>
+<p>Extract it anywhere and run <code>nibbler-ng.exe</code>.</p>
+</section>
+<section>
+<h3>Linux</h3>
+<p>For x64 processors. Stockfish comes with it.</p>
+<p><a class="button" href="{{repository}}/releases/download/v{{version}}/nibbler-ng-{{version}}-linux.tar.gz">nibbler-ng-{{version}}-linux.tar.gz</a></p>
+<p>Extract it and run <code>nibbler-ng</code>, or let the script install it, with a menu entry:</p>
+<pre tabindex="0"><code>curl -fLO {{repository}}/releases/latest/download/install.sh
+bash install.sh</code></pre>
+</section>
+<section>
+<h3>macOS</h3>
+<p>macOS 13 (Ventura) or later. The script builds the application on your Mac, from its sources:</p>
+<pre tabindex="0"><code>curl -fLO {{repository}}/releases/latest/download/install_mac.sh
+bash install_mac.sh</code></pre>
+<p>The engines are those of Homebrew:</p>
+<pre tabindex="0"><code>brew install stockfish lc0 fairy-stockfish</code></pre>
+</section>
+</div>
+<div class="systems">
+<section>
+<h3>Engines included</h3>
+<ul>
+<li>{{engine Lc0}}, on Windows</li>
+<li>{{engine Stockfish}}, on Windows and Linux</li>
+<li>{{engine Maia}}, nine networks for Lc0, on the three systems</li>
+</ul>
+<p><a href="{{page going-further}}">Going further with Lc0 and Stockfish</a></p>
+</section>
+<section>
+<h3>Extra engines</h3>
+<ul>
+<li>{{engine Arasan}}</li>
+<li>{{engine Fairy-Stockfish}}</li>
+<li>{{engine Gaia}}</li>
+<li>{{engine Velvet}}</li>
+</ul>
+<p>Nibbler-NG installs them when you ask for them, from its Engine menu, on Windows and Linux.</p>
+</section>
+<section>
+<h3>Endgame tablebases</h3>
+<p>With them, an engine knows the exact result of the endgames with up to 7 pieces. <a href="https://github.com/deuza/get-tablebases"><b>get-tablebases</b></a> downloads them and checks them:</p>
+<p class="actions"><a class="button" href="https://github.com/deuza/get-tablebases/blob/main/get-tablebases.ps1">Windows</a> <a class="button" href="https://github.com/deuza/get-tablebases/blob/main/get-tablebases.sh">macOS / Linux</a></p>
+<p>On GitHub, "Download raw file", at the top right of the script, saves it. <a href="{{page to-download-yourself}}#syzygy-tablebases">How to use it</a></p>
+</section>
+</div>
+<div class="check">
+<p>All the steps are in <a href="{{page installation}}">Installation</a>. Each release has the checksums of its files, signed by the OpenPGP key of DeuZa, and its archives can be rebuilt identical from the sources: <a href="{{page verifying-a-release}}">Verifying a release</a>.</p>
+<p><code>{{fingerprint}}</code></p>
+</div>
+</section>
+
+<section class="book">
+<h2>The manual</h2>
+<p>From the first start to the smallest setting, with all the screenshots.</p>
+{{parts}}
+</section>
+
+</main>

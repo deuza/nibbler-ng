@@ -23,7 +23,7 @@ Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : u
 
 *Lc0 0.32.1, avec le réseau 791556, analyse la partie de l'Opéra (Morphy, Paris 1858) après 8...c6 : son premier choix, 9. Fg5, est le coup que Morphy a joué. La barre d'évaluation et les coordonnées sont activées, et le graphique a été rempli à partir des commentaires `[%eval]` du fichier PGN.*
 
-Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux qui sont fournis et ceux que vous ajoutez, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, jeton d'API Lichess, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, partie contre un moteur, problèmes de mat, façon dont Nibbler-NG trouve et installe ses moteurs, livre d'ouverture fourni, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
+Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux qui sont fournis et ceux que vous ajoutez, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, jeton d'API Lichess, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, partie contre un moteur, problèmes de mat, façon dont Nibbler-NG trouve et installe ses moteurs, livre d'ouverture fourni, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification, site web) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
 
 ## Sommaire
 
