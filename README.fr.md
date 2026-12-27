@@ -15,7 +15,7 @@
 
 # Nibbler: The Next Generation
 
-[English](README.md) | **Français**
+[English](README.md) | **Français** | Site web : [www.nibbler-ng.net](https://www.nibbler-ng.net/fr/)
 
 Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : un moteur tourne en arrière-plan, et Nibbler-NG affiche en permanence ce qu'il pense de la position en cours. Il est prêt dès le premier lancement. Ses moteurs sont fournis : [Leela Chess Zero](https://lczero.org/) (Lc0) et [Stockfish](https://stockfishchess.org/) sous Windows, Stockfish sous Linux, et sous macOS il utilise ceux de Homebrew. Un livre d'ouverture est fourni aussi, et ses réglages ménagent un ordinateur modeste. Vous pouvez ajouter tout autre moteur UCI, comme Rodent IV, Texel ou Berserk (voir [D'autres moteurs](ENGINES.fr.md#dautres-moteurs) dans ENGINES.fr.md). Vous pouvez charger et analyser des parties, faire examiner au moteur des coups précis, jouer contre lui à la force de votre choix, le laisser jouer contre lui-même, et résoudre des problèmes de mat tirés de [Lichess](https://lichess.org/).
 

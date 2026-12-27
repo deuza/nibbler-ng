@@ -653,7 +653,7 @@ To go back, delete `app` and rename `app.before-test` to `app`. To start from ne
 
 ## The website
 
-The website of Nibbler-NG, [nibbler-ng.net](https://nibbler-ng.net), is a home page and a manual, in English and in French. Its sources are in `files/website`, which the archives of a release do not hold.
+The website of Nibbler-NG, [www.nibbler-ng.net](https://www.nibbler-ng.net), is a home page and a manual, in English and in French. Its sources are in `files/website`, which the archives of a release do not hold.
 
 **One text.** The manual is this documentation: `README.md`, `ENGINES.md`, `TECHNICAL.md` and their French versions, cut into pages, with the screenshots of `files/misc/screenshots`. A change to the documentation is a change to the site, and nothing is written twice. The page of the menus and of their shortcuts is read from `main.js`. Only the two home pages, `home.en.html` and `home.fr.html`, have a text of their own. The engines that they list, with the version and the site of each, come from `ENGINES.md`.
 
@@ -665,7 +665,7 @@ python3 files/website/build.py
 
 The site is then in `files/website/dist`, where it takes the place of the one built before, or in the folder that you name after the command, which must not exist yet. It only appears once everything has been checked. The site can be read straight from the disk: open its `index.html`.
 
-**Putting it online.** Copy what the folder holds to the root of the web server. These are plain files, with no program to run and no database. `404.html` is the page of the addresses that do not exist: with Apache, `ErrorDocument 404 /404.html`. The site has no script, no cookie and no tracker, and takes nothing from another site, not even its fonts, so the server can send the strictest `Content-Security-Policy` with it: `default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
+**Putting it online.** Copy what the folder holds to the root of the web server. These are plain files, with no program to run and no database. `404.html` is the page of the addresses that do not exist: with Apache, `ErrorDocument 404 /404.html`. The pages give `https://www.nibbler-ng.net` as their address (`site`, in `pages.py`): the server redirects `http://` and `nibbler-ng.net` to it. The site has no script, no cookie and no tracker, and takes nothing from another site, not even its fonts, so the server can send the strictest `Content-Security-Policy` with it: `default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
 
 **After each release**, build it again, from the tag of that release. There is nothing to edit, because no version number is written in its sources: that of Nibbler-NG, with the links to its archives, comes from `files/src/package.json`, those of the engines from `ENGINES.md`, and that of Electron from `README.md` and `TECHNICAL.md`.
 

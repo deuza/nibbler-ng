@@ -653,7 +653,7 @@ Pour revenir en arrière, supprimez `app` et renommez `app.avant-test` en `app`.
 
 ## Le site web
 
-Le site web de Nibbler-NG, [nibbler-ng.net](https://nibbler-ng.net), est une page d'accueil et un manuel, en anglais et en français. Ses sources sont dans `files/website`, que les archives d'une version ne contiennent pas.
+Le site web de Nibbler-NG, [www.nibbler-ng.net](https://www.nibbler-ng.net), est une page d'accueil et un manuel, en anglais et en français. Ses sources sont dans `files/website`, que les archives d'une version ne contiennent pas.
 
 **Un seul texte.** Le manuel est cette documentation : `README.md`, `ENGINES.md`, `TECHNICAL.md` et leurs versions françaises, découpés en pages, avec les captures d'écran de `files/misc/screenshots`. Une modification de la documentation est une modification du site, et rien n'est écrit deux fois. La page des menus et de leurs raccourcis est lue dans `main.js`. Seules les deux pages d'accueil, `home.en.html` et `home.fr.html`, ont un texte à elles. Les moteurs qu'elles listent, avec la version et le site de chacun, viennent d'`ENGINES.fr.md`.
 
@@ -665,7 +665,7 @@ python3 files/website/build.py
 
 Le site est alors dans `files/website/dist`, où il prend la place du précédent, ou dans le dossier que vous nommez après la commande, qui ne doit pas encore exister. Il n'apparaît qu'une fois que tout a été vérifié. Le site se lit aussi directement depuis le disque : ouvrez son `index.html`.
 
-**Le mettre en ligne.** Copiez le contenu du dossier à la racine du serveur web. Ce sont de simples fichiers, sans programme à lancer ni base de données. `404.html` est la page des adresses qui n'existent pas : avec Apache, `ErrorDocument 404 /404.html`. Le site n'a ni script, ni cookie, ni pisteur, et ne prend rien sur un autre site, pas même ses polices : le serveur peut donc envoyer avec lui la `Content-Security-Policy` la plus stricte, `default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
+**Le mettre en ligne.** Copiez le contenu du dossier à la racine du serveur web. Ce sont de simples fichiers, sans programme à lancer ni base de données. `404.html` est la page des adresses qui n'existent pas : avec Apache, `ErrorDocument 404 /404.html`. Les pages donnent `https://www.nibbler-ng.net` comme adresse (`site`, dans `pages.py`) : le serveur y redirige `http://` et `nibbler-ng.net`. Le site n'a ni script, ni cookie, ni pisteur, et ne prend rien sur un autre site, pas même ses polices : le serveur peut donc envoyer avec lui la `Content-Security-Policy` la plus stricte, `default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
 
 **Après chaque version**, construisez-le de nouveau, à partir du tag de cette version. Il n'y a rien à modifier, car aucun numéro de version n'est écrit dans ses sources : celui de Nibbler-NG, avec les liens vers ses archives, vient de `files/src/package.json`, ceux des moteurs d'`ENGINES.fr.md`, et celui d'Electron de `README.fr.md` et de `TECHNICAL.fr.md`.
 

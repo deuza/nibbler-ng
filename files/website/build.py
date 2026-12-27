@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Builds the website of Nibbler-NG, https://nibbler-ng.net: a home page and a manual, in English and in French.
+# Builds the website of Nibbler-NG, https://www.nibbler-ng.net: a home page and a manual, in English and in French.
 #
 # The manual has no text of its own. It is the documentation of the repository, README.md, ENGINES.md, TECHNICAL.md and
 # their French versions, cut into pages as pages.py says, with its screenshots: a change to the documentation is a change

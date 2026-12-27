@@ -1,7 +1,7 @@
 # What the website holds, and where: build.py reads this file. A new section of the documentation goes on a page here,
 # and build.py stops if one is on no page.
 
-site = "https://nibbler-ng.net"
+site = "https://www.nibbler-ng.net"
 repository = "https://github.com/deuza/nibbler-ng"
 
 languages = ["en", "fr"]
@@ -240,13 +240,13 @@ wording = {
 cuts = {
 	"en": {
 		"README": [
-			"**English** | [Français](README.fr.md)",
+			"**English** | [Français](README.fr.md) | Website: [www.nibbler-ng.net](https://www.nibbler-ng.net)",
 			" What each engine is, how to install it and set it up, what you can add, and where to learn more about Lc0 and Stockfish: [ENGINES.md](ENGINES.md).",
 		],
 	},
 	"fr": {
 		"README": [
-			"[English](README.md) | **Français**",
+			"[English](README.md) | **Français** | Site web : [www.nibbler-ng.net](https://www.nibbler-ng.net/fr/)",
 			" Ce qu'est chaque moteur, comment l'installer et le régler, ce que vous pouvez ajouter, et où en savoir plus sur Lc0 et Stockfish : [ENGINES.fr.md](ENGINES.fr.md).",
 		],
 	},
