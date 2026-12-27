@@ -376,7 +376,7 @@ Ce ne sont pas des fonctionnalités que l'on active : ils fixent ce avec quoi d�
 
 ## Moteurs
 
-L'archive Windows contient Lc0 et Stockfish, l'archive Linux Stockfish, et sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Sous macOS, Nibbler-NG utilise les Lc0 et Stockfish de Homebrew. Sous Windows et Linux, Moteur > Installer les moteurs en plus... ajoute quatre moteurs contre lesquels jouer, à l'Elo de votre choix. Sous macOS, Homebrew en propose un, Fairy-Stockfish, que Nibbler-NG trouve aussi. Et avec les neuf réseaux Maia fournis avec Nibbler-NG, Lc0 joue comme des joueurs de Lichess classés de 1100 à 1900. Ce qu'est chaque moteur, comment l'installer et le régler, et ce que vous pouvez ajouter : [ENGINES.fr.md](ENGINES.fr.md).
+L'archive Windows contient Lc0 et Stockfish, l'archive Linux Stockfish, et sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Sous macOS, Nibbler-NG utilise les Lc0 et Stockfish de Homebrew. Sous Windows et Linux, Moteur > Installer les moteurs en plus... ajoute quatre moteurs contre lesquels jouer, à l'Elo de votre choix. Sous macOS, Homebrew en propose un, Fairy-Stockfish, que Nibbler-NG trouve aussi. Et avec les neuf réseaux Maia fournis avec Nibbler-NG, Lc0 joue comme des joueurs de Lichess classés de 1100 à 1900. Ce qu'est chaque moteur, comment l'installer et le régler, ce que vous pouvez ajouter, et où en savoir plus sur Lc0 et Stockfish : [ENGINES.fr.md](ENGINES.fr.md).
 
 ![Moteur > Choisir moteur connu..., avec six moteurs](files/misc/screenshots/fr/known-engines.png)
 

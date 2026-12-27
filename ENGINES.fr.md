@@ -2,7 +2,7 @@
 
 [English](ENGINES.md) | **Français**
 
-Ce document rassemble tout ce qui concerne les moteurs de Nibbler-NG : ceux qui sont fournis, Lc0 et Maia sous Linux, pourquoi aucun moteur n'est fourni sous macOS et comment installer ceux de Homebrew, les moteurs en plus qu'il installe, les réseaux Maia, comment régler un moteur, et ce que vous téléchargez vous-même. Le [README](README.fr.md) explique comment installer et utiliser Nibbler-NG, et [TECHNICAL.fr.md](TECHNICAL.fr.md) comment il fonctionne à l'intérieur. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
+Ce document rassemble tout ce qui concerne les moteurs de Nibbler-NG : ceux qui sont fournis, Lc0 et Maia sous Linux, pourquoi aucun moteur n'est fourni sous macOS et comment installer ceux de Homebrew, les moteurs en plus qu'il installe, les réseaux Maia, comment régler un moteur, ce que vous téléchargez vous-même, et où en savoir plus sur Lc0 et Stockfish. Le [README](README.fr.md) explique comment installer et utiliser Nibbler-NG, et [TECHNICAL.fr.md](TECHNICAL.fr.md) comment il fonctionne à l'intérieur. Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).
 
 ## Sommaire
 
@@ -17,6 +17,10 @@ Ce document rassemble tout ce qui concerne les moteurs de Nibbler-NG : ceux qui 
   * [D'autres moteurs](#dautres-moteurs)
   * [Réseaux et versions de Lc0](#réseaux-et-versions-de-lc0)
   * [Tables de finales Syzygy](#tables-de-finales-syzygy)
+* [Pour aller plus loin](#pour-aller-plus-loin)
+  * [Lc0](#lc0)
+  * [Stockfish](#stockfish)
+  * [Sur un autre ordinateur](#sur-un-autre-ordinateur)
 
 ## En bref
 
@@ -244,7 +248,7 @@ Chaque moteur a ses propres réglages, gardés d'un lancement à l'autre : Moteu
 
 Au démarrage, Lc0 reçoit Analyse blancs, un Mépris de 0, Utiliser WDL par défaut et Non : aucun mépris tant que vous n'en réglez pas. Pour le mépris de Lc0, le GMI Matthew Sadler explique comment il le règle dans Nibbler, dans `engines.json` : [Setting up WDL Contempt](https://matthewsadler.me.uk/engine-chess/setting-up-wdl-contempt-for-leela-in-nibbler/) (2024, en anglais). Il explique aussi que le mépris ne change pas à lui seul l'évaluation d'une position : il agit à mesure que Lc0 cherche plus profond, à partir d'environ 10 000 nœuds par coup, bien au-delà de la limite de 1 nœud avec laquelle démarre un nouveau moteur.
 
-Toute autre option UCI se règle dans `engines.json` : voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages). Les options de Lc0 sont listées sur sa page [Engine parameters](https://lczero.org/play/configuration/flags/), celles de Stockfish sur [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html) (en anglais).
+Toute autre option UCI se règle dans `engines.json` : voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages). Les options de Lc0 sont listées sur sa page [Engine parameters](https://lczero.org/play/configuration/flags/), celles de Stockfish sur [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html) (en anglais). D'autres pages sur ces deux moteurs : [Pour aller plus loin](#pour-aller-plus-loin).
 
 Lc0 lit aussi un fichier `lc0.config` placé dans le même dossier que son exécutable, qui contient des options de ligne de commande, une par ligne (`#` commence un commentaire).
 
@@ -286,3 +290,35 @@ Le Lc0 fourni tourne sur le processeur, comme celui que `install_lc0.sh` compile
 * **Linux et macOS** : [get-tablebases.sh](https://github.com/deuza/get-tablebases/blob/main/get-tablebases.sh), dans un terminal, avec `sh get-tablebases.sh`
 
 Il vous demande lesquelles vous voulez : elles occupent 938 Mio jusqu'à 5 pièces, 150 Gio jusqu'à 6 pièces, et 16,87 Tio jusqu'à 7 pièces. Elles vont dans un dossier `Syzygy`, à côté du script. Choisissez ensuite ce dossier dans Moteur > Choisir chemin Syzygy...
+
+## Pour aller plus loin
+
+Pour en savoir plus sur Lc0 et Stockfish, les deux principaux moteurs de Nibbler-NG, et en tirer davantage. Ces pages sont en anglais, sauf celles de LinuxFr.org.
+
+### Lc0
+
+* [Setting up WDL Contempt](https://matthewsadler.me.uk/engine-chess/setting-up-wdl-contempt-for-leela-in-nibbler/) (2024) : le GMI Matthew Sadler règle Lc0 dans Nibbler, pas à pas, pour lui faire jouer le gain
+* [GM Matthew Sadler on WDL contempt](https://lczero.org/blog/2024/03/gm-matthew-sadler-on-wdl-contempt/) (2024) : l'équipe de Lc0 revient sur ses vidéos, et donne les réglages qu'elle recommande à partir de Lc0 0.31
+* [Engine Chess](https://matthewsadler.me.uk/category/engine-chess/) : des parties de moteurs, expliquées par le même grand maître
+* [FAQ](https://lczero.org/play/faq/) : Lc0 avec ou sans carte graphique, le choix d'un réseau, Lc0 ou Stockfish
+* [Best networks](https://lczero.org/play/networks/bestnets/) : quel réseau pour quel matériel
+* [Engine parameters](https://lczero.org/play/configuration/flags/) : toutes les options de Lc0
+* [Technical explanation](https://lczero.org/dev/wiki/technical-explanation-of-leela-chess-zero/) : comment Lc0 cherche, et ce que sont N, P, V, Q et U, les chiffres d'Affichage > Stats infobox
+* [Transformer Progress](https://lczero.org/blog/2024/02/transformer-progress/) (2024) : comment ses réseaux en sont venus à voir tout l'échiquier d'un coup
+* [Blog](https://lczero.org/blog/) : ses nouvelles, et ses matchs contre des grands maîtres, qu'il commence sans l'un de ses cavaliers
+* [Leela Chess Zero](https://linuxfr.org/news/leela-chess-zero), sur LinuxFr.org (2021) : son histoire, dans la lignée de Deep Blue et d'AlphaZero
+
+### Stockfish
+
+* [FAQ](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html) : ce que veut dire une évaluation de +1, les réglages de la meilleure analyse, ce qu'est la profondeur
+* [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html) : toutes les options de Stockfish
+* [Useful data](https://official-stockfish.github.io/docs/stockfish-wiki/Useful-data.html) : ce que valent Threads, Hash, MultiPV et les tables de finales Syzygy, mesuré en Elo
+* [Introducing NNUE Evaluation](https://stockfishchess.org/blog/2020/introducing-nnue-evaluation/) (2020) : son réseau de neurones, fait pour le processeur
+* [NNUE](https://official-stockfish.github.io/docs/nnue-pytorch-wiki/docs/nnue.html) : ce réseau en profondeur, pour les programmeurs
+* [Fishtest](https://official-stockfish.github.io/docs/fishtest-wiki/Home.html) : comment chaque modification est essayée dans des parties, sur les ordinateurs de volontaires, le vôtre aussi si vous voulez
+* [Blog](https://stockfishchess.org/blog/) : ce qu'apporte chaque version
+* [Stockfish 12 est sorti](https://linuxfr.org/news/stockfish-12-est-sorti), sur LinuxFr.org (2020) : comment il s'est doté de son réseau de neurones
+
+### Sur un autre ordinateur
+
+[proxy_lc0](https://github.com/deuza/proxy_lc0) et [proxy_stockfish](https://github.com/deuza/proxy_stockfish), du mainteneur de Nibbler-NG, lancent le moteur sur un autre ordinateur, par SSH, et Nibbler-NG s'en sert comme s'il était sur le vôtre : Lc0 sur un Mac ou un PC avec une carte graphique, Stockfish sur un serveur à plusieurs cœurs. Une fois le proxy réglé, comme l'explique son README, choisissez son programme dans Moteur > Choisir moteur...

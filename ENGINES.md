@@ -2,7 +2,7 @@
 
 **English** | [Français](ENGINES.fr.md)
 
-This document gathers all that concerns the engines of Nibbler-NG: those that come with it, Lc0 and Maia on Linux, why no engine comes with it on macOS and how to install those of Homebrew, the extra engines that it installs, the Maia networks, how to set up an engine, and what you download yourself. The [README](README.md) explains how to install and use Nibbler-NG, and [TECHNICAL.md](TECHNICAL.md) how it works inside. Menu names are those of the English menus.
+This document gathers all that concerns the engines of Nibbler-NG: those that come with it, Lc0 and Maia on Linux, why no engine comes with it on macOS and how to install those of Homebrew, the extra engines that it installs, the Maia networks, how to set up an engine, what you download yourself, and where to learn more about Lc0 and Stockfish. The [README](README.md) explains how to install and use Nibbler-NG, and [TECHNICAL.md](TECHNICAL.md) how it works inside. Menu names are those of the English menus.
 
 ## Contents
 
@@ -17,6 +17,10 @@ This document gathers all that concerns the engines of Nibbler-NG: those that co
   * [Other engines](#other-engines)
   * [Networks and builds of Lc0](#networks-and-builds-of-lc0)
   * [Syzygy tablebases](#syzygy-tablebases)
+* [Going further](#going-further)
+  * [Lc0](#lc0)
+  * [Stockfish](#stockfish)
+  * [On another computer](#on-another-computer)
 
 ## At a glance
 
@@ -244,7 +248,7 @@ Each engine has its own settings, kept from one start to the next: Engine > Choo
 
 At its start, Lc0 gets White analysis, a Contempt of 0, Use default WDL and No: no contempt until you set one. For the contempt of Lc0, GM Matthew Sadler explains how he sets it up in Nibbler, in `engines.json`: [Setting up WDL Contempt](https://matthewsadler.me.uk/engine-chess/setting-up-wdl-contempt-for-leela-in-nibbler/) (2024). He explains too that contempt does not change the evaluation of a position by itself: it acts as Lc0 searches deeper, from about 10,000 nodes per move, far above the limit of 1 node that a new engine starts with.
 
-Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#settings-files). The options of Lc0 are listed on its page [Engine parameters](https://lczero.org/play/configuration/flags/), those of Stockfish on [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html).
+Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#settings-files). The options of Lc0 are listed on its page [Engine parameters](https://lczero.org/play/configuration/flags/), those of Stockfish on [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html). Other pages on both engines: [Going further](#going-further).
 
 Lc0 also reads an `lc0.config` file placed in the same folder as its executable, which holds command-line flags, one per line (`#` starts a comment).
 
@@ -286,3 +290,35 @@ The Lc0 included runs on the processor, and so does the one that `install_lc0.sh
 * **Linux and macOS**: [get-tablebases.sh](https://github.com/deuza/get-tablebases/blob/main/get-tablebases.sh), in a terminal, with `sh get-tablebases.sh`
 
 It asks which ones you want: they take 938 MiB up to 5 pieces, 150 GiB up to 6 pieces, and 16.87 TiB up to 7 pieces. They go to a `Syzygy` folder, next to the script. Then choose that folder in Engine > Choose Syzygy path...
+
+## Going further
+
+To learn more about Lc0 and Stockfish, the two main engines of Nibbler-NG, and to get more out of them.
+
+### Lc0
+
+* [Setting up WDL Contempt](https://matthewsadler.me.uk/engine-chess/setting-up-wdl-contempt-for-leela-in-nibbler/) (2024): GM Matthew Sadler sets Lc0 up in Nibbler, step by step, to make it play for a win
+* [GM Matthew Sadler on WDL contempt](https://lczero.org/blog/2024/03/gm-matthew-sadler-on-wdl-contempt/) (2024): the Lc0 team comes back to his videos, and gives the settings it recommends from Lc0 0.31 on
+* [Engine Chess](https://matthewsadler.me.uk/category/engine-chess/): games of engines, explained by the same grandmaster
+* [FAQ](https://lczero.org/play/faq/): Lc0 with or without a graphics card, the choice of a network, Lc0 or Stockfish
+* [Best networks](https://lczero.org/play/networks/bestnets/): which network for which hardware
+* [Engine parameters](https://lczero.org/play/configuration/flags/): all the options of Lc0
+* [Technical explanation](https://lczero.org/dev/wiki/technical-explanation-of-leela-chess-zero/): how Lc0 searches, and what N, P, V, Q and U are, the figures of Display > Infobox stats
+* [Transformer Progress](https://lczero.org/blog/2024/02/transformer-progress/) (2024): how its networks came to see the whole board at once
+* [Blog](https://lczero.org/blog/): its news, and its matches against grandmasters, which it starts without a knight
+* [Leela Chess Zero](https://en.wikipedia.org/wiki/Leela_Chess_Zero), on Wikipedia: its history since 2018
+
+### Stockfish
+
+* [FAQ](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html): what an evaluation of +1 means, the settings for the best analysis, what the depth is
+* [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html): all the options of Stockfish
+* [Useful data](https://official-stockfish.github.io/docs/stockfish-wiki/Useful-data.html): what Threads, Hash, MultiPV and the Syzygy tablebases are worth, measured in Elo
+* [Introducing NNUE Evaluation](https://stockfishchess.org/blog/2020/introducing-nnue-evaluation/) (2020): its neural network, made for the processor
+* [NNUE](https://official-stockfish.github.io/docs/nnue-pytorch-wiki/docs/nnue.html): that network in depth, for programmers
+* [Fishtest](https://official-stockfish.github.io/docs/fishtest-wiki/Home.html): how each change is tried in games, on the computers of volunteers, yours too if you like
+* [Blog](https://stockfishchess.org/blog/): what each version brings
+* [Stockfish](https://en.wikipedia.org/wiki/Stockfish_%28chess%29), on Wikipedia: its history since 2008
+
+### On another computer
+
+[proxy_lc0](https://github.com/deuza/proxy_lc0) and [proxy_stockfish](https://github.com/deuza/proxy_stockfish), by the maintainer of Nibbler-NG, run the engine on another computer, over SSH, and Nibbler-NG uses it as if it were on yours: Lc0 on a Mac or a PC with a graphics card, Stockfish on a server with many cores. Once the proxy is set up, as its README explains, choose its program in Engine > Choose engine...

@@ -376,7 +376,7 @@ These two are not features you switch on: they set what a new installation, or a
 
 ## Engines
 
-The Windows archive holds Lc0 and Stockfish, the Linux archive Stockfish, and on Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. On macOS, Nibbler-NG uses the Lc0 and Stockfish of Homebrew. On Windows and Linux, Engine > Install the extra engines... adds four engines to play against, at the Elo you choose. On macOS, Homebrew has one of them, Fairy-Stockfish, which Nibbler-NG finds too. And with the nine Maia networks that come with Nibbler-NG, Lc0 plays like Lichess players rated 1100 to 1900. What each engine is, how to install it and set it up, and what you can add: [ENGINES.md](ENGINES.md).
+The Windows archive holds Lc0 and Stockfish, the Linux archive Stockfish, and on Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. On macOS, Nibbler-NG uses the Lc0 and Stockfish of Homebrew. On Windows and Linux, Engine > Install the extra engines... adds four engines to play against, at the Elo you choose. On macOS, Homebrew has one of them, Fairy-Stockfish, which Nibbler-NG finds too. And with the nine Maia networks that come with Nibbler-NG, Lc0 plays like Lichess players rated 1100 to 1900. What each engine is, how to install it and set it up, what you can add, and where to learn more about Lc0 and Stockfish: [ENGINES.md](ENGINES.md).
 
 ![Engine > Choose known engine..., with six engines](files/misc/screenshots/en/known-engines.png)
 
