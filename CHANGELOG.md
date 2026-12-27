@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On Windows, adding the shortcuts of Nibbler-NG, by the box of the start or by File > Add to Start menu and desktop, now replaces the others: the shortcuts of the desktop and of the Start menu of your account that open a `nibbler-ng.exe` go to the Recycle Bin, except those that give it arguments. The box says beforehand how many there are, and the status bar how many went. An icon of Nibbler-NG pinned to the taskbar opens this copy too, with the icon of Nibbler-NG: the taskbar shows the icon of what is pinned, not that of the window. README: "First steps". TECHNICAL: points "Your other shortcuts" and "The icon pinned to the taskbar" ("Vos autres raccourcis" and "L'icône épinglée à la barre des tâches" in French).
 
+### Fixed
+
+- TECHNICAL, in English and in French: four details corrected. Nibbler-NG uses Lichess in seven places, those that the README lists, not six. The entry that loads the puzzle of the day has its present name, Load the puzzle of the day. In the list of what asks before a game against the engine is left, Engine > Weights > Set to \<auto> had lost its last word, taken for an HTML tag. And the fingerprint to compare with that of `git verify-tag` is said to be in "Verifying a release", where it is.
+
 ## [4.4.0] - 2026-12-20
 
 ### Added
