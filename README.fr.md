@@ -214,7 +214,7 @@ Jouer > Problèmes de mat vous donne des positions où vous avez un mat à trouv
 
 ### Analyse de votre partie par IA
 
-Jouer > Analyse de votre partie par IA... fait d'une partie finie un prompt pour une IA conversationnelle, comme ChatGPT, Claude, Copilot, Gemini ou Le Chat : des consignes écrites pour un entraîneur d'échecs, puis la partie en PGN, puis les chiffres du moteur pour chaque coup. Nibbler-NG copie le prompt dans le presse-papiers, et vous le collez dans l'IA de votre choix. Nibbler-NG lui-même n'envoie rien à aucune IA.
+Jouer > Analyse de votre partie par IA... fait d'une partie finie un prompt pour une IA conversationnelle, comme Claude, ChatGPT, Copilot, Gemini ou Le Chat : des consignes écrites pour un entraîneur d'échecs, puis la partie en PGN, puis les chiffres du moteur pour chaque coup. Nibbler-NG copie le prompt dans le presse-papiers, et vous le collez dans l'IA de votre choix. Nibbler-NG lui-même n'envoie rien à aucune IA.
 
 1. **Une partie finie.** La partie doit finir par un mat ou une nulle, ou avoir un résultat : une partie que vous avez abandonnée (Jouer > Abandonner), ou un PGN qui en donne un, comme une partie de Lichess. Une partie qui part d'une position posée (une FEN, un problème, le Chess960) est refusée elle aussi. Sinon un message dit pourquoi.
 2. **La boîte.** Elle demande, en anglais comme les autres boîtes :

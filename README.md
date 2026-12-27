@@ -214,7 +214,7 @@ Good to know:
 
 ### AI game analysis
 
-Play > AI game analysis... turns a finished game into a prompt for an AI chat, such as ChatGPT, Claude, Copilot, Gemini or Le Chat: instructions written for a chess coach, then the game in PGN, then the figures of the engine for each move. Nibbler-NG copies the prompt into the clipboard, and you paste it into the AI of your choice. Nibbler-NG itself sends nothing to any AI.
+Play > AI game analysis... turns a finished game into a prompt for an AI chat, such as Claude, ChatGPT, Copilot, Gemini or Le Chat: instructions written for a chess coach, then the game in PGN, then the figures of the engine for each move. Nibbler-NG copies the prompt into the clipboard, and you paste it into the AI of your choice. Nibbler-NG itself sends nothing to any AI.
 
 1. **A finished game.** The game must end in checkmate or a draw, or have a result: a game that you resigned (Play > Resign), or a PGN that gives one, such as a game from Lichess. A game that starts from a position set up (a FEN, a puzzle, Chess960) is refused too. Otherwise a message says why.
 2. **The box.** It asks, in English like the other boxes:
