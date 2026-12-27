@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="324 344 376 160">
+  <title>The eyes of Kernel, in the dark</title>
+  <circle cx="404" cy="424" r="80" fill="#5b2c14"/>
+  <circle cx="620" cy="424" r="80" fill="#5b2c14"/>
+  <circle cx="404" cy="424" r="67" fill="#b9f04a"/>
+  <circle cx="620" cy="424" r="67" fill="#b9f04a"/>
+  <ellipse cx="418" cy="436" rx="38" ry="47" fill="#1a0f0a"/>
+  <ellipse cx="606" cy="436" rx="38" ry="47" fill="#1a0f0a"/>
+  <circle cx="434" cy="412" r="16" fill="#fff"/>
+  <circle cx="622" cy="412" r="16" fill="#fff"/>
+</svg>

@@ -17,13 +17,13 @@
 
 **English** | [Français](README.fr.md)
 
-Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see [Other engines](ENGINES.md#other-engines) in ENGINES.md). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, let it play against itself, and solve mate puzzles taken from Lichess.
+Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://lczero.org/) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see [Other engines](ENGINES.md#other-engines) in ENGINES.md). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, let it play against itself, and solve mate puzzles taken from [Lichess](https://lichess.org/).
 
 ![Lc0 analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/en/analysis.png)
 
 *Lc0 0.32.1, with the network 791556, analysing the Opera Game (Morphy, Paris 1858) after 8...c6: its first choice, 9. Bg5, is the move that Morphy played. The evaluation bar and the coordinates are switched on, and the graph was filled from the `[%eval]` comments of the PGN file.*
 
-This README explains how to install and use Nibbler-NG. Its engines, those that come with it and those that you add, are described in [ENGINES.md](ENGINES.md). Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, the mate puzzles, how Nibbler-NG finds and installs its engines, the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change) are in [TECHNICAL.md](TECHNICAL.md).
+This README explains how to install and use Nibbler-NG. Its engines, those that come with it and those that you add, are described in [ENGINES.md](ENGINES.md). Its technical details (the settings files, Electron, what leaves your machine, the Lichess API token, the details of the Lichess commands and their error messages, the check for a new version, the PGN, the game against an engine, the mate puzzles, how Nibbler-NG finds and installs its engines, the opening book included, the installation scripts, verifying a release, building one, running from the sources, testing a change, the website) are in [TECHNICAL.md](TECHNICAL.md).
 
 ## Contents
 
@@ -58,7 +58,7 @@ This README explains how to install and use Nibbler-NG. Its engines, those that 
 
 ## Installation
 
-The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler-ng/releases) section of this repository. For version 4.4.0:
+The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler-ng/releases/latest) section of this repository. For version 4.4.0:
 
 * **Windows**: `nibbler-ng-4.4.0-windows.zip`. Extract it anywhere and run `nibbler-ng.exe`. Next to it, `Nibbler-NG on GitHub.url` opens the page of this repository in your browser. On the first start, Nibbler-NG offers to add itself to the Start menu and to the desktop (see "First steps").
 * **Linux**: `nibbler-ng-4.4.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.4.0-linux.tar.gz` and run `nibbler-ng-4.4.0-linux/nibbler-ng`. Alternatively, the script `install.sh`, attached to each release too, downloads the latest release and installs it with a menu entry, as you choose for all the users of the computer (in `/opt/nibbler-ng`, with `sudo`) or for you only (in `~/.local/share/nibbler-ng`): `curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, then `bash install.sh`. Run it, and Nibbler-NG, from your own account, not as root (see [Installation scripts](TECHNICAL.md#installation-scripts)).
@@ -214,7 +214,7 @@ Good to know:
 
 ### AI game analysis
 
-Play > AI game analysis... turns a finished game into a prompt for an AI chat, such as ChatGPT, Claude, Copilot, Gemini or Le Chat: instructions written for a chess coach, then the game in PGN, then the figures of the engine for each move. Nibbler-NG copies the prompt into the clipboard, and you paste it into the AI of your choice. Nibbler-NG itself sends nothing to any AI.
+Play > AI game analysis... turns a finished game into a prompt for an AI chat, such as Claude, ChatGPT, Copilot, Gemini or Le Chat: instructions written for a chess coach, then the game in PGN, then the figures of the engine for each move. Nibbler-NG copies the prompt into the clipboard, and you paste it into the AI of your choice. Nibbler-NG itself sends nothing to any AI.
 
 1. **A finished game.** The game must end in checkmate or a draw, or have a result: a game that you resigned (Play > Resign), or a PGN that gives one, such as a game from Lichess. A game that starts from a position set up (a FEN, a puzzle, Chess960) is refused too. Otherwise a message says why.
 2. **The box.** It asks, in English like the other boxes:
@@ -376,7 +376,7 @@ These two are not features you switch on: they set what a new installation, or a
 
 ## Engines
 
-The Windows archive holds Lc0 and Stockfish, the Linux archive Stockfish, and on Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. On macOS, Nibbler-NG uses the Lc0 and Stockfish of Homebrew. On Windows and Linux, Engine > Install the extra engines... adds four engines to play against, at the Elo you choose. On macOS, Homebrew has one of them, Fairy-Stockfish, which Nibbler-NG finds too. And with the nine Maia networks that come with Nibbler-NG, Lc0 plays like Lichess players rated 1100 to 1900. What each engine is, how to install it and set it up, and what you can add: [ENGINES.md](ENGINES.md).
+The Windows archive holds Lc0 and Stockfish, the Linux archive Stockfish, and on Linux, `install_lc0.sh` builds Lc0 on your computer, if you want it. On macOS, Nibbler-NG uses the Lc0 and Stockfish of Homebrew. On Windows and Linux, Engine > Install the extra engines... adds four engines to play against, at the Elo you choose. On macOS, Homebrew has one of them, Fairy-Stockfish, which Nibbler-NG finds too. And with the nine Maia networks that come with Nibbler-NG, Lc0 plays like Lichess players rated 1100 to 1900. What each engine is, how to install it and set it up, what you can add, and where to learn more about Lc0 and Stockfish: [ENGINES.md](ENGINES.md).
 
 ![Engine > Choose known engine..., with six engines](files/misc/screenshots/en/known-engines.png)
 

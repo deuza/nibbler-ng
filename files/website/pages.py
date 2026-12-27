@@ -1,0 +1,356 @@
+# What the website holds, and where: build.py reads this file. A new section of the documentation goes on a page here,
+# and build.py stops if one is on no page.
+
+site = "https://nibbler-ng.net"
+repository = "https://github.com/deuza/nibbler-ng"
+
+languages = ["en", "fr"]
+
+# The folders of the two versions of the site: its home page, then its manual.
+
+home_folder = {"en": "", "fr": "fr/"}
+manual_folder = {"en": "manual/", "fr": "fr/manuel/"}
+
+# The documentation of the repository, which the manual is made of.
+
+docs = {
+	"README":		{"en": "README.md",		"fr": "README.fr.md"},
+	"ENGINES":		{"en": "ENGINES.md",	"fr": "ENGINES.fr.md"},
+	"TECHNICAL":	{"en": "TECHNICAL.md",	"fr": "TECHNICAL.fr.md"},
+}
+
+# The manual, in three parts. A part: its name, which also gives it its colours in site.css, its title, the document
+# that its sections come from, and its pages. A page: the name of its file, its title, and its sections, by the anchors
+# that their English headings have on GitHub (the two versions of a document have the same headings in the same order, so
+# the French ones follow).
+#
+#	- a title of None is the heading of the first section that has not lost it;
+#	- a section whose anchor starts with "-" loses its heading, and one that starts with "README#" comes from there;
+#	- "menus" is no section: it is the menus of Nibbler-NG and their shortcuts, read from its sources.
+
+parts = [
+	{
+		"name": "user",
+		"title": {"en": "User manual", "fr": "Manuel de l'utilisateur"},
+		"doc": "README",
+		"pages": [
+			({"en": "installation", "fr": "installation"}, None, [
+				"installation",
+				"your-lichess-api-token-optional",
+			]),
+			({"en": "first-steps", "fr": "premiers-pas"}, None, [
+				"-using-nibbler-ng",
+				"first-steps",
+			]),
+			({"en": "what-it-can-do", "fr": "ce-qu-il-sait-faire"}, None, [
+				"what-nibbler-ng-can-do",
+				"tips",
+			]),
+			({"en": "play-against-an-engine", "fr": "jouer-contre-un-moteur"}, None, [
+				"play-against-an-engine",
+			]),
+			({"en": "mate-puzzles", "fr": "problemes-de-mat"}, None, [
+				"mate-puzzles",
+			]),
+			({"en": "ai-game-analysis", "fr": "analyse-par-ia"}, None, [
+				"ai-game-analysis",
+			]),
+			({"en": "lichess", "fr": "lichess"}, None, [
+				"lichess",
+				"load-my-lichess-games",
+				"load-lichess-game-from-clipboard",
+				"puzzle-of-the-day",
+				"opening-explorer-and-frequency-arrows",
+			]),
+			({"en": "opening-books", "fr": "livres-d-ouverture"}, {"en": "Opening books", "fr": "Livres d'ouverture"}, [
+				"opening-book-included",
+				"to-download-yourself",
+				"other-opening-books",
+			]),
+			({"en": "pieces-and-boards", "fr": "pieces-et-plateaux"}, None, [
+				"pieces-and-boards",
+			]),
+			({"en": "options", "fr": "options"}, {"en": "Options and defaults", "fr": "Options et réglages par défaut"}, [
+				"optional-features",
+				"evaluation-bar",
+				"board-coordinates",
+				"evaluations-kept-in-the-pgn-eval",
+				"opening-book-reloaded-at-startup",
+				"check-for-a-new-version",
+				"safe-defaults",
+			]),
+			({"en": "menus-and-shortcuts", "fr": "menus-et-raccourcis"}, {"en": "Menus and keyboard shortcuts", "fr": "Menus et raccourcis clavier"}, "menus"),
+			({"en": "uninstalling", "fr": "desinstaller"}, None, [
+				"uninstalling-nibbler-ng",
+			]),
+			({"en": "credits", "fr": "credits"}, None, [
+				"credits",
+			]),
+		],
+	},
+	{
+		"name": "engines",
+		"title": {"en": "Engines", "fr": "Moteurs"},
+		"doc": "ENGINES",
+		"pages": [
+			({"en": "engines-at-a-glance", "fr": "moteurs-en-bref"}, {"en": "Engines at a glance", "fr": "Les moteurs en bref"}, [
+				"-README#engines",
+				"-at-a-glance",
+			]),
+			({"en": "engines-included", "fr": "moteurs-fournis"}, None, [
+				"engines-included",
+			]),
+			({"en": "lc0-and-maia-on-linux", "fr": "lc0-et-maia-sous-linux"}, None, [
+				"lc0-and-maia-on-linux",
+			]),
+			({"en": "engines-on-macos", "fr": "moteurs-sous-macos"}, {"en": "Engines on macOS", "fr": "Les moteurs sous macOS"}, [
+				"-macos",
+			]),
+			({"en": "extra-engines", "fr": "moteurs-en-plus"}, None, [
+				"extra-engines",
+			]),
+			({"en": "maia-networks", "fr": "reseaux-maia"}, None, [
+				"maia-networks-included",
+			]),
+			({"en": "setting-up-an-engine", "fr": "regler-un-moteur"}, None, [
+				"setting-up-an-engine",
+			]),
+			({"en": "to-download-yourself", "fr": "a-telecharger-vous-meme"}, None, [
+				"to-download-yourself",
+				"other-engines",
+				"networks-and-builds-of-lc0",
+				"syzygy-tablebases",
+			]),
+			({"en": "going-further", "fr": "pour-aller-plus-loin"}, None, [
+				"going-further",
+				"lc0",
+				"stockfish",
+				"on-another-computer",
+			]),
+		],
+	},
+	{
+		"name": "advanced",
+		"title": {"en": "Advanced users", "fr": "Utilisateurs avancés"},
+		"doc": "TECHNICAL",
+		"pages": [
+			({"en": "settings-files", "fr": "fichiers-de-reglages"}, None, [
+				"settings-files",
+				"keeping-the-settings-of-nibbler",
+			]),
+			({"en": "what-leaves-your-machine", "fr": "ce-qui-sort-de-votre-machine"}, None, [
+				"what-leaves-your-machine",
+				"check-for-a-new-version",
+			]),
+			({"en": "lichess-in-detail", "fr": "lichess-en-detail"}, {"en": "Lichess in detail", "fr": "Lichess en détail"}, [
+				"-lichess",
+				"the-lichess-api-token",
+				"load-my-lichess-games",
+				"load-lichess-game-from-clipboard",
+				"puzzle-of-the-day",
+				"opening-explorer",
+				"error-messages",
+			]),
+			({"en": "playing-in-detail", "fr": "jouer-en-detail"}, {"en": "Games, puzzles and AI in detail", "fr": "Parties, problèmes et IA en détail"}, [
+				"play-against-an-engine",
+				"mate-puzzles",
+				"ai-game-analysis",
+			]),
+			({"en": "engines-in-detail", "fr": "moteurs-en-detail"}, {"en": "Engines in detail", "fr": "Les moteurs en détail"}, [
+				"engines-included",
+				"extra-engines",
+			]),
+			({"en": "pgn-in-detail", "fr": "pgn-en-detail"}, {"en": "PGN in detail", "fr": "Le PGN en détail"}, [
+				"evaluations-in-the-pgn",
+				"the-site-of-a-game",
+				"pgn-export-fixes",
+				"pgn-reading-fixes",
+			]),
+			({"en": "book-pieces-and-boards-in-detail", "fr": "livre-pieces-et-plateaux-en-detail"}, {"en": "Book, pieces and boards in detail", "fr": "Livre, pièces et plateaux en détail"}, [
+				"opening-book-included",
+				"pieces-and-boards-included",
+			]),
+			({"en": "installation-in-detail", "fr": "installation-en-detail"}, {"en": "Installation in detail", "fr": "L'installation en détail"}, [
+				"installation-scripts",
+				"shortcuts-on-windows",
+				"the-icon",
+				"a-current-electron",
+			]),
+			({"en": "verifying-a-release", "fr": "verifier-une-version"}, None, [
+				"verifying-a-release",
+			]),
+			({"en": "build-it-yourself", "fr": "construire-votre-version"}, None, [
+				"build-it-yourself",
+				"1-the-tools",
+				"2-the-sources",
+				"3-the-engines",
+				"4-the-file-of-lichess",
+				"5-the-build",
+				"6-the-comparison",
+			]),
+			({"en": "running-from-the-sources", "fr": "lancer-depuis-les-sources"}, {"en": "Running from the sources, testing a change", "fr": "Lancer depuis les sources, essayer une modification"}, [
+				"running-from-the-sources",
+				"testing-a-change",
+			]),
+			({"en": "the-website", "fr": "le-site-web"}, None, [
+				"the-website",
+			]),
+		],
+	},
+]
+
+# The sections that are on no page, since the site has its own contents. The text under the title of README.md opens the
+# manual, and those of the two other documents say what they hold.
+
+left_out = {
+	"README": ["nibbler-the-next-generation", "contents"],
+	"ENGINES": ["nibbler-ng-engines", "contents"],
+	"TECHNICAL": ["nibbler-ng-technical-details", "contents"],
+}
+
+# What the documentation says because it is several files of a repository, and what the site says instead: a regular
+# expression and its replacement, over the Markdown. None of them reaches the names of files in code (`README.md`).
+
+wording = {
+	"en": [
+		(r"\) in ENGINES\.md\b", ") in the part on engines"),
+		(r"\) in TECHNICAL\.md\b", ") in the part for advanced users"),
+		(r"(?m)^\[ENGINES\.md\]", "[The part on engines]"),
+		(r"\[ENGINES\.md\]", "[the part on engines]"),
+		(r"\[TECHNICAL\.md\]", "[the part for advanced users]"),
+		(r"\b([Tt]he) \[README\]", r"\1 [user manual]"),
+		(r"\b([Tt]he) README\b(?! and ENGINES)", r"\1 user manual"),
+		(r"\bthis repository\b", "the repository"),
+	],
+	"fr": [
+		(r"\) dans ENGINES\.fr\.md\b", ") dans la partie sur les moteurs"),
+		(r"\) dans TECHNICAL\.fr\.md\b", ") dans la partie pour les utilisateurs avancés"),
+		(r"(?m)^\[ENGINES\.fr\.md\]", "[La partie sur les moteurs]"),
+		(r"\[ENGINES\.fr\.md\]", "[la partie sur les moteurs]"),
+		(r"\[TECHNICAL\.fr\.md\]", "[la partie pour les utilisateurs avancés]"),
+		(r"\b([Ll]e) \[README\]", r"\1 [manuel de l'utilisateur]"),
+		(r"\b([Ll]e|[Dd]u) README\b(?! et ENGINES)", r"\1 manuel de l'utilisateur"),
+		(r"\bde ce dépôt\b", "du dépôt"),
+		(r"\b([Dd]ans|vers) ce dépôt\b", r"\1 le dépôt"),
+	],
+}
+
+# Sentences that only make sense in the documents: each of them must be there, once, or build.py stops.
+
+cuts = {
+	"en": {
+		"README": [
+			"**English** | [Français](README.fr.md)",
+			" What each engine is, how to install it and set it up, what you can add, and where to learn more about Lc0 and Stockfish: [ENGINES.md](ENGINES.md).",
+		],
+	},
+	"fr": {
+		"README": [
+			"[English](README.md) | **Français**",
+			" Ce qu'est chaque moteur, comment l'installer et le régler, ce que vous pouvez ajouter, et où en savoir plus sur Lc0 et Stockfish : [ENGINES.fr.md](ENGINES.fr.md).",
+		],
+	},
+}
+
+# The paragraph of README.md that presents the three documents: the contents of the manual take its place.
+
+presentation = {"en": "This README explains", "fr": "Ce README explique"}
+
+# What the home page says and the documentation too. If README.md changes on one of these points, build.py stops until
+# home.en.html, home.fr.html and this list follow.
+
+facts = {
+	"en": [
+		"nearly two million",
+		"from mate in 1 to mate in 5 or more",
+		"16 piece sets and 24 boards of Lichess",
+		"The Language menu offers 18 languages",
+		"Windows 10 or later, macOS 13 (Ventura) or later, or Linux",
+		"Lc0 and Stockfish on Windows, Stockfish on Linux",
+		"the nearest of the nine networks plays",
+		"`brew install stockfish lc0 fairy-stockfish`",
+		"149,694 positions and 180,358 moves",
+		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, then `bash install.sh`",
+		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_mac.sh`, then `bash install_mac.sh`",
+	],
+	"fr": [
+		"près de deux millions",
+		"du mat en 1 au mat en 5 ou plus",
+		"16 jeux de pièces et 24 plateaux de Lichess",
+		"Le menu Langue (Language en anglais) propose 18 langues",
+		"Windows 10 ou plus récent, macOS 13 (Ventura) ou plus récent, ou Linux",
+		"Lc0 et Stockfish sous Windows, Stockfish sous Linux",
+		"le plus proche des neuf réseaux joue",
+		"`brew install stockfish lc0 fairy-stockfish`",
+		"149 694 positions et 180 358 coups",
+		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, puis `bash install.sh`",
+		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_mac.sh`, puis `bash install_mac.sh`",
+	],
+}
+
+# The words of the site itself.
+
+words = {
+	"en": {
+		"language": "English",
+		"manual": "Manual",
+		"manual_title": "The manual",
+		"download": "Download",
+		"source": "Source code",
+		"contents": "Contents",
+		"close": "Close",
+		"all_pages": "All the pages of the manual",
+		"on_this_page": "On this page",
+		"previous": "Previous",
+		"next": "Next",
+		"link_here": "Link to this section",
+		"full_size": "Open this picture at its full size",
+		"origin": "This page is a part of {}, in the repository of Nibbler-NG.",
+		"origin_menus": "This page was read from the sources of Nibbler-NG.",
+		"menus_intro": "Every entry of the menus, as they are in the sources of Nibbler-NG. The shortcuts written Ctrl/Cmd take the Ctrl key on Windows and Linux, and the Cmd key on macOS.",
+		"shortcuts": "Keyboard shortcuts",
+		"shortcut": "Shortcut",
+		"entry": "Entry of the menus",
+		"all_menus": "All the menus",
+		"windows_only": "Windows only",
+		"elo_from_to": "{} to {}",
+		"questions": "Questions, bug reports and suggestions:",
+		"licence": "Nibbler-NG is free software, under the GPL-3.0 licence.",
+		"no_tracker": "This site has no cookie, no script and no tracker.",
+		"changelog": "What has changed",
+		"not_found": "Kernel ate this page.",
+		"not_found_text": "There is nothing at this address, or not any more.",
+		"home": "Home page",
+	},
+	"fr": {
+		"language": "Français",
+		"manual": "Manuel",
+		"manual_title": "Le manuel",
+		"download": "Télécharger",
+		"source": "Code source",
+		"contents": "Sommaire",
+		"close": "Fermer",
+		"all_pages": "Toutes les pages du manuel",
+		"on_this_page": "Sur cette page",
+		"previous": "Précédent",
+		"next": "Suivant",
+		"link_here": "Lien vers cette section",
+		"full_size": "Ouvrir cette image en taille réelle",
+		"origin": "Cette page est une partie de {}, dans le dépôt de Nibbler-NG.",
+		"origin_menus": "Cette page a été lue dans les sources de Nibbler-NG.",
+		"menus_intro": "Toutes les entrées des menus, telles qu'elles sont dans les sources de Nibbler-NG. Les raccourcis notés Ctrl/Cmd se font avec la touche Ctrl sous Windows et Linux, et avec la touche Cmd sous macOS.",
+		"shortcuts": "Raccourcis clavier",
+		"shortcut": "Raccourci",
+		"entry": "Entrée des menus",
+		"all_menus": "Tous les menus",
+		"windows_only": "Windows seulement",
+		"elo_from_to": "{} à {}",
+		"questions": "Questions, signalements de bogues et suggestions :",
+		"licence": "Nibbler-NG est un logiciel libre, sous licence GPL-3.0.",
+		"no_tracker": "Ce site n'a ni cookie, ni script, ni pisteur.",
+		"changelog": "Ce qui a changé",
+		"not_found": "Kernel a mangé cette page.",
+		"not_found_text": "Il n'y a rien à cette adresse, ou il n'y a plus rien.",
+		"home": "Page d'accueil",
+	},
+}

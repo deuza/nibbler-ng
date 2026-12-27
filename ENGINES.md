@@ -2,7 +2,7 @@
 
 **English** | [Français](ENGINES.fr.md)
 
-This document gathers all that concerns the engines of Nibbler-NG: those that come with it, Lc0 and Maia on Linux, why no engine comes with it on macOS and how to install those of Homebrew, the extra engines that it installs, the Maia networks, how to set up an engine, and what you download yourself. The [README](README.md) explains how to install and use Nibbler-NG, and [TECHNICAL.md](TECHNICAL.md) how it works inside. Menu names are those of the English menus.
+This document gathers all that concerns the engines of Nibbler-NG: those that come with it, Lc0 and Maia on Linux, why no engine comes with it on macOS and how to install those of Homebrew, the extra engines that it installs, the Maia networks, how to set up an engine, what you download yourself, and where to learn more about Lc0 and Stockfish. The [README](README.md) explains how to install and use Nibbler-NG, and [TECHNICAL.md](TECHNICAL.md) how it works inside. Menu names are those of the English menus.
 
 ## Contents
 
@@ -17,15 +17,19 @@ This document gathers all that concerns the engines of Nibbler-NG: those that co
   * [Other engines](#other-engines)
   * [Networks and builds of Lc0](#networks-and-builds-of-lc0)
   * [Syzygy tablebases](#syzygy-tablebases)
+* [Going further](#going-further)
+  * [Lc0](#lc0)
+  * [Stockfish](#stockfish)
+  * [On another computer](#on-another-computer)
 
 ## At a glance
 
 | Engine | Windows | Linux | macOS |
 | --- | --- | --- | --- |
-| Lc0 | Included (0.32.1) | Built on your computer by `install_lc0.sh` (0.32.1) | `brew install lc0` |
-| Stockfish | Included (19) | Included (19) | `brew install stockfish` |
-| Maia | Played by the Lc0 included | Played by the Lc0 of `install_lc0.sh` | Played by the Lc0 of Homebrew |
-| Extra engines | Arasan, Fairy-Stockfish, Gaia and Velvet: Engine > Install the extra engines... | The same four, from the same menu | Fairy-Stockfish only: `brew install fairy-stockfish` |
+| [Lc0](https://lczero.org/) | Included (0.32.1) | Built on your computer by `install_lc0.sh` (0.32.1) | `brew install lc0` |
+| [Stockfish](https://stockfishchess.org/) | Included (19) | Included (19) | `brew install stockfish` |
+| [Maia](https://maiachess.com) | Played by the Lc0 included | Played by the Lc0 of `install_lc0.sh` | Played by the Lc0 of Homebrew |
+| Extra engines | [Arasan](https://www.arasanchess.org/), [Fairy-Stockfish](https://fairy-stockfish.github.io/), [Gaia](https://github.com/jromang/gaiachess) and [Velvet](https://github.com/mhonert/velvet-chess): Engine > Install the extra engines... | The same four, from the same menu | Fairy-Stockfish only: `brew install fairy-stockfish` |
 
 To play at the Elo you choose, in Play > Play against an engine..., sorted by their lowest Elo:
 
@@ -46,8 +50,8 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 
 | Archive | Engines | In the `engines` folder |
 | --- | --- | --- |
-| Windows | Lc0 0.32.1, CPU build (DNNL), with the network 791556, and Stockfish 19 | `lc0`, `stockfish` |
-| Linux | Stockfish 19 | `stockfish` |
+| Windows | [Lc0](https://lczero.org/) 0.32.1, CPU build (DNNL), with the network 791556, and [Stockfish](https://stockfishchess.org/) 19 | `lc0`, `stockfish` |
+| Linux | [Stockfish](https://stockfishchess.org/) 19 | `stockfish` |
 
 * **First start.** When no engine has been chosen yet, Nibbler-NG starts the first engine of that list that can run: Lc0 on Windows, Stockfish on Linux. It then asks for the node limit of each engine of the list that can run, one box per engine, starting with the one it has started (see [Safe defaults](README.md#safe-defaults) in the README): afterwards, you only have to choose one in Engine > Choose known engine..., where each has its name and its folder. An engine you have chosen is never replaced.
 * **The boxes of the first start.** An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. Each box gives the folder and the file of its engine, and its name (`Stockfish 19, bundled with Nibbler-NG`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler-NG asks for those limits the first time you choose those engines.
@@ -110,7 +114,7 @@ On Windows and on Linux, Nibbler-NG can install four more engines. All four are 
 | Engine | Elo setting | At a chosen Elo | Good to know |
 | --- | --- | --- | --- |
 | [Arasan](https://www.arasanchess.org/) 26.1 | 1000 to 3450 | Takes about its second per move | Nibbler-NG limits it by time: the number of its limit is in milliseconds, not in nodes. Its own opening book is turned off, so that it analyses the openings too |
-| [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) 14 | 500 to 2850 | Takes its second per move | A Stockfish of 2021 that also plays chess variants, with a lower floor than Stockfish |
+| [Fairy-Stockfish](https://fairy-stockfish.github.io/) 14 | 500 to 2850 | Takes its second per move | A Stockfish of 2021 that also plays chess variants, with a lower floor than Stockfish |
 | [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 to 2640 | Answers at once | On Linux, needs the ALSA sound library (`libasound.so.2`), which a desktop has |
 | [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 to 3000 | Answers at once | |
 
@@ -244,7 +248,7 @@ Each engine has its own settings, kept from one start to the next: Engine > Choo
 
 At its start, Lc0 gets White analysis, a Contempt of 0, Use default WDL and No: no contempt until you set one. For the contempt of Lc0, GM Matthew Sadler explains how he sets it up in Nibbler, in `engines.json`: [Setting up WDL Contempt](https://matthewsadler.me.uk/engine-chess/setting-up-wdl-contempt-for-leela-in-nibbler/) (2024). He explains too that contempt does not change the evaluation of a position by itself: it acts as Lc0 searches deeper, from about 10,000 nodes per move, far above the limit of 1 node that a new engine starts with.
 
-Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#settings-files). The options of Lc0 are listed on its page [Engine parameters](https://lczero.org/play/configuration/flags/), those of Stockfish on [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html).
+Any other UCI option goes in `engines.json`: see [Settings files](TECHNICAL.md#settings-files). The options of Lc0 are listed on its page [Engine parameters](https://lczero.org/play/configuration/flags/), those of Stockfish on [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html). Other pages on both engines: [Going further](#going-further).
 
 Lc0 also reads an `lc0.config` file placed in the same folder as its executable, which holds command-line flags, one per line (`#` starts a comment).
 
@@ -280,4 +284,41 @@ The Lc0 included runs on the processor, and so does the one that `install_lc0.sh
 
 ### Syzygy tablebases
 
-[get-tablebases](https://github.com/deuza/get-tablebases), by the maintainer of Nibbler-NG, downloads them from the mirror of Lichess, checks their MD5 and resumes an interrupted download, with a script for PowerShell and one for sh. They take 938 MiB up to 5 pieces, 150 GiB up to 6 pieces, and 16.87 TiB up to 7 pieces. Then choose their folder in Engine > Choose Syzygy path...
+[get-tablebases](https://github.com/deuza/get-tablebases), by the maintainer of Nibbler-NG, downloads them from the mirror of Lichess, checks their MD5 and resumes an interrupted download. Each link below opens its script on GitHub, where the "Download raw file" button, at the top right of the script, saves it. Put it where you want the tablebases, then run it from that folder:
+
+* **Windows**: [get-tablebases.ps1](https://github.com/deuza/get-tablebases/blob/main/get-tablebases.ps1), in PowerShell, with `powershell -ExecutionPolicy Bypass -File .\get-tablebases.ps1`
+* **Linux and macOS**: [get-tablebases.sh](https://github.com/deuza/get-tablebases/blob/main/get-tablebases.sh), in a terminal, with `sh get-tablebases.sh`
+
+It asks which ones you want: they take 938 MiB up to 5 pieces, 150 GiB up to 6 pieces, and 16.87 TiB up to 7 pieces. They go to a `Syzygy` folder, next to the script. Then choose that folder in Engine > Choose Syzygy path...
+
+## Going further
+
+To learn more about Lc0 and Stockfish, the two main engines of Nibbler-NG, and to get more out of them.
+
+### Lc0
+
+* [Setting up WDL Contempt](https://matthewsadler.me.uk/engine-chess/setting-up-wdl-contempt-for-leela-in-nibbler/) (2024): GM Matthew Sadler sets Lc0 up in Nibbler, step by step, to make it play for a win
+* [GM Matthew Sadler on WDL contempt](https://lczero.org/blog/2024/03/gm-matthew-sadler-on-wdl-contempt/) (2024): the Lc0 team comes back to his videos, and gives the settings it recommends from Lc0 0.31 on
+* [Engine Chess](https://matthewsadler.me.uk/category/engine-chess/): games of engines, explained by the same grandmaster
+* [FAQ](https://lczero.org/play/faq/): Lc0 with or without a graphics card, the choice of a network, Lc0 or Stockfish
+* [Best networks](https://lczero.org/play/networks/bestnets/): which network for which hardware
+* [Engine parameters](https://lczero.org/play/configuration/flags/): all the options of Lc0
+* [Technical explanation](https://lczero.org/dev/wiki/technical-explanation-of-leela-chess-zero/): how Lc0 searches, and what N, P, V, Q and U are, the figures of Display > Infobox stats
+* [Transformer Progress](https://lczero.org/blog/2024/02/transformer-progress/) (2024): how its networks came to see the whole board at once
+* [Blog](https://lczero.org/blog/): its news, and its matches against grandmasters, which it starts without a knight
+* [Leela Chess Zero](https://en.wikipedia.org/wiki/Leela_Chess_Zero), on Wikipedia: its history since 2018
+
+### Stockfish
+
+* [FAQ](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html): what an evaluation of +1 means, the settings for the best analysis, what the depth is
+* [UCI Protocol and Stockfish Commands](https://official-stockfish.github.io/docs/stockfish-wiki/UCI-Protocol-and-Stockfish-Commands.html): all the options of Stockfish
+* [Useful data](https://official-stockfish.github.io/docs/stockfish-wiki/Useful-data.html): what Threads, Hash, MultiPV and the Syzygy tablebases are worth, measured in Elo
+* [Introducing NNUE Evaluation](https://stockfishchess.org/blog/2020/introducing-nnue-evaluation/) (2020): its neural network, made for the processor
+* [NNUE](https://official-stockfish.github.io/docs/nnue-pytorch-wiki/docs/nnue.html): that network in depth, for programmers
+* [Fishtest](https://official-stockfish.github.io/docs/fishtest-wiki/Home.html): how each change is tried in games, on the computers of volunteers, yours too if you like
+* [Blog](https://stockfishchess.org/blog/): what each version brings
+* [Stockfish](https://en.wikipedia.org/wiki/Stockfish_%28chess%29), on Wikipedia: its history since 2008
+
+### On another computer
+
+[proxy_lc0](https://github.com/deuza/proxy_lc0) and [proxy_stockfish](https://github.com/deuza/proxy_stockfish), by the maintainer of Nibbler-NG, run the engine on another computer, over SSH, and Nibbler-NG uses it as if it were on yours: Lc0 on a Mac or a PC with a graphics card, Stockfish on a server with many cores. Once the proxy is set up, as its README explains, choose its program in Engine > Choose engine...

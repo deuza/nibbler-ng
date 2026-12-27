@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="236 140 552 376">
+  <title>Kernel, the cat of the icon of Nibbler-NG, looks over an edge</title>
+  <defs>
+    <linearGradient id="fur" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="660">
+      <stop offset="0" stop-color="#fdbf5e"/>
+      <stop offset="1" stop-color="#e98f2a"/>
+    </linearGradient>
+    <g id="spot">
+      <ellipse rx="27" ry="21" fill="#5b2c14"/>
+      <ellipse cx="3" cy="2" rx="13" ry="9" fill="#d07a2c"/>
+    </g>
+  </defs>
+  <!-- Ears -->
+  <path fill="url(#fur)" d="M282 420 C252 318 250 232 274 168 C282 150 300 148 316 160 C370 198 416 240 450 284 Z"/>
+  <path fill="url(#fur)" d="M742 420 C772 318 774 232 750 168 C742 150 724 148 708 160 C654 198 608 240 574 284 Z"/>
+  <path fill="#5b2c14" d="M314 332 C300 282 298 244 306 216 C342 240 372 266 396 294 Z"/>
+  <path fill="#5b2c14" d="M710 332 C724 282 726 244 718 216 C682 240 652 266 628 294 Z"/>
+  <!-- Head -->
+  <path fill="url(#fur)" d="M512 232 C668 232 780 320 780 446 C780 584 668 672 512 672 C356 672 244 584 244 446 C244 320 356 232 512 232 Z"/>
+  <!-- Coat: the marks of the forehead, the spots of the cheeks -->
+  <g fill="#5b2c14">
+    <path d="M494 236 L530 236 L522 318 C520 331 504 331 502 318 Z"/>
+    <path d="M412 250 L447 239 L469 314 C471 327 456 332 450 321 Z"/>
+    <path d="M612 250 L577 239 L555 314 C553 327 568 332 574 321 Z"/>
+  </g>
+  <use href="#spot" transform="translate(338 316) rotate(-30)"/>
+  <use href="#spot" transform="translate(686 316) rotate(30) scale(-1 1)"/>
+  <use href="#spot" transform="translate(284 432) rotate(82)"/>
+  <use href="#spot" transform="translate(740 432) rotate(-82) scale(-1 1)"/>
+  <use href="#spot" transform="translate(308 522) rotate(54)"/>
+  <use href="#spot" transform="translate(716 522) rotate(-54) scale(-1 1)"/>
+  <circle cx="404" cy="424" r="80" fill="#5b2c14"/>
+  <circle cx="620" cy="424" r="80" fill="#5b2c14"/>
+  <circle cx="404" cy="424" r="67" fill="#b9f04a"/>
+  <circle cx="620" cy="424" r="67" fill="#b9f04a"/>
+  <ellipse cx="418" cy="436" rx="38" ry="47" fill="#1a0f0a"/>
+  <ellipse cx="606" cy="436" rx="38" ry="47" fill="#1a0f0a"/>
+  <circle cx="434" cy="412" r="16" fill="#fff"/>
+  <circle cx="622" cy="412" r="16" fill="#fff"/>
+</svg>

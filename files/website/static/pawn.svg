@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-264 -480 528 780">
+  <title>The pawn of the icon of Nibbler-NG, nibbled</title>
+  <defs>
+    <mask id="bite">
+      <rect x="-264" y="-480" width="528" height="780" fill="#fff"/>
+      <g fill="#000">
+        <circle cx="156" cy="-438" r="62"/>
+        <circle cx="96" cy="-398" r="46"/>
+        <circle cx="112" cy="-334" r="46"/>
+        <circle cx="168" cy="-296" r="50"/>
+        <circle cx="180" cy="-370" r="60"/>
+      </g>
+    </mask>
+  </defs>
+  <g mask="url(#bite)">
+    <g stroke="#4a2410" stroke-width="52" stroke-linejoin="round" fill="#4a2410">
+      <path d="M-66 -176 C-66 -40 -110 60 -170 130 L170 130 C110 60 66 -40 66 -176 Z"/>
+      <circle cy="-316" r="136"/>
+      <rect x="-150" y="-212" width="300" height="60" rx="30"/>
+      <rect x="-196" y="116" width="392" height="70" rx="34"/>
+      <rect x="-236" y="186" width="472" height="86" rx="36"/>
+    </g>
+    <g fill="#fffaf0">
+      <path d="M-66 -176 C-66 -40 -110 60 -170 130 L170 130 C110 60 66 -40 66 -176 Z"/>
+      <circle cy="-316" r="136"/>
+      <rect x="-150" y="-212" width="300" height="60" rx="30"/>
+      <rect x="-196" y="116" width="392" height="62" rx="31"/>
+      <rect x="-236" y="196" width="472" height="76" rx="34"/>
+    </g>
+  </g>
+</svg>

@@ -4,3 +4,5 @@ scripts/electron_zipped
 scripts/engines_zipped
 scripts/puzzles_zipped
 scripts/update_my_installation.py
+website/__pycache__
+website/dist

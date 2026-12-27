@@ -17,13 +17,13 @@
 
 [English](README.md) | **Français**
 
-Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : un moteur tourne en arrière-plan, et Nibbler-NG affiche en permanence ce qu'il pense de la position en cours. Il est prêt dès le premier lancement. Ses moteurs sont fournis : [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) et [Stockfish](https://stockfishchess.org/) sous Windows, Stockfish sous Linux, et sous macOS il utilise ceux de Homebrew. Un livre d'ouverture est fourni aussi, et ses réglages ménagent un ordinateur modeste. Vous pouvez ajouter tout autre moteur UCI, comme Rodent IV, Texel ou Berserk (voir [D'autres moteurs](ENGINES.fr.md#dautres-moteurs) dans ENGINES.fr.md). Vous pouvez charger et analyser des parties, faire examiner au moteur des coups précis, jouer contre lui à la force de votre choix, le laisser jouer contre lui-même, et résoudre des problèmes de mat tirés de Lichess.
+Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : un moteur tourne en arrière-plan, et Nibbler-NG affiche en permanence ce qu'il pense de la position en cours. Il est prêt dès le premier lancement. Ses moteurs sont fournis : [Leela Chess Zero](https://lczero.org/) (Lc0) et [Stockfish](https://stockfishchess.org/) sous Windows, Stockfish sous Linux, et sous macOS il utilise ceux de Homebrew. Un livre d'ouverture est fourni aussi, et ses réglages ménagent un ordinateur modeste. Vous pouvez ajouter tout autre moteur UCI, comme Rodent IV, Texel ou Berserk (voir [D'autres moteurs](ENGINES.fr.md#dautres-moteurs) dans ENGINES.fr.md). Vous pouvez charger et analyser des parties, faire examiner au moteur des coups précis, jouer contre lui à la force de votre choix, le laisser jouer contre lui-même, et résoudre des problèmes de mat tirés de [Lichess](https://lichess.org/).
 
 ![Lc0 analysant la partie de l'Opéra, barre d'évaluation et coordonnées activées](files/misc/screenshots/fr/analysis.png)
 
 *Lc0 0.32.1, avec le réseau 791556, analyse la partie de l'Opéra (Morphy, Paris 1858) après 8...c6 : son premier choix, 9. Fg5, est le coup que Morphy a joué. La barre d'évaluation et les coordonnées sont activées, et le graphique a été rempli à partir des commentaires `[%eval]` du fichier PGN.*
 
-Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux qui sont fournis et ceux que vous ajoutez, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, jeton d'API Lichess, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, partie contre un moteur, problèmes de mat, façon dont Nibbler-NG trouve et installe ses moteurs, livre d'ouverture fourni, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
+Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux qui sont fournis et ceux que vous ajoutez, sont décrits dans [ENGINES.fr.md](ENGINES.fr.md). Ses détails techniques (fichiers de réglages, Electron, ce qui sort de votre machine, jeton d'API Lichess, détails des commandes Lichess et leurs messages d'erreur, recherche d'une nouvelle version, PGN, partie contre un moteur, problèmes de mat, façon dont Nibbler-NG trouve et installe ses moteurs, livre d'ouverture fourni, scripts d'installation, vérification d'une version, construction d'une version, lancement depuis les sources, essai d'une modification, site web) sont dans [TECHNICAL.fr.md](TECHNICAL.fr.md).
 
 ## Sommaire
 
@@ -58,7 +58,7 @@ Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux q
 
 ## Installation
 
-Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler-ng/releases) de ce dépôt. Pour la version 4.4.0 :
+Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler-ng/releases/latest) de ce dépôt. Pour la version 4.4.0 :
 
 * **Windows** : `nibbler-ng-4.4.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler-ng.exe`. À côté, `Nibbler-NG on GitHub.url` ouvre la page de ce dépôt dans votre navigateur. Au premier lancement, Nibbler-NG propose de s'ajouter au menu Démarrer et au bureau (voir "Premiers pas").
 * **Linux** : `nibbler-ng-4.4.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-ng-4.4.0-linux.tar.gz` et lancez `nibbler-ng-4.4.0-linux/nibbler-ng`. Vous pouvez aussi passer par le script `install.sh`, joint lui aussi à chaque version, qui télécharge la dernière version et l'installe avec une entrée de menu, au choix pour tous les utilisateurs de l'ordinateur (dans `/opt/nibbler-ng`, avec `sudo`) ou pour vous seulement (dans `~/.local/share/nibbler-ng`) : `curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, puis `bash install.sh`. Lancez-le, ainsi que Nibbler-NG, depuis votre compte, pas en root (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).
@@ -214,7 +214,7 @@ Jouer > Problèmes de mat vous donne des positions où vous avez un mat à trouv
 
 ### Analyse de votre partie par IA
 
-Jouer > Analyse de votre partie par IA... fait d'une partie finie un prompt pour une IA conversationnelle, comme ChatGPT, Claude, Copilot, Gemini ou Le Chat : des consignes écrites pour un entraîneur d'échecs, puis la partie en PGN, puis les chiffres du moteur pour chaque coup. Nibbler-NG copie le prompt dans le presse-papiers, et vous le collez dans l'IA de votre choix. Nibbler-NG lui-même n'envoie rien à aucune IA.
+Jouer > Analyse de votre partie par IA... fait d'une partie finie un prompt pour une IA conversationnelle, comme Claude, ChatGPT, Copilot, Gemini ou Le Chat : des consignes écrites pour un entraîneur d'échecs, puis la partie en PGN, puis les chiffres du moteur pour chaque coup. Nibbler-NG copie le prompt dans le presse-papiers, et vous le collez dans l'IA de votre choix. Nibbler-NG lui-même n'envoie rien à aucune IA.
 
 1. **Une partie finie.** La partie doit finir par un mat ou une nulle, ou avoir un résultat : une partie que vous avez abandonnée (Jouer > Abandonner), ou un PGN qui en donne un, comme une partie de Lichess. Une partie qui part d'une position posée (une FEN, un problème, le Chess960) est refusée elle aussi. Sinon un message dit pourquoi.
 2. **La boîte.** Elle demande, en anglais comme les autres boîtes :
@@ -376,7 +376,7 @@ Ce ne sont pas des fonctionnalités que l'on active : ils fixent ce avec quoi d�
 
 ## Moteurs
 
-L'archive Windows contient Lc0 et Stockfish, l'archive Linux Stockfish, et sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Sous macOS, Nibbler-NG utilise les Lc0 et Stockfish de Homebrew. Sous Windows et Linux, Moteur > Installer les moteurs en plus... ajoute quatre moteurs contre lesquels jouer, à l'Elo de votre choix. Sous macOS, Homebrew en propose un, Fairy-Stockfish, que Nibbler-NG trouve aussi. Et avec les neuf réseaux Maia fournis avec Nibbler-NG, Lc0 joue comme des joueurs de Lichess classés de 1100 à 1900. Ce qu'est chaque moteur, comment l'installer et le régler, et ce que vous pouvez ajouter : [ENGINES.fr.md](ENGINES.fr.md).
+L'archive Windows contient Lc0 et Stockfish, l'archive Linux Stockfish, et sous Linux, `install_lc0.sh` compile Lc0 sur votre ordinateur, si vous le voulez. Sous macOS, Nibbler-NG utilise les Lc0 et Stockfish de Homebrew. Sous Windows et Linux, Moteur > Installer les moteurs en plus... ajoute quatre moteurs contre lesquels jouer, à l'Elo de votre choix. Sous macOS, Homebrew en propose un, Fairy-Stockfish, que Nibbler-NG trouve aussi. Et avec les neuf réseaux Maia fournis avec Nibbler-NG, Lc0 joue comme des joueurs de Lichess classés de 1100 à 1900. Ce qu'est chaque moteur, comment l'installer et le régler, ce que vous pouvez ajouter, et où en savoir plus sur Lc0 et Stockfish : [ENGINES.fr.md](ENGINES.fr.md).
 
 ![Moteur > Choisir moteur connu..., avec six moteurs](files/misc/screenshots/fr/known-engines.png)
 

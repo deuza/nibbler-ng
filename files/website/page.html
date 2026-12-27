@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+{{alternates}}
+<meta property="og:site_name" content="Nibbler-NG">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:image" content="{{picture}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{root}}favicon.ico" sizes="32x32">
+<link rel="icon" href="{{root}}nibbler-small.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{root}}nibbler.png">
+<link rel="stylesheet" href="{{root}}site.css">
+</head>
+<body class="{{kind}}">
+<header class="top">
+<div class="bar">
+<a class="name" href="{{home}}"><img src="{{root}}nibbler-small.svg" width="40" height="40" alt="">Nibbler-NG</a>
+<nav aria-label="Nibbler-NG">
+<a href="{{manual}}">{{w.manual}}</a>
+<a href="{{home}}#download">{{w.download}}</a>
+<a class="source" href="{{repository}}">{{w.source}}</a>
+<a href="{{other}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{other_language}}</a>
+</nav>
+</div>
+{{top}}
+</header>
+{{main}}
+<footer>
+<p class="love">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>
+<p>{{w.questions}} <a href="mailto:github@deuza.net">github@deuza.net</a></p>
+<p><a href="{{repository}}">{{w.source}}</a>, <a href="{{repository}}/blob/main/CHANGELOG.md">{{w.changelog}}</a></p>
+<p>{{w.licence}} {{w.no_tracker}}</p>
+</footer>
+</body>
+</html>
