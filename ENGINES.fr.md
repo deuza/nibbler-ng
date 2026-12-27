@@ -22,10 +22,10 @@ Ce document rassemble tout ce qui concerne les moteurs de Nibbler-NG : ceux qui 
 
 | Moteur | Windows | Linux | macOS |
 | --- | --- | --- | --- |
-| Lc0 | Fourni (0.32.1) | Compilé sur votre ordinateur par `install_lc0.sh` (0.32.1) | `brew install lc0` |
-| Stockfish | Fourni (19) | Fourni (19) | `brew install stockfish` |
-| Maia | Joué par le Lc0 fourni | Joué par le Lc0 d'`install_lc0.sh` | Joué par le Lc0 de Homebrew |
-| Moteurs en plus | Arasan, Fairy-Stockfish, Gaia et Velvet : Moteur > Installer les moteurs en plus... | Les quatre mêmes, depuis le même menu | Fairy-Stockfish seulement : `brew install fairy-stockfish` |
+| [Lc0](https://lczero.org/) | Fourni (0.32.1) | Compilé sur votre ordinateur par `install_lc0.sh` (0.32.1) | `brew install lc0` |
+| [Stockfish](https://stockfishchess.org/) | Fourni (19) | Fourni (19) | `brew install stockfish` |
+| [Maia](https://maiachess.com) | Joué par le Lc0 fourni | Joué par le Lc0 d'`install_lc0.sh` | Joué par le Lc0 de Homebrew |
+| Moteurs en plus | [Arasan](https://www.arasanchess.org/), [Fairy-Stockfish](https://fairy-stockfish.github.io/), [Gaia](https://github.com/jromang/gaiachess) et [Velvet](https://github.com/mhonert/velvet-chess) : Moteur > Installer les moteurs en plus... | Les quatre mêmes, depuis le même menu | Fairy-Stockfish seulement : `brew install fairy-stockfish` |
 
 Pour jouer à l'Elo de votre choix, dans Jouer > Jouer contre un moteur..., classés par leur Elo le plus bas :
 
@@ -46,8 +46,8 @@ Les archives Windows et Linux contiennent des moteurs, pour que Nibbler-NG puiss
 
 | Archive | Moteurs | Dans le dossier `engines` |
 | --- | --- | --- |
-| Windows | Lc0 0.32.1, version CPU (DNNL), avec le réseau 791556, et Stockfish 19 | `lc0`, `stockfish` |
-| Linux | Stockfish 19 | `stockfish` |
+| Windows | [Lc0](https://lczero.org/) 0.32.1, version CPU (DNNL), avec le réseau 791556, et [Stockfish](https://stockfishchess.org/) 19 | `lc0`, `stockfish` |
+| Linux | [Stockfish](https://stockfishchess.org/) 19 | `stockfish` |
 
 * **Premier lancement.** Tant qu'aucun moteur n'a été choisi, Nibbler-NG démarre le premier moteur de cette liste qui peut fonctionner : Lc0 sous Windows, Stockfish sous Linux. Il demande ensuite la limite de nœuds de chaque moteur de la liste qui peut fonctionner, une boîte par moteur, en commençant par celui qu'il a démarré (voir [Réglages par défaut plus sûrs](README.fr.md#réglages-par-défaut-plus-sûrs) dans le README) : il vous suffit ensuite d'en choisir un dans Moteur > Choisir moteur connu..., où chacun figure avec son nom et son dossier. Un moteur que vous avez choisi n'est jamais remplacé.
 * **Les boîtes du premier lancement.** Un moteur reçoit son entrée dans l'`engines.json` du dossier de réglages quand sa boîte s'affiche, et chaque valeur cliquée y est écrite aussitôt. Chaque boîte donne le dossier et le fichier de son moteur, et son nom (`Stockfish 19, bundled with Nibbler-NG`, par exemple), puis propose 1, 1 000, 10 000, 100 000, 1 000 000 et 10 000 000 de nœuds, ou Unlimited. Si vous fermez une boîte sans choisir (Échap), les boîtes suivantes ne s'affichent pas, et Nibbler-NG demande ces limites la première fois que vous choisissez ces moteurs.
@@ -110,7 +110,7 @@ Sous Windows et sous Linux, Nibbler-NG peut installer quatre moteurs de plus. To
 | Moteur | Réglage d'Elo | À un Elo choisi | À savoir |
 | --- | --- | --- | --- |
 | [Arasan](https://www.arasanchess.org/) 26.1 | 1000 à 3450 | Prend à peu près sa seconde par coup | Nibbler-NG le limite au temps : le nombre de sa limite est en millisecondes, pas en nœuds. Son propre livre d'ouverture est coupé, pour qu'il analyse aussi les ouvertures |
-| [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) 14 | 500 à 2850 | Prend sa seconde par coup | Un Stockfish de 2021 qui joue aussi des variantes des échecs, avec un plancher plus bas que Stockfish |
+| [Fairy-Stockfish](https://fairy-stockfish.github.io/) 14 | 500 à 2850 | Prend sa seconde par coup | Un Stockfish de 2021 qui joue aussi des variantes des échecs, avec un plancher plus bas que Stockfish |
 | [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 à 2640 | Répond aussitôt | Sous Linux, demande la bibliothèque de son ALSA (`libasound.so.2`), présente sur un poste de bureau |
 | [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 à 3000 | Répond aussitôt | |
 
@@ -280,4 +280,9 @@ Le Lc0 fourni tourne sur le processeur, comme celui que `install_lc0.sh` compile
 
 ### Tables de finales Syzygy
 
-[get-tablebases](https://github.com/deuza/get-tablebases), du mainteneur de Nibbler-NG, les télécharge depuis le miroir de Lichess, vérifie leur MD5 et reprend un téléchargement interrompu, avec un script pour PowerShell et un pour sh. Elles occupent 938 Mio jusqu'à 5 pièces, 150 Gio jusqu'à 6 pièces, et 16,87 Tio jusqu'à 7 pièces. Choisissez ensuite leur dossier dans Moteur > Choisir chemin Syzygy...
+[get-tablebases](https://github.com/deuza/get-tablebases), du mainteneur de Nibbler-NG, les télécharge depuis le miroir de Lichess, vérifie leur MD5 et reprend un téléchargement interrompu. Chaque lien ci-dessous ouvre son script sur GitHub, où le bouton "Download raw file", en haut à droite du script, l'enregistre. Placez-le là où vous voulez les tables, puis lancez-le depuis ce dossier :
+
+* **Windows** : [get-tablebases.ps1](https://github.com/deuza/get-tablebases/blob/main/get-tablebases.ps1), dans PowerShell, avec `powershell -ExecutionPolicy Bypass -File .\get-tablebases.ps1`
+* **Linux et macOS** : [get-tablebases.sh](https://github.com/deuza/get-tablebases/blob/main/get-tablebases.sh), dans un terminal, avec `sh get-tablebases.sh`
+
+Il vous demande lesquelles vous voulez : elles occupent 938 Mio jusqu'à 5 pièces, 150 Gio jusqu'à 6 pièces, et 16,87 Tio jusqu'à 7 pièces. Elles vont dans un dossier `Syzygy`, à côté du script. Choisissez ensuite ce dossier dans Moteur > Choisir chemin Syzygy...

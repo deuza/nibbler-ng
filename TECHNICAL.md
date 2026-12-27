@@ -98,7 +98,7 @@ The Lichess API token is kept under `lichess_token` (see [The Lichess API token]
 
 ### Keeping the settings of Nibbler
 
-Nibbler-NG starts without the settings of Nibbler, since its settings folder has another name. To keep yours, copy them into the folder of Nibbler-NG before you start Nibbler-NG for the first time:
+Nibbler-NG starts without the settings of [Nibbler](https://github.com/rooklift/nibbler), since its settings folder has another name. To keep yours, copy them into the folder of Nibbler-NG before you start Nibbler-NG for the first time:
 
 | System | Settings of Nibbler | Settings of Nibbler-NG |
 | --- | --- | --- |

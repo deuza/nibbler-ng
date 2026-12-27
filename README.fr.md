@@ -17,7 +17,7 @@
 
 [English](README.md) | **Français**
 
-Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : un moteur tourne en arrière-plan, et Nibbler-NG affiche en permanence ce qu'il pense de la position en cours. Il est prêt dès le premier lancement. Ses moteurs sont fournis : [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) et [Stockfish](https://stockfishchess.org/) sous Windows, Stockfish sous Linux, et sous macOS il utilise ceux de Homebrew. Un livre d'ouverture est fourni aussi, et ses réglages ménagent un ordinateur modeste. Vous pouvez ajouter tout autre moteur UCI, comme Rodent IV, Texel ou Berserk (voir [D'autres moteurs](ENGINES.fr.md#dautres-moteurs) dans ENGINES.fr.md). Vous pouvez charger et analyser des parties, faire examiner au moteur des coups précis, jouer contre lui à la force de votre choix, le laisser jouer contre lui-même, et résoudre des problèmes de mat tirés de Lichess.
+Nibbler-NG est une interface d'analyse en temps réel pour moteurs d'échecs : un moteur tourne en arrière-plan, et Nibbler-NG affiche en permanence ce qu'il pense de la position en cours. Il est prêt dès le premier lancement. Ses moteurs sont fournis : [Leela Chess Zero](https://lczero.org/) (Lc0) et [Stockfish](https://stockfishchess.org/) sous Windows, Stockfish sous Linux, et sous macOS il utilise ceux de Homebrew. Un livre d'ouverture est fourni aussi, et ses réglages ménagent un ordinateur modeste. Vous pouvez ajouter tout autre moteur UCI, comme Rodent IV, Texel ou Berserk (voir [D'autres moteurs](ENGINES.fr.md#dautres-moteurs) dans ENGINES.fr.md). Vous pouvez charger et analyser des parties, faire examiner au moteur des coups précis, jouer contre lui à la force de votre choix, le laisser jouer contre lui-même, et résoudre des problèmes de mat tirés de [Lichess](https://lichess.org/).
 
 ![Lc0 analysant la partie de l'Opéra, barre d'évaluation et coordonnées activées](files/misc/screenshots/fr/analysis.png)
 
@@ -58,7 +58,7 @@ Ce README explique comment installer et utiliser Nibbler-NG. Ses moteurs, ceux q
 
 ## Installation
 
-Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler-ng/releases) de ce dépôt. Pour la version 4.4.0 :
+Les archives sont jointes à chaque version, dans la section [Releases](https://github.com/deuza/nibbler-ng/releases/latest) de ce dépôt. Pour la version 4.4.0 :
 
 * **Windows** : `nibbler-ng-4.4.0-windows.zip`. Extrayez-la où vous voulez et lancez `nibbler-ng.exe`. À côté, `Nibbler-NG on GitHub.url` ouvre la page de ce dépôt dans votre navigateur. Au premier lancement, Nibbler-NG propose de s'ajouter au menu Démarrer et au bureau (voir "Premiers pas").
 * **Linux** : `nibbler-ng-4.4.0-linux.tar.gz`. Extrayez-la avec `tar -xzf nibbler-ng-4.4.0-linux.tar.gz` et lancez `nibbler-ng-4.4.0-linux/nibbler-ng`. Vous pouvez aussi passer par le script `install.sh`, joint lui aussi à chaque version, qui télécharge la dernière version et l'installe avec une entrée de menu, au choix pour tous les utilisateurs de l'ordinateur (dans `/opt/nibbler-ng`, avec `sudo`) ou pour vous seulement (dans `~/.local/share/nibbler-ng`) : `curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, puis `bash install.sh`. Lancez-le, ainsi que Nibbler-NG, depuis votre compte, pas en root (voir [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation)).

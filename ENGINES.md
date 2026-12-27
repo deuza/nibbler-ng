@@ -22,10 +22,10 @@ This document gathers all that concerns the engines of Nibbler-NG: those that co
 
 | Engine | Windows | Linux | macOS |
 | --- | --- | --- | --- |
-| Lc0 | Included (0.32.1) | Built on your computer by `install_lc0.sh` (0.32.1) | `brew install lc0` |
-| Stockfish | Included (19) | Included (19) | `brew install stockfish` |
-| Maia | Played by the Lc0 included | Played by the Lc0 of `install_lc0.sh` | Played by the Lc0 of Homebrew |
-| Extra engines | Arasan, Fairy-Stockfish, Gaia and Velvet: Engine > Install the extra engines... | The same four, from the same menu | Fairy-Stockfish only: `brew install fairy-stockfish` |
+| [Lc0](https://lczero.org/) | Included (0.32.1) | Built on your computer by `install_lc0.sh` (0.32.1) | `brew install lc0` |
+| [Stockfish](https://stockfishchess.org/) | Included (19) | Included (19) | `brew install stockfish` |
+| [Maia](https://maiachess.com) | Played by the Lc0 included | Played by the Lc0 of `install_lc0.sh` | Played by the Lc0 of Homebrew |
+| Extra engines | [Arasan](https://www.arasanchess.org/), [Fairy-Stockfish](https://fairy-stockfish.github.io/), [Gaia](https://github.com/jromang/gaiachess) and [Velvet](https://github.com/mhonert/velvet-chess): Engine > Install the extra engines... | The same four, from the same menu | Fairy-Stockfish only: `brew install fairy-stockfish` |
 
 To play at the Elo you choose, in Play > Play against an engine..., sorted by their lowest Elo:
 
@@ -46,8 +46,8 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 
 | Archive | Engines | In the `engines` folder |
 | --- | --- | --- |
-| Windows | Lc0 0.32.1, CPU build (DNNL), with the network 791556, and Stockfish 19 | `lc0`, `stockfish` |
-| Linux | Stockfish 19 | `stockfish` |
+| Windows | [Lc0](https://lczero.org/) 0.32.1, CPU build (DNNL), with the network 791556, and [Stockfish](https://stockfishchess.org/) 19 | `lc0`, `stockfish` |
+| Linux | [Stockfish](https://stockfishchess.org/) 19 | `stockfish` |
 
 * **First start.** When no engine has been chosen yet, Nibbler-NG starts the first engine of that list that can run: Lc0 on Windows, Stockfish on Linux. It then asks for the node limit of each engine of the list that can run, one box per engine, starting with the one it has started (see [Safe defaults](README.md#safe-defaults) in the README): afterwards, you only have to choose one in Engine > Choose known engine..., where each has its name and its folder. An engine you have chosen is never replaced.
 * **The boxes of the first start.** An engine gets its entry in the `engines.json` of the settings folder when its box shows, and each value you click is written at once. Each box gives the folder and the file of its engine, and its name (`Stockfish 19, bundled with Nibbler-NG`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), the next boxes do not show, and Nibbler-NG asks for those limits the first time you choose those engines.
@@ -110,7 +110,7 @@ On Windows and on Linux, Nibbler-NG can install four more engines. All four are 
 | Engine | Elo setting | At a chosen Elo | Good to know |
 | --- | --- | --- | --- |
 | [Arasan](https://www.arasanchess.org/) 26.1 | 1000 to 3450 | Takes about its second per move | Nibbler-NG limits it by time: the number of its limit is in milliseconds, not in nodes. Its own opening book is turned off, so that it analyses the openings too |
-| [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) 14 | 500 to 2850 | Takes its second per move | A Stockfish of 2021 that also plays chess variants, with a lower floor than Stockfish |
+| [Fairy-Stockfish](https://fairy-stockfish.github.io/) 14 | 500 to 2850 | Takes its second per move | A Stockfish of 2021 that also plays chess variants, with a lower floor than Stockfish |
 | [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 to 2640 | Answers at once | On Linux, needs the ALSA sound library (`libasound.so.2`), which a desktop has |
 | [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 to 3000 | Answers at once | |
 
@@ -280,4 +280,9 @@ The Lc0 included runs on the processor, and so does the one that `install_lc0.sh
 
 ### Syzygy tablebases
 
-[get-tablebases](https://github.com/deuza/get-tablebases), by the maintainer of Nibbler-NG, downloads them from the mirror of Lichess, checks their MD5 and resumes an interrupted download, with a script for PowerShell and one for sh. They take 938 MiB up to 5 pieces, 150 GiB up to 6 pieces, and 16.87 TiB up to 7 pieces. Then choose their folder in Engine > Choose Syzygy path...
+[get-tablebases](https://github.com/deuza/get-tablebases), by the maintainer of Nibbler-NG, downloads them from the mirror of Lichess, checks their MD5 and resumes an interrupted download. Each link below opens its script on GitHub, where the "Download raw file" button, at the top right of the script, saves it. Put it where you want the tablebases, then run it from that folder:
+
+* **Windows**: [get-tablebases.ps1](https://github.com/deuza/get-tablebases/blob/main/get-tablebases.ps1), in PowerShell, with `powershell -ExecutionPolicy Bypass -File .\get-tablebases.ps1`
+* **Linux and macOS**: [get-tablebases.sh](https://github.com/deuza/get-tablebases/blob/main/get-tablebases.sh), in a terminal, with `sh get-tablebases.sh`
+
+It asks which ones you want: they take 938 MiB up to 5 pieces, 150 GiB up to 6 pieces, and 16.87 TiB up to 7 pieces. They go to a `Syzygy` folder, next to the script. Then choose that folder in Engine > Choose Syzygy path...

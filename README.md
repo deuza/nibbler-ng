@@ -17,7 +17,7 @@
 
 **English** | [Français](README.fr.md)
 
-Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://github.com/LeelaChessZero/lc0) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see [Other engines](ENGINES.md#other-engines) in ENGINES.md). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, let it play against itself, and solve mate puzzles taken from Lichess.
+Nibbler-NG is a real-time analysis GUI for chess engines: an engine runs in the background, and Nibbler-NG constantly shows what it thinks of the current position. It is ready from the first start. Its engines come with it: [Leela Chess Zero](https://lczero.org/) (Lc0) and [Stockfish](https://stockfishchess.org/) on Windows, Stockfish on Linux, and on macOS it uses those of Homebrew. An opening book comes with it too, and its settings spare a modest computer. You can add any other UCI engine, such as Rodent IV, Texel or Berserk (see [Other engines](ENGINES.md#other-engines) in ENGINES.md). You can load and analyse games, make the engine look at chosen moves, play against it at the strength you choose, let it play against itself, and solve mate puzzles taken from [Lichess](https://lichess.org/).
 
 ![Lc0 analysing the Opera Game, with the evaluation bar and the coordinates switched on](files/misc/screenshots/en/analysis.png)
 
@@ -58,7 +58,7 @@ This README explains how to install and use Nibbler-NG. Its engines, those that 
 
 ## Installation
 
-The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler-ng/releases) section of this repository. For version 4.4.0:
+The archives are attached to each release, in the [Releases](https://github.com/deuza/nibbler-ng/releases/latest) section of this repository. For version 4.4.0:
 
 * **Windows**: `nibbler-ng-4.4.0-windows.zip`. Extract it anywhere and run `nibbler-ng.exe`. Next to it, `Nibbler-NG on GitHub.url` opens the page of this repository in your browser. On the first start, Nibbler-NG offers to add itself to the Start menu and to the desktop (see "First steps").
 * **Linux**: `nibbler-ng-4.4.0-linux.tar.gz`. Extract it with `tar -xzf nibbler-ng-4.4.0-linux.tar.gz` and run `nibbler-ng-4.4.0-linux/nibbler-ng`. Alternatively, the script `install.sh`, attached to each release too, downloads the latest release and installs it with a menu entry, as you choose for all the users of the computer (in `/opt/nibbler-ng`, with `sudo`) or for you only (in `~/.local/share/nibbler-ng`): `curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, then `bash install.sh`. Run it, and Nibbler-NG, from your own account, not as root (see [Installation scripts](TECHNICAL.md#installation-scripts)).

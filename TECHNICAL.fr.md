@@ -98,7 +98,7 @@ Le jeton d'API Lichess est rangé sous `lichess_token` (voir [Le jeton d'API Lic
 
 ### Reprendre les réglages de Nibbler
 
-Nibbler-NG démarre sans les réglages de Nibbler, puisque son dossier de réglages porte un autre nom. Pour garder les vôtres, copiez-les dans le dossier de Nibbler-NG avant de lancer Nibbler-NG pour la première fois :
+Nibbler-NG démarre sans les réglages de [Nibbler](https://github.com/rooklift/nibbler), puisque son dossier de réglages porte un autre nom. Pour garder les vôtres, copiez-les dans le dossier de Nibbler-NG avant de lancer Nibbler-NG pour la première fois :
 
 | Système | Réglages de Nibbler | Réglages de Nibbler-NG |
 | --- | --- | --- |
