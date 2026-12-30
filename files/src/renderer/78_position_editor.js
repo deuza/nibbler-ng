@@ -99,6 +99,28 @@ function PositionProblem(board) {
 	return null;
 }
 
+function PositionPlayProblem(board) {
+
+	// Why no game against an engine can start from the position, though it can be reached, or null if one can. A game that is
+	// over there has nothing left to play (see node.terminal_reason()). And as long as a puzzle is not over, no engine runs on
+	// its position (see hub.set_behaviour()).
+
+	let over = board.no_moves() ? (board.king_in_check() ? "Checkmate" : "Stalemate") :
+		board.insufficient_material() ? "Insufficient Material" : board.halfmove >= 100 ? "50 Move Rule" : null;
+
+	if (over) {
+		return `The game is over in this position: ${over}.`;
+	}
+
+	let puzzle = hub.lichess_daily_solution;
+
+	if (puzzle && !puzzle.over && puzzle.key === board.fen(false, true)) {
+		return "Solve the puzzle first, or show its solution.";
+	}
+
+	return null;
+}
+
 function PossibleCastling(board) {
 
 	// The castling rights that the position can have, as in position.castling: the file of each rook, A to H for White, a to
@@ -220,7 +242,8 @@ const position_editor = {
 					`<div id="setup_enpassant" class="infoline"></div>` +
 					`<div class="infoline"><input id="setup_fen" type="text" spellcheck="false"></div>` +
 					`<div id="setup_message" class="infoline"></div>` +
-					`<div class="infoline"><span id="setup_use">Use this position</span> | <span id="setup_cancel" class="red">Cancel</span></div>` +
+					`<div class="infoline"><span id="setup_use" class="nobr">Use this position</span> | <span id="setup_play" class="nobr">Play it against an engine</span> | ` +
+					`<span id="setup_cancel" class="red">Cancel</span></div>` +
 				`</div>` +
 			`</div>`;
 
@@ -352,7 +375,7 @@ const position_editor = {
 
 		event.preventDefault();							// No drag of the browser's own, and no text selection.
 
-		if (this.bad_fen && EventPathString(event, "setup_use") !== null) {
+		if (this.bad_fen && (EventPathString(event, "setup_use") !== null || EventPathString(event, "setup_play") !== null)) {
 			return true;								// The FEN typed is not that of the position shown.
 		}
 
@@ -484,6 +507,14 @@ const position_editor = {
 
 		if (EventPathString(event, "setup_use") !== null) {
 			this.use();
+			return;
+		}
+
+		if (EventPathString(event, "setup_play") !== null) {
+			if (!PositionProblem(this.board) && !PositionPlayProblem(this.board)) {
+				this.use();
+				hub.show_play_box(true);
+			}
 			return;
 		}
 
@@ -629,8 +660,12 @@ const position_editor = {
 
 		let problem = this.bad_fen ? "This FEN cannot be read." : PositionProblem(this.board);
 
-		this.set_html("setup_message", problem ? `<span class="red">${problem}</span>` : `<span class="green">This position can be played.</span>`);
-		document.getElementById("setup_use").className = problem ? "gray" : "blue";
+		let play_problem = problem ? null : PositionPlayProblem(this.board);
+
+		this.set_html("setup_message", problem ? `<span class="red">${problem}</span>` : play_problem ? `<span class="yellow">${play_problem}</span>` :
+			`<span class="green">This position can be played.</span>`);
+		document.getElementById("setup_use").className = problem ? "nobr gray" : "nobr blue";
+		document.getElementById("setup_play").className = problem || play_problem ? "nobr gray" : "nobr blue";
 	},
 
 	set_piece: function(td, piece) {

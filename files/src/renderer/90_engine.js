@@ -184,6 +184,13 @@ function NewEngine(hub) {
 			moves = node.history();
 		}
 
+		// Fork: Velvet 8.1.1, at a limited strength, never answers for a position that has no move behind it and a fifty-move
+		// counter of 3 or more. It plays its first move with a counter of 0, then gets the true one, with the moves of the game.
+
+		if (moves.length === 0 && this.hub.play_strength_active() && (this.id_name || "").startsWith("Velvet")) {
+			setup = setup.replace(/ \d+ (\d+)$/, " 0 $1");
+		}
+
 		if (moves.length === 0) {
 			this.send(`position ${setup}`);
 		} else {
@@ -427,6 +434,10 @@ function NewEngine(hub) {
 
 		this.exe.once("error", (err) => {
 			alert(err);
+		});
+
+		this.exe.stdin.on("error", (err) => {			// Fork: an engine that is quitting no longer reads what it is sent. See "exit" below.
+			Log(`(failed) ${err.message}`);
 		});
 
 		this.exe.once("exit", (code) => {
