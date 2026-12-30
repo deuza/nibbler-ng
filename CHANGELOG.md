@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.5.0] - 2026-12-30
+
 ### Added
 
 - A website for Nibbler-NG, [www.nibbler-ng.net](https://www.nibbler-ng.net), whose sources are in `files/website`: a home page and a manual, in English and in French. The manual is the documentation of this repository cut into pages, in three parts (user manual, engines, advanced users), with all its screenshots, and it has a page of all the menus and keyboard shortcuts, read from `main.js`. `build.py` makes the site: plain files, with no script, no cookie and no tracker, that take nothing from another site. It stops if a section or a screenshot of the documentation is missing from the site, or if a link leads nowhere. The archives of a release do not hold it. README: its address, beside the languages. TECHNICAL: section "The website" ("Le site web" in French).

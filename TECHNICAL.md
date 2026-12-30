@@ -310,7 +310,7 @@ When a PGN file is opened with the option on, Nibbler-NG reads the `[%eval]` com
 
 ## The Site of a game
 
-A game started in Nibbler-NG gets `[Site "Nibbler-NG 4.4.0"]`: the name and the version of the application, as File > About gives them (`productName` and `version` of `files/src/package.json`). This applies to the game shown at startup, to a game started with File > New game or File > New 960 game, to a position loaded from a FEN, and to every game of Play > Play against an engine..., which starts a new game. Lucas Chess writes its own name and version the same way, and Lichess the address of its games. The PGN standard (section 8.1.1.2) expects this tag to give the place of the game, or `?` when it is unknown.
+A game started in Nibbler-NG gets `[Site "Nibbler-NG 4.5.0"]`: the name and the version of the application, as File > About gives them (`productName` and `version` of `files/src/package.json`). This applies to the game shown at startup, to a game started with File > New game or File > New 960 game, to a position loaded from a FEN, and to every game of Play > Play against an engine..., which starts a new game. Lucas Chess writes its own name and version the same way, and Lichess the address of its games. The PGN standard (section 8.1.1.2) expects this tag to give the place of the game, or `?` when it is unknown.
 
 A game loaded from a PGN (a file, the clipboard, Lichess) keeps the Site given there, even if it is `?`. A game without a Site tag gets `?` (Lichess writes none in the export of a study, unless the chapter has its own). Nibbler-NG never overwrites a Site: a game saved, then opened again in a later version, keeps the version it was started with.
 
@@ -384,7 +384,7 @@ The [README](README.md#play-against-an-engine) presents Play > Play against an e
 [ENGINES.md](ENGINES.md#extra-engines) presents the four extra engines: why these four, how to install them, their settings, what they need, their licences, their updates and our tests. Under the hood:
 
 * **How Nibbler-NG finds them.** The `engines.json` of the `engines` folder, which comes with Nibbler-NG, already names the four, each with `"extra": true`, and Nibbler-NG only lists the engines whose executable exists (see [Engines included](#engines-included)). It looks for an extra engine in two places: the `engines` folder of Nibbler-NG, where the archive can be unpacked by hand, then the `engines` folder of the settings folder, where the menu puts it. An engine that is in both is listed once, from the folder of Nibbler-NG. Without the archive, none is listed. The archive holds the `engines` folder alone, with one folder per engine and no `engines.json`.
-* **The installation from the menu.** `release.sh` builds the archives of extra engines first, then writes the file `extra.json` in the `engines` folder of each build of Nibbler-NG. This file gives the name, the size and the SHA256 of the archive of extra engines for the same platform. Engine > Install the extra engines... only exists where that file does, so neither on macOS nor when Nibbler-NG runs from its sources. Opening its box sends no request. When you click Download and install, the main process of Electron downloads `https://github.com/deuza/nibbler-ng/releases/download/v4.4.0/nibbler-ng-4.4.0-engines-linux.tar.gz` (for version 4.4.0 on Linux) into the folder `engines.download` of the settings folder. It uses the proxy of the system if there is one, sends no cookie, and stops if it receives more than the expected size. It then compares the size and the SHA256 of the file with those given in `extra.json`, and deletes the file if either differs, without unpacking anything. If both match, it unpacks the file into `engines.download` and writes `installed.json` there. Finally, it renames the unpacked folder to put it in place of the `engines` folder of the settings folder. This way, the engines there are either the earlier ones or the new ones, never a mix. `engines.download` is always removed in the end: if Nibbler-NG was closed in the meantime, this happens the next time it starts.
+* **The installation from the menu.** `release.sh` builds the archives of extra engines first, then writes the file `extra.json` in the `engines` folder of each build of Nibbler-NG. This file gives the name, the size and the SHA256 of the archive of extra engines for the same platform. Engine > Install the extra engines... only exists where that file does, so neither on macOS nor when Nibbler-NG runs from its sources. Opening its box sends no request. When you click Download and install, the main process of Electron downloads `https://github.com/deuza/nibbler-ng/releases/download/v4.5.0/nibbler-ng-4.5.0-engines-linux.tar.gz` (for version 4.5.0 on Linux) into the folder `engines.download` of the settings folder. It uses the proxy of the system if there is one, sends no cookie, and stops if it receives more than the expected size. It then compares the size and the SHA256 of the file with those given in `extra.json`, and deletes the file if either differs, without unpacking anything. If both match, it unpacks the file into `engines.download` and writes `installed.json` there. Finally, it renames the unpacked folder to put it in place of the `engines` folder of the settings folder. This way, the engines there are either the earlier ones or the new ones, never a mix. `engines.download` is always removed in the end: if Nibbler-NG was closed in the meantime, this happens the next time it starts.
 * **Updates.** `installed.json` keeps the names of the installed engines, versions included. The box of the menu entry compares them with those of the running Nibbler-NG. It then says either that the same versions are installed, or that other versions are installed and that installing replaces them.
 * **What it refuses.** Nibbler-NG unpacks the archive itself (`files/src/modules/unpack.js`), with no outside program, and reads only what `release.sh` writes: regular files and folders, inside the folder `engines`. A link, a path that leads out of that folder, a file that appears twice, an encrypted or damaged entry, or any other format stops the installation, and nothing is kept. Nibbler-NG never replaces an `engines` folder of the settings folder that it did not create itself: it asks you to move that folder away. Nor does it install anything while the running engine is one from that folder: choose another engine first.
 * **Nothing is run.** The installation starts no engine. An installed engine starts when you choose it, like any other.
@@ -511,7 +511,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-`gpg --verify` must report a good signature from `root@deuza.net`, made by the key whose fingerprint is shown above, and `sha256sum` must report `OK` for each file you downloaded. On Windows, `Get-FileHash nibbler-ng-4.4.0-windows.zip -Algorithm SHA256` in PowerShell gives the checksum to compare with that of the same file in `SHA256SUMS`, and Gpg4win provides `gpg`. On macOS, `shasum -a 256` takes the place of `sha256sum`: `grep ' install_mac.sh$' SHA256SUMS | shasum -a 256 -c -` checks the script, and Homebrew provides `gpg` (`brew install gnupg`).
+`gpg --verify` must report a good signature from `root@deuza.net`, made by the key whose fingerprint is shown above, and `sha256sum` must report `OK` for each file you downloaded. On Windows, `Get-FileHash nibbler-ng-4.5.0-windows.zip -Algorithm SHA256` in PowerShell gives the checksum to compare with that of the same file in `SHA256SUMS`, and Gpg4win provides `gpg`. On macOS, `shasum -a 256` takes the place of `sha256sum`: `grep ' install_mac.sh$' SHA256SUMS | shasum -a 256 -c -` checks the script, and Homebrew provides `gpg` (`brew install gnupg`).
 
 gpg may add a warning that the key "is not certified with a trusted signature". This warning does not concern the signature, which is valid. It means that nothing on your machine yet states that this key really belongs to the maintainer, since anyone can create a key with any name. The fingerprint lets you check whose key it is: compare the one shown by gpg with the one above, which is also given in the release notes. If they match and you have an OpenPGP key of your own, you can use it to certify the maintainer's key, on your machine only, and the warning goes away:
 
@@ -542,8 +542,8 @@ apt install git curl gnupg python3 zip zstd
 ```bash
 git clone https://github.com/deuza/nibbler-ng.git
 cd nibbler-ng
-git verify-tag v4.4.0
-git checkout v4.4.0
+git verify-tag v4.5.0
+git checkout v4.5.0
 ```
 
 `git verify-tag` checks the signature of the tag against the keys of your gpg keyring, so the maintainer's key must be there first. If gpg answers `No public key`, get the key with the first command of "Verifying a release", or from a keyserver:
@@ -552,7 +552,7 @@ git checkout v4.4.0
 gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91AD62A5CB89279
 ```
 
-Then run `git verify-tag v4.4.0` again. It must report a good signature from `root@deuza.net`. If it shows a `Primary key fingerprint` line, that line must give the fingerprint shown in "Verifying a release". As with `gpg --verify`, the warning about certification may also appear, for the same reason.
+Then run `git verify-tag v4.5.0` again. It must report a good signature from `root@deuza.net`. If it shows a `Primary key fingerprint` line, that line must give the fingerprint shown in "Verifying a release". As with `gpg --verify`, the warning about certification may also appear, for the same reason.
 
 ### 3. The build
 
@@ -591,8 +591,8 @@ Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are id
 
 ```bash
 mkdir published mine
-tar -xzf /path/to/the/downloaded/nibbler-ng-4.4.0-linux.tar.gz -C published
-tar -xzf files/scripts/dist/nibbler-ng-4.4.0-linux.tar.gz -C mine
+tar -xzf /path/to/the/downloaded/nibbler-ng-4.5.0-linux.tar.gz -C published
+tar -xzf files/scripts/dist/nibbler-ng-4.5.0-linux.tar.gz -C mine
 diff -r published mine && echo "Identical contents"
 ```
 
