@@ -43,6 +43,7 @@ function NewHub() {
 	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart. Or of the last mate puzzle.
 	hub.looker_hold = false;							// Fork: whether without_looker() is running.
 	hub.play_box_return = false;						// Fork: whether the box of Play > Play against an engine... comes back after the node limit box that shows.
+	hub.play_from_board = false;						// Fork: whether the game of that box starts from the position on the board. See show_play_box().
 	hub.play_box_maia = false;							// Fork: whether that box is for Maia, which an engine of the Lc0 family plays, and not for the engine itself.
 	hub.play_engine_choices = [];						// Fork: the other engines listed in that box, made by draw_play_box().
 	hub.play_strength = null;							// Fork: strength of the engine in the game that box started: {filepath, kind, value}.
@@ -1620,7 +1621,7 @@ let hub_props = {
 		return candidates.length > 0 ? candidates[0] : null;
 	},
 
-	show_play_box: function() {							// Called by the menu.
+	show_play_box: function(from_board) {				// Called by the menu, or with true by the box of File > Set up a position...
 
 		// The box comes back for Maia if it was left so, as long as the engine that runs is still the one that plays Maia.
 
@@ -1628,6 +1629,9 @@ let hub_props = {
 			this.play_box_maia = false;
 		}
 
+		// The position on the board stays the same as long as the box is open: moving in the tree closes it.
+
+		this.play_from_board = from_board === true;
 		this.draw_play_box();
 	},
 
@@ -1860,8 +1864,21 @@ let hub_props = {
 			colour = Math.random() < 0.5 ? "w" : "b";
 		}
 
+		// Once nobody can castle any more, a Chess960 position is an ordinary one, which any engine can play.
+
+		let board = this.play_from_board ? this.tree.node.board : null;
+		let abnormal = board !== null && board.normalchess === false && board.castling !== "";
+
+		if (abnormal && !this.engine.in_960_mode()) {
+			this.play_box_message("This engine does not play Chess960.", "red");
+			return;
+		}
+
 		this.hide_fullbox();
-		this.without_looker(() => this.new_game());		// Which forgets the strength of the game before (see position_changed()).
+
+		// Both forget the strength of the game before (see position_changed()).
+
+		this.without_looker(() => board ? this.load_fen(board.fen(true), abnormal) : this.new_game());
 
 		if (config.flip !== (colour === "b")) {
 			this.toggle_flip();							// The user sits behind the pieces of the colour chosen.
