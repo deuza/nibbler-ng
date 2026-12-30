@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On the website, the page of the menus now says that Engine > Install the extra engines... only exists on Windows and Linux. The manual in French no longer says "ce dépôt" (this repository), which means nothing there. `files/website/build.py`, which makes the website, now also looks for the commands of the README in the two home pages. Until now, it said nothing if a home page still gave a former command.
+
 - Installing the extra engines or the mate puzzles from the menu no longer loses files. Until now, a second Nibbler-NG that started during an installation deleted the download of the first one, and installing again deleted what you had put yourself in the folder of the engines or of the puzzles. Each installation now has a work folder of its own, and what you have added stays where it is. If Nibbler-NG is closed at the wrong moment, the next start puts the earlier engines back. The archive no longer takes up its size a second time in the cache of Chromium. TECHNICAL: "Settings files", "Extra engines" and "Mate puzzles" (in French: "Fichiers de réglages", "Moteurs en plus" and "Problèmes de mat").
 
 - What you asked for before a game against an engine, such as a Lichess game or a large PGN file, no longer ends that game when it arrives: Nibbler-NG first asks whether to leave it. Until now, the game was replaced without a word. TECHNICAL: "Play against an engine", point "The question" (in French: "Jouer contre un moteur", point "La question").

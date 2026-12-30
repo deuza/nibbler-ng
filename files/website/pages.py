@@ -239,7 +239,7 @@ wording = {
 		(r"\b([Ll]e) \[README\]", r"\1 [manuel de l'utilisateur]"),
 		(r"\b([Ll]e|[Dd]u) README\b(?! et ENGINES)", r"\1 manuel de l'utilisateur"),
 		(r"\bde ce dépôt\b", "du dépôt"),
-		(r"\b([Dd]ans|vers) ce dépôt\b", r"\1 le dépôt"),
+		(r"\bce dépôt\b", "le dépôt"),
 	],
 }
 
@@ -264,8 +264,8 @@ cuts = {
 
 presentation = {"en": "This README explains", "fr": "Ce README explique"}
 
-# What the home page says and the documentation too. If README.md changes on one of these points, build.py stops until
-# home.en.html, home.fr.html and this list follow.
+# What the home page says and the documentation too. If README.md changes on one of these points, build.py stops until this
+# list follows. Change home.en.html and home.fr.html with it: build.py looks for these commands there, not for these sentences.
 
 facts = {
 	"en": [
@@ -321,6 +321,7 @@ words = {
 		"entry": "Menu entry",
 		"all_menus": "All the menus",
 		"windows_only": "Windows only",
+		"not_macos": "Windows and Linux",
 		"elo_from_to": "{} to {}",
 		"questions": "Questions, bug reports and suggestions:",
 		"licence": "Nibbler-NG is free software, under the GPL-3.0 licence.",
@@ -352,6 +353,7 @@ words = {
 		"entry": "Entrée de menu",
 		"all_menus": "Tous les menus",
 		"windows_only": "Windows seulement",
+		"not_macos": "Windows et Linux",
 		"elo_from_to": "{} à {}",
 		"questions": "Questions, signalements de bogues et suggestions :",
 		"licence": "Nibbler-NG est un logiciel libre, sous licence GPL-3.0.",

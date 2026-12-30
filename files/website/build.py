@@ -207,6 +207,7 @@ class Entry:
 		self.keys = None
 		self.separator = False
 		self.windows_only = False
+		self.not_macos = False
 		self.short = False
 		self.entries = []
 
@@ -273,6 +274,8 @@ def read_menus():
 			stack[-1].separator = True
 		elif token == "windows_shortcuts" and following[:2] == [".", "available"]:
 			windows_only = True
+		elif token == "visible" and following[:4] == [":", "extra_engines", ".", "info"]:
+			stack[-1].not_macos = True			# No archive of extra engines for macOS.
 
 		# The entries that are lists of something.
 
@@ -577,6 +580,8 @@ class Writer:
 				out += " <kbd>{}</kbd>".format(html.escape(entry.keys))
 			if entry.windows_only:
 				out += " <small>{}</small>".format(w["windows_only"])
+			if entry.not_macos:
+				out += " <small>{}</small>".format(w["not_macos"])
 			if entry.entries:
 				out += "\n<ul>\n{}\n</ul>\n".format(walk(entry.entries, here))
 			return "<li{}>{}</li>".format(' class="keyed"' if entry.keys else "", out)
@@ -836,6 +841,12 @@ class Site:
 			description = re.search(r"<!-- description: (.*?) -->\n", text)
 			text = re.sub(r"(?<=>)[^<>]+(?=<)", lambda match: spaced(match[0], lang), text[description.end():])
 			top, main = fill(text, values).split("<!-- main -->\n")
+
+			# The commands of that list, such as those that install Nibbler-NG, must be on the home page as the README gives them.
+
+			for command in re.findall(r"`([^`]+)`", " ".join(pages.facts[lang])):
+				if html.escape(command, quote=False) not in main:
+					stop("home.{}.html does not give the command \"{}\", which {} gives".format(lang, command, pages.docs["README"][lang]))
 
 			self.page(lang, paths, "home", title[1], description[1], top.strip(), main.strip())
 
