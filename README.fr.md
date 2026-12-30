@@ -83,7 +83,7 @@ Il faut un jeton d'API personnel de Lichess pour charger vos parties, et l'explo
 * [Jeton avec les deux permissions déjà cochées](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), pour charger aussi vos études et vos problèmes
 * [Jeton avec les trois permissions déjà cochées](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read&scopes[]=study:write), pour envoyer aussi une partie vers une étude privée (la troisième permet aussi de modifier et de supprimer vos études)
 
-Copiez le jeton, collez-le dans Lichess > Créer ou définir le jeton API..., puis cliquez sur Save. Gardez-le aussi secret qu'un mot de passe. Tous les détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
+Copiez le jeton, collez-le dans Lichess > Créer ou définir le jeton API..., puis cliquez sur Save. Cette boîte contient aussi le troisième lien. Gardez votre jeton aussi secret qu'un mot de passe. Tous les détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
 
 ### Désinstaller Nibbler-NG
 

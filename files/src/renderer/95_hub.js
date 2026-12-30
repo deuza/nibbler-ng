@@ -4478,16 +4478,15 @@ let hub_props = {
 
 	show_lichess_token_box: function(missing_scope_type = null) {	// Fork: the editor of the token, with the page that creates one.
 
-		// That page is opened with the description and the two permissions that only Studies and Puzzles need already filled in
-		// (lila reads description and scopes[] there, OAuthToken.create); the user can untick them. Lichess can't add a permission
-		// to an existing token: when one is missing, the user must create a new token, then delete the old one on Lichess.
+		// That page is opened with the description and the three permissions that Nibbler-NG has a use for already filled in
+		// (lila reads description and scopes[] there, OAuthToken.create), so that one token is enough for all its commands. The
+		// user can untick them: only Studies, Puzzles and Send this game to a private study... need them, and study:write, for
+		// the last one, also lets a token delete the studies. Lichess can't add a permission to an existing token: when one is
+		// missing, the user must create a new token, then delete the old one on Lichess.
 
-		let url = "https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read";
-		let text = "Create a token here (the ticked permissions are only needed for Studies and Puzzles)";
-
-		if (missing_scope_type === "study") {	// Asked for by Send this game to a private study... alone: it also lets a token delete the studies.
-			url += "&scopes[]=study:write";
-		}
+		let url = "https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read&scopes[]=study:write";
+		let text = `Create a token here (the ticked permissions are only needed for Studies, Puzzles\n` +
+			`and Send this game to a private study, whose permission also allows deleting your studies)`;
 
 		if (missing_scope_type) {			// Several lines: the box does not wrap text (white-space: pre) and hides what overflows.
 			let what = {puzzles: "load your puzzles", study: "send a game to your studies"}[missing_scope_type] || "load your studies";

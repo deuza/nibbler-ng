@@ -83,7 +83,7 @@ Lichess > Load my Lichess games needs a personal Lichess API token, and the Lich
 * [Token with the two permissions already ticked](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), for Studies and Puzzles as well
 * [Token with the three permissions already ticked](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read&scopes[]=study:write), to send a game to a private study as well (the third permission also allows changing and deleting your studies)
 
-Copy the token, paste it into Lichess > Create or set the API token..., then click Save. Keep it secret, like a password. All the details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
+Copy the token, paste it into Lichess > Create or set the API token..., then click Save. This box also has the third link. Keep your token secret, like a password. All the details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
 
 ### Uninstalling Nibbler-NG
 
