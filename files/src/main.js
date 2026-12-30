@@ -5070,6 +5070,12 @@ function menu_build() {
 					}
 				},
 				{
+					label: translate.t("Send this game to a private study..."),
+					click: () => {
+						win.webContents.send("call", "show_lichess_study_box");
+					}
+				},
+				{
 					type: "separator"
 				},
 				{

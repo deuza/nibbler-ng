@@ -51,6 +51,7 @@ This README explains how to install and use Nibbler-NG. [ENGINES.md](ENGINES.md)
   * [Load my Lichess games](#load-my-lichess-games)
   * [Load Lichess game from clipboard](#load-lichess-game-from-clipboard)
   * [Import this game to Lichess](#import-this-game-to-lichess)
+  * [Send this game to a private study](#send-this-game-to-a-private-study)
   * [Puzzle of the day](#puzzle-of-the-day)
   * [Opening explorer and frequency arrows](#opening-explorer-and-frequency-arrows)
 * [Safe defaults](#safe-defaults)
@@ -76,10 +77,11 @@ Each release comes with the checksums of its archives and of its two installatio
 
 ### Your Lichess API token (optional)
 
-Lichess > Load my Lichess games needs a personal Lichess API token, and the Lichess opening explorer will probably not work without one (see "Lichess"). You also need one to import a game to your Lichess account. If you use none of these, skip this step. Otherwise, create the token on Lichess with one of these two links:
+Lichess > Load my Lichess games needs a personal Lichess API token, and the Lichess opening explorer will probably not work without one (see "Lichess"). You also need one to import a game to your Lichess account, or to send it to a private study. If you use none of these, skip this step. Otherwise, create the token on Lichess with one of these three links:
 
 * [Token with no permissions](https://lichess.org/account/oauth/token/create?description=Nibbler-NG), for your games, the opening explorer and importing a game to your account
 * [Token with the two permissions already ticked](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), for Studies and Puzzles as well
+* [Token with the three permissions already ticked](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read&scopes[]=study:write), to send a game to a private study as well (the third permission also allows changing and deleting your studies)
 
 Copy the token, paste it into Lichess > Create or set the API token..., then click Save. Keep it secret, like a password. All the details: [The Lichess API token](TECHNICAL.md#the-lichess-api-token).
 
@@ -140,7 +142,7 @@ The menu names below are those of the English menus, which are the default.
 * **Tablebases and books.** Engine > Choose Syzygy path... sets the folder, or folders, of your Syzygy tablebases. The GNU Chess opening book comes with Nibbler-NG (see "Opening book included"), and Play > Use Polyglot book... and Play > Use PGN book... load others. The engine plays from the book up to Play > Book depth limit, and Display > Book frequency arrows draws the book moves. Play > Reload book at startup loads the last book again every time Nibbler-NG starts.
 * **Display.** The Display menu flips the board (Display > Flip board, Ctrl/Cmd+F), shows its coordinates (Display > Coordinates), and sets the type of the arrows (Display > Arrowhead type, F5 to F8) and which moves get one (Display > Arrow filter (Lc0) and Display > Arrow filter (others)). It can show only the arrows of the piece you click (Display > Piece-click spotlight), and always show the move actually played (Display > Always show actual move (if known)). You can choose the pieces and the board among those of Lichess that come with Nibbler-NG (Display > Pieces and Display > Background, see "Pieces and boards"), or use your own pieces (Display > Pieces > Choose pieces folder...: SVG or PNG files named like `Q.png` or `wQ.svg` for a white queen and `_Q.png` or `bQ.svg` for a black one) and your own background (Display > Background > Choose background image...). A pieces folder with an image that cannot be read is refused (`Some of the pieces in that folder could not be loaded.`), and the pieces stay as they were.
 * **Sizes.** The Sizes menu sets the size of the board (416 to 1280 pixels), the fonts of the infobox and of the move list, the arrows and the graph (0 hides it). Finer values go in `config.json` (see [Settings files](TECHNICAL.md#settings-files)).
-* **Lichess.** The Lichess menu gathers most of what uses Lichess. Load my Lichess games loads your Lichess games, studies and puzzles. Load Lichess game from clipboard loads a single game from its address. Import this game to Lichess... gives the open game a public page on Lichess. Puzzle of the day loads the Lichess puzzle of the day, with the game it comes from. Nibbler-NG judges your moves as Lichess does, with no engine until the end, and Show the solution reveals the answer. Results (masters) and Results (players) add the results of the Lichess opening explorer to each move in the infobox, for master games or for games by all players. The moves that the engine has not searched yet are sorted by these figures. The requests to Lichess stop by themselves once the explorer runs out of games (see "Lichess").
+* **Lichess.** The Lichess menu gathers most of what uses Lichess. Load my Lichess games loads your Lichess games, studies and puzzles. Load Lichess game from clipboard loads a single game from its address. Import this game to Lichess... gives the open game a public page on Lichess. Send this game to a private study... puts it in a private study there, with its variations. Puzzle of the day loads the Lichess puzzle of the day, with the game it comes from. Nibbler-NG judges your moves as Lichess does, with no engine until the end, and Show the solution reveals the answer. Results (masters) and Results (players) add the results of the Lichess opening explorer to each move in the infobox, for master games or for games by all players. The moves that the engine has not searched yet are sorted by these figures. The requests to Lichess stop by themselves once the explorer runs out of games (see "Lichess").
 * **Languages.** The Language menu offers 18 languages. The menus are fully translated into each of them. The messages and boxes are in English in every language, except the message shown after a change of language and the questions asked before you leave or resign a game against an engine.
 
   ![The Play menu in German (Partie), open on Mate puzzles (Mattaufgaben)](files/misc/screenshots/menu-mate-puzzles-de.png)
@@ -187,7 +189,7 @@ Good to know:
 * **The analysis stays hidden.** During the game, the evaluation bar shows only stripes, and the infobox and the graph stay empty. No arrows are drawn, whether from the engine, the book or Lichess. Clicking one of your pieces still shows where it can go (Display > Piece-click spotlight): its arrows all look the same, red with a `?`, as in a position that the engine has not looked at. Everything comes back as soon as the game is over or you leave it.
 * **Engine settings.** Changing Engine > MultiPV, Engine > Threads, Engine > Hash or most other settings of the engine does not end the game: the new value is sent to the engine before its next move.
 * **The end of the game.** When the game ends on the board, the status bar says how, with the result from your point of view: `Checkmate: you win, 1-0`, `Checkmate: you lose, 0-1`, or for a draw, `Stalemate: draw, 1/2-1/2` for example. The message stays as long as the final position is on the board. Your side is the one that the engine does not play. If you changed sides during the game with Play > Play this colour (F9), your new side counts, both for this result and for the colour that Play > AI game analysis... then suggests.
-* **Leaving the game.** Before anything that would end the game, Nibbler-NG asks for confirmation, in a system box with the buttons OK and Cancel, or their names in the language of your system: `Leave the game against the engine?` This applies, for example, to moving through the game (arrow keys, Tree menu, a click in the moves or on the graph, the mouse wheel), starting a new game, opening another game or position (File menu, Play > Mate puzzles > New puzzle, the FEN under the board, a file dropped on the window, Lichess), Analysis > Go, Analysis > Halt, Play > Halt, Play > Start self-play, choosing another engine, restarting the engine, importing the game to Lichess and closing Nibbler-NG. OK leaves the game: the engine stops, and its analysis is shown again. Cancel, or the Escape key, resumes the game where it was. Nothing is asked once the game is over.
+* **Leaving the game.** Before anything that would end the game, Nibbler-NG asks for confirmation, in a system box with the buttons OK and Cancel, or their names in the language of your system: `Leave the game against the engine?` This applies, for example, to moving through the game (arrow keys, Tree menu, a click in the moves or on the graph, the mouse wheel), starting a new game, opening another game or position (File menu, Play > Mate puzzles > New puzzle, the FEN under the board, a file dropped on the window, Lichess), Analysis > Go, Analysis > Halt, Play > Halt, Play > Start self-play, choosing another engine, restarting the engine, importing the game to Lichess, sending it to a private study and closing Nibbler-NG. OK leaves the game: the engine stops, and its analysis is shown again. Cancel, or the Escape key, resumes the game where it was. Nothing is asked once the game is over.
 * **Resigning.** Play > Resign, just below Play > Play against an engine..., is only available during the game, and asks for confirmation in the same kind of box: `Resign the game?` If you click OK, you lose: the result is `0-1` if you play White, `1-0` if you play Black. The status bar says so, for example `You resigned: 0-1`. The engine stops, its analysis is shown again, and the game is over for good: Play > Play this colour (F9) then makes the engine play at full strength, with its analysis shown. The moves and the position on the board stay as they are, as after a checkmate. If you then save the game (File > Save this game...), the file records the resignation as the PGN standard does: `[Result "0-1"]`, and `0-1` after the last move. Cancel, or the Escape key, resumes the game.
 * **Only for the game.** The chosen strength is never saved in the settings of the engine. Before anything else that makes the engine search, such as Analysis > Go or Play > Start self-play, Nibbler-NG restores the engine to full strength: an analysis never comes from a weakened engine.
 * **Taking a move back.** Leave the game first, then use the arrow keys as usual. Play > Play this colour (F9) makes the engine take over the side to move, at the same strength as before, and hides its analysis again. That strength lasts until another game is opened or started, or until you resign. A game that you start with Play > Play this colour alone, without this box, shows the analysis and never asks for confirmation.
@@ -324,13 +326,14 @@ At startup, Nibbler-NG asks GitHub which release of Nibbler-NG is the latest. If
 
 ## Lichess
 
-The Lichess menu, between Play and Dev, gathers everything that uses Lichess, except Mate puzzles and AI game analysis..., which are in the Play menu. Nibbler-NG uses Lichess in nine places.
+The Lichess menu, between Play and Dev, gathers everything that uses Lichess, except Mate puzzles and AI game analysis..., which are in the Play menu. Nibbler-NG uses Lichess in ten places.
 
 | Feature | Where | Lichess API token | Contacts Lichess |
 | --- | --- | --- | --- |
 | Load my Lichess games | Lichess > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported, Studies, Puzzles | required, with one permission for Studies and another for Puzzles | when you run the command |
 | Load Lichess game from clipboard | Lichess > Load Lichess game from clipboard | not needed | when you run the command |
 | Import this game to Lichess | Lichess > Import this game to Lichess... | sent if you have one, unless you send the game without your account | when the box opens, if you have a token or if the game comes from Lichess, then when you send the game |
+| Send this game to a private study | Lichess > Send this game to a private study... | required, with two permissions | when the box opens, then when you send the game |
 | Puzzle of the day | Lichess > Puzzle of the day > Load the puzzle of the day, Show the solution | not needed | when you load the puzzle |
 | Mate puzzles (see "Mate puzzles") | Play > Mate puzzles | not needed | never: the puzzles come from the GitHub release of Nibbler-NG, and your browser opens the page of a puzzle (See the puzzle on Lichess) |
 | AI game analysis (see "AI game analysis") | Play > AI game analysis... | sent if you have one | only with a token, for your account name and the name of the opening |
@@ -377,12 +380,31 @@ Lichess > Import this game to Lichess... gives the open game its own page on Lic
 
 Good to know:
 
-* **The page is public.** Anyone can open it. To keep a game private, put it in a private study on Lichess instead.
+* **The page is public.** Anyone can open it. To keep a game private, [send it to a private study](#send-this-game-to-a-private-study) instead.
 * **A game from Lichess is not sent again.** The box gives you its page. If you change its moves, it becomes a new game. The names of its players are then left out, since they did not play these moves.
 * **A private study stays private.** For a chapter of a study too, the box gives you its page and sends nothing. If you change the moves of the chapter, it becomes a new game, without the name of the study.
 * **A puzzle is not a game.** A Lichess puzzle is never imported: the box gives you its page.
 
 What is sent, and what Lichess does with it, are described in [Import this game to Lichess](TECHNICAL.md#import-this-game-to-lichess).
+
+### Send this game to a private study
+
+Lichess > Send this game to a private study... copies the open game to Lichess, but keeps it private: it becomes a chapter of a private study, which only you and the people you invite there can open. The game needs at least one move, and the command needs a Lichess API token that allows changing your studies. If yours does not, Nibbler-NG gives you the link to create one that does.
+
+![The box that sends the open game to a private study](files/misc/screenshots/en/lichess-study.png)
+
+1. **Choose the study.** Nibbler-NG can create a new one for you, or add the game to one of yours. A study holds 64 chapters at most. The next time, the box suggests the last study that you used.
+2. **Name the chapter.** The box suggests the names of the players.
+3. **Click Send to this study.** The game is not sent before this click. The chapter then opens in your browser, as long as it is signed in to your Lichess account, and the game does not change in Nibbler-NG.
+
+Good to know:
+
+* **Your variations go with the game.** So do the statistics of the engine that you have ticked in File > PGN saved statistics, which become comments. Only Evaluation is left out, because Lichess does not read it in a study. The comments of a PGN file that you opened are not sent either: Nibbler-NG does not keep them.
+* **Only a private study is accepted.** Before it sends the game, Nibbler-NG checks with Lichess that the study is private. If it is not, the game is not sent, and the box says so.
+* **The study is yours.** On Lichess, you can share it, change it or delete it whenever you like.
+* **Protect this token.** It also allows changing and deleting all your studies.
+
+What is sent, and what Lichess does with it, are described in [Send this game to a private study](TECHNICAL.md#send-this-game-to-a-private-study).
 
 ### Puzzle of the day
 

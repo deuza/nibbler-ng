@@ -197,6 +197,24 @@ function LichessImportTermination(root, b) {
 	return s.includes("won on time") ? "Time forfeit" : "";
 }
 
+function LichessTagLines(root, tags) {
+
+	// The tags of a PGN for Lichess, from a list of [name, value]: those that have a value, and the first position if it is not
+	// the usual one.
+
+	if (GameHasSetup(root)) {
+		tags = tags.concat([["Variant", root.board.normalchess ? "" : "Chess960"], ["FEN", root.board.fen(true)], ["SetUp", "1"]]);
+	}
+
+	return tags.filter(([name, value]) => value).map(([name, value]) => `[${name} "${SafeStringPGN(value)}"]`).join("\n");
+}
+
+function LichessUsername() {					// A promise for the name of the account that the API token belongs to.
+	return hub.lichess_fetch("https://lichess.org/api/account", "application/json", true).then(text => {
+		return hub.lichess_parse(text, false, o => typeof o.username === "string")[0].username;
+	});
+}
+
 function LichessImportPGN(root, b) {
 
 	// The PGN that is sent, from the fields of the box: the seven usual tags, those that Lichess reads as well, and the main
@@ -208,10 +226,6 @@ function LichessImportPGN(root, b) {
 		["White", b.white || "?"], ["Black", b.black || "?"], ["Result", b.result],
 		["WhiteElo", b.white_elo], ["BlackElo", b.black_elo], ["Termination", LichessImportTermination(root, b)],
 	];
-
-	if (GameHasSetup(root)) {
-		tags.push(["Variant", root.board.normalchess ? "" : "Chess960"], ["FEN", root.board.fen(true)], ["SetUp", "1"]);
-	}
 
 	let tokens = [];
 	let nodes = AiAnalysisMainLine(root);
@@ -226,8 +240,7 @@ function LichessImportPGN(root, b) {
 
 	tokens.push(b.result);
 
-	return tags.filter(([name, value]) => value).map(([name, value]) => `[${name} "${SafeStringPGN(value)}"]`).join("\n") +
-		"\n\n" + tokens.join(" ") + "\n";
+	return LichessTagLines(root, tags) + "\n\n" + tokens.join(" ") + "\n";
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -305,7 +318,7 @@ const lichess_import = {
 
 		}).catch(err => {
 
-			if (err.not_found) {						// Deleted there: the game has no page any more, and can have a new one.
+			if (err.status === 404) {					// Deleted there: the game has no page any more, and can have a new one.
 				return null;
 			}
 
@@ -397,9 +410,7 @@ const lichess_import = {
 
 		hub.lichess_start("Asking Lichess for the name of your account...");
 
-		hub.lichess_fetch("https://lichess.org/api/account", "application/json", true).then(text => {
-			return hub.lichess_parse(text, false, o => typeof o.username === "string")[0].username;
-		}).then(username => ({username, message: ""}), err => ({username: "", message: err.message})).then(o => {
+		LichessUsername().then(username => ({username, message: ""}), err => ({username: "", message: err.message})).then(o => {
 
 			hub.lichess_end();
 
@@ -506,7 +517,7 @@ const lichess_import = {
 
 		divs.push(`<div class="infoline"><span class="yellow">The game will be public. ${b.account ? "You alone will be able to delete it, on its page." :
 			"Without an account, nobody will ever be able to delete it, not even you."}</span>\n` +
-			`<span class="gray">To keep it private, use a private study on Lichess instead.</span></div>`);
+			`<span class="gray">To keep it private, use Lichess > Send this game to a private study... instead.</span></div>`);
 
 		divs.push(`<div class="infoline"><span id="import_send" class="blue">Make this game public on Lichess</span> | <span id="import_cancel" class="red">Cancel</span></div>`);
 		divs.push(`<div id="import_message" class="infoline">${this.message_html(message, colour)}</div>`);

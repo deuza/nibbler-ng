@@ -2043,7 +2043,7 @@ let hub_props = {
 			"reload_engineconfig", "auto_weights", "disable_syzygy", "soft_engine_reset", "forget_analysis", "run_script",
 			"delete_node", "set_behaviour",
 			"new_mate_puzzle", "show_mate_puzzles_box",			// Play > Mate puzzles: a new game, and a box (see show_fullbox())
-			"show_position_editor", "show_lichess_import_box",
+			"show_position_editor", "show_lichess_import_box", "show_lichess_study_box",
 		];
 
 		if (!enders.includes(name)) {
@@ -3781,7 +3781,7 @@ let hub_props = {
 			}
 			if (response.status === 404) {
 				let err = new Error("Lichess says: not found.");
-				err.not_found = true;										// Fork: see 79_lichess_import.js.
+				err.status = response.status;								// Fork: see 79_lichess_import.js.
 				throw err;
 			}
 			if (response.status === 400 && options.body) {					// Fork: {"error": "why"} or {"error": {"pgn": ["why"]}}.
@@ -3801,7 +3801,9 @@ let hub_props = {
 				throw new Error("Lichess says: too many requests. Please wait a minute.");
 			}
 			if (!response.ok) {												// ok means status in range 200-299
-				throw new Error(`Lichess replied with HTTP status ${response.status}.`);
+				let err = new Error(`Lichess replied with HTTP status ${response.status}.`);
+				err.status = response.status;								// Fork: see 79_lichess_study.js.
+				throw err;
 			}
 			return response.text();
 		});
@@ -3918,6 +3920,10 @@ let hub_props = {
 
 	show_lichess_import_box: function() {			// Fork: called by the menu, Lichess > Import this game to Lichess...
 		lichess_import.open();
+	},
+
+	show_lichess_study_box: function() {			// Fork: called by the menu, Lichess > Send this game to a private study...
+		lichess_study.open();
 	},
 
 	load_lichess_daily_puzzle: function() {			// Fork: for the menu item. The puzzle of the day, after the moves of its game.
@@ -4466,12 +4472,20 @@ let hub_props = {
 		let url = "https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read";
 		let text = "Create a token here (the ticked permissions are only needed for Studies and Puzzles)";
 
+		if (missing_scope_type === "study") {	// Asked for by Send this game to a private study... alone: it also lets a token delete the studies.
+			url += "&scopes[]=study:write";
+		}
+
 		if (missing_scope_type) {			// Several lines: the box does not wrap text (white-space: pre) and hides what overflows.
-			let what = missing_scope_type === "puzzles" ? "your puzzles" : "your studies";
-			text = `Your token does not allow Nibbler-NG to load ${what},\n` +
+			let what = {puzzles: "load your puzzles", study: "send a game to your studies"}[missing_scope_type] || "load your studies";
+			text = `Your token does not allow Nibbler-NG to ${what},\n` +
 				`and Lichess can't add a permission to a token.\n` +
 				`Create a new token here, paste it below and click Save,\n` +
 				`then delete the old one on Lichess`;
+			if (!config.lichess_token) {
+				text = `Nibbler-NG needs a token to ${what}.\n` +
+					`Create it here, paste it below and click Save`;
+			}
 		}
 
 		this.show_config_item_editor("lichess_token", url, text);
@@ -4917,9 +4931,9 @@ let hub_props = {
 			return;
 		}
 
-		// Fork: the box of Lichess > Import this game to Lichess...
+		// Fork: the boxes of Lichess > Import this game to Lichess... and Lichess > Send this game to a private study...
 
-		if (lichess_import.mousedown(event)) {
+		if (lichess_import.mousedown(event) || lichess_study.mousedown(event)) {
 			return;
 		}
 

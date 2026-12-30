@@ -137,13 +137,13 @@ let droppables = [							// If the UI is already lagging, dropping one of these 
 ];
 
 // Fork: while a position is set up (File > Set up a position...) or a game is about to go to Lichess (Lichess > Import this
-// game to Lichess...), these do nothing, nor do those above. They would act on the game behind the box, and close it: the
-// position, or what was typed, would be lost.
+// game to Lichess... and Send this game to a private study...), these do nothing, nor do those above. They would act on the
+// game behind the box, and close it: the position, or what was typed, would be lost.
 
 let box_droppables = droppables.concat(["set_behaviour", "play_this_colour", "random_move"]);
 
 function box_open() {
-	return position_editor.showing() || lichess_import.showing();
+	return position_editor.showing() || lichess_import.showing() || lichess_study.showing();
 }
 
 ipcRenderer.on("call", (event, msg) => {	// Adds stuff to the queue, or drops some stuff.
@@ -298,7 +298,7 @@ fenbox.addEventListener("keydown", (event) => {
 window.addEventListener("keydown", (event) => {
 	if (event.key === " ") {
 		let ae = document.activeElement;
-		if (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA" && !ae.isContentEditable) {
+		if (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA" && ae.tagName !== "SELECT" && !ae.isContentEditable) {
 			event.preventDefault();						// Prevent scrolling e.g. when the moves area is big enough to have a scroll bar.
 			if (!event.repeat && !box_open()) {			// Fork: see box_droppables.
 				hub.toggle_go();

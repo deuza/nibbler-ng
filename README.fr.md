@@ -51,6 +51,7 @@ Ce README explique comment installer et utiliser Nibbler-NG. [ENGINES.fr.md](ENG
   * [Charger mes parties Lichess](#charger-mes-parties-lichess)
   * [Charger une partie Lichess du presse-papiers](#charger-une-partie-lichess-du-presse-papiers)
   * [Importer cette partie sur Lichess](#importer-cette-partie-sur-lichess)
+  * [Envoyer cette partie vers une étude privée](#envoyer-cette-partie-vers-une-étude-privée)
   * [Problème du jour](#problème-du-jour)
   * [Explorateur d'ouvertures et flèches de fréquence](#explorateur-douvertures-et-flèches-de-fréquence)
 * [Réglages par défaut plus sûrs](#réglages-par-défaut-plus-sûrs)
@@ -76,10 +77,11 @@ Chaque version est accompagnée des sommes de contrôle de ses archives et de se
 
 ### Votre jeton d'API Lichess (facultatif)
 
-Il faut un jeton d'API personnel de Lichess pour charger vos parties, et l'explorateur d'ouvertures de Lichess ne fonctionnera probablement pas sans lui (voir "Lichess"). Il en faut un aussi pour importer une partie sur votre compte Lichess. Si vous n'avez besoin de rien de tout cela, passez cette étape. Sinon, créez votre jeton sur Lichess avec l'un de ces deux liens :
+Il faut un jeton d'API personnel de Lichess pour charger vos parties, et l'explorateur d'ouvertures de Lichess ne fonctionnera probablement pas sans lui (voir "Lichess"). Il en faut un aussi pour importer une partie sur votre compte Lichess, ou pour l'envoyer vers une étude privée. Si vous n'avez besoin de rien de tout cela, passez cette étape. Sinon, créez votre jeton sur Lichess avec l'un de ces trois liens :
 
 * [Jeton sans permission](https://lichess.org/account/oauth/token/create?description=Nibbler-NG), pour vos parties, l'explorateur d'ouvertures et l'import d'une partie sur votre compte
 * [Jeton avec les deux permissions déjà cochées](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read), pour charger aussi vos études et vos problèmes
+* [Jeton avec les trois permissions déjà cochées](https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read&scopes[]=study:write), pour envoyer aussi une partie vers une étude privée (la troisième permet aussi de modifier et de supprimer vos études)
 
 Copiez le jeton, collez-le dans Lichess > Créer ou définir le jeton API..., puis cliquez sur Save. Gardez-le aussi secret qu'un mot de passe. Tous les détails : [Le jeton d'API Lichess](TECHNICAL.fr.md#le-jeton-dapi-lichess).
 
@@ -140,7 +142,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 * **Tables de finales et bibliothèques d'ouvertures.** Moteur > Choisir chemin Syzygy... indique au moteur où sont vos tables de finales (vous pouvez sélectionner plusieurs dossiers à la fois). La bibliothèque d'ouvertures de GNU Chess est fournie avec Nibbler-NG (voir "Bibliothèque d'ouvertures fournie"), et Jouer > Utiliser bibliothèque Polyglot... et Jouer > Utiliser bibliothèque PGN... en chargent d'autres. Jouer > Limite profondeur bibliothèque fixe jusqu'à quel coup le moteur s'en sert, et Affichage > Flèches fréquence bibliothèque montre les coups qu'elle contient. Jouer > Recharger la bibliothèque au démarrage recharge à chaque démarrage la dernière que vous avez utilisée.
 * **Affichage.** Le menu Affichage permet de retourner l'échiquier (Affichage > Retourner l'échiquier, Ctrl/Cmd+F), d'afficher ses coordonnées (Affichage > Coordonnées), de choisir le type des flèches (Affichage > Type de flèche, F5 à F8) et les coups fléchés (Affichage > Filtre flèches (Lc0) et Affichage > Filtre flèches (autres)). Il permet aussi de ne montrer que les flèches de la pièce cliquée (Affichage > Surbrillance pièce-clic) et de toujours signaler le coup joué (Affichage > Toujours montrer le coup joué (si connu)). Vous pouvez aussi changer les pièces et le plateau, parmi ceux de Lichess fournis avec Nibbler-NG (Affichage > Pièces et Affichage > Arrière-plan, voir "Pièces et plateaux"). Vous pouvez également utiliser vos propres pièces (Affichage > Pièces > Choisir dossier pièces... : des fichiers SVG ou PNG nommés comme `Q.png` ou `wQ.svg` pour une dame blanche et `_Q.png` ou `bQ.svg` pour une dame noire) et votre propre image d'échiquier (Affichage > Arrière-plan > Choisir image d'arrière-plan...). Si une image du dossier de pièces ne peut pas être lue, le dossier est refusé (`Some of the pieces in that folder could not be loaded.`), et les pièces ne changent pas.
 * **Tailles.** Le menu Tailles règle la taille de l'échiquier (de 416 à 1280 pixels), des polices de l'infobox et de la liste des coups, des flèches et du graphique (0 le masque). Le fichier `config.json` permet des réglages plus fins (voir [Fichiers de réglages](TECHNICAL.fr.md#fichiers-de-réglages)).
-* **Lichess.** Le menu Lichess regroupe l'essentiel de ce qui utilise Lichess. Charger mes parties Lichess charge vos parties, vos études et vos problèmes. Charger une partie Lichess du presse-papiers charge une seule partie, à partir de son adresse. Importer cette partie sur Lichess... donne à la partie ouverte une page publique sur Lichess. Problème du jour charge celui de Lichess, avec la partie dont il est tiré : Nibbler-NG vérifie vos coups comme le fait Lichess, sans moteur jusqu'à la fin, et Afficher la solution vous la donne. Résultats base (maîtres) et Résultats base (joueurs) ajoutent à chaque coup de l'infobox les résultats de l'explorateur d'ouvertures de Lichess, pour les parties des maîtres ou de tous ses joueurs. Les coups que le moteur n'a pas encore examinés sont classés selon ces données. Les requêtes s'arrêtent d'elles-mêmes quand la base n'a plus de parties (voir "Lichess").
+* **Lichess.** Le menu Lichess regroupe l'essentiel de ce qui utilise Lichess. Charger mes parties Lichess charge vos parties, vos études et vos problèmes. Charger une partie Lichess du presse-papiers charge une seule partie, à partir de son adresse. Importer cette partie sur Lichess... donne à la partie ouverte une page publique sur Lichess. Envoyer cette partie vers une étude privée... la range dans une étude privée, avec ses variantes. Problème du jour charge celui de Lichess, avec la partie dont il est tiré : Nibbler-NG vérifie vos coups comme le fait Lichess, sans moteur jusqu'à la fin, et Afficher la solution vous la donne. Résultats base (maîtres) et Résultats base (joueurs) ajoutent à chaque coup de l'infobox les résultats de l'explorateur d'ouvertures de Lichess, pour les parties des maîtres ou de tous ses joueurs. Les coups que le moteur n'a pas encore examinés sont classés selon ces données. Les requêtes s'arrêtent d'elles-mêmes quand la base n'a plus de parties (voir "Lichess").
 * **Langues.** Le menu Langue (Language en anglais) propose 18 langues. Dans chacune, tous les menus sont traduits. Les messages et les boîtes restent en anglais, sauf le message qui suit un changement de langue et les questions posées avant de quitter ou d'abandonner une partie contre un moteur.
 
   ![Le menu Jouer en allemand (Partie), ouvert sur Problèmes de mat (Mattaufgaben)](files/misc/screenshots/menu-mate-puzzles-de.png)
@@ -187,7 +189,7 @@ Jouer > Jouer contre un moteur... ouvre une boîte où vous faites trois choix, 
 * **L'analyse reste cachée.** Pendant la partie, la barre d'évaluation reste rayée, l'échiquier ne montre aucune flèche du moteur, de la bibliothèque ni de Lichess, et l'infobox et le graphique restent vides. Un clic sur l'une de vos pièces montre toujours où elle peut aller (Affichage > Surbrillance pièce-clic) : ces flèches sont toutes identiques, rouges et marquées d'un `?`, comme pour une position que le moteur n'a pas analysée. Tout le reste réapparaît dès que la partie est finie ou que vous la quittez.
 * **Réglages du moteur.** Changer Moteur > MultiPV, Moteur > Threads, Moteur > Hash ou la plupart des autres réglages du moteur ne met pas fin à la partie : le nouveau réglage prend effet au coup suivant du moteur.
 * **La fin de la partie.** Quand la partie se termine sur l'échiquier, la barre d'état affiche la raison et le résultat, de votre point de vue : `Checkmate: you win, 1-0`, `Checkmate: you lose, 0-1`, ou pour une nulle, par exemple `Stalemate: draw, 1/2-1/2`. Ce message reste affiché tant que la position finale est à l'écran. Si vous avez changé de camp en cours de route avec Jouer > Jouer cette couleur (F9), c'est votre nouveau camp qui compte, pour ce résultat comme pour la couleur que Jouer > Analyse de votre partie par IA... propose ensuite.
-* **Quitter la partie.** Avant toute action qui mettrait fin à la partie, Nibbler-NG vous demande : `Quitter la partie contre le moteur ?` Répondez par OK ou Annuler (Cancel sur certains systèmes). Ces actions sont notamment : parcourir la partie (flèches du clavier, menu Arbre, un clic dans les coups ou sur le graphique, la molette de la souris), commencer ou ouvrir une autre partie ou une autre position (menu Fichier, Jouer > Problèmes de mat > Nouveau problème, la FEN sous l'échiquier, un fichier déposé sur la fenêtre, Lichess), utiliser Analyse > Démarrer, Analyse > Arrêter, Jouer > Arrêter ou Jouer > Démarrer auto-jeu, changer de moteur ou le redémarrer, importer la partie sur Lichess, fermer Nibbler-NG. OK quitte la partie : le moteur s'arrête, et son analyse s'affiche de nouveau. Annuler (ou Cancel), ou la touche Échap, vous ramène à la partie, là où elle en était. Rien n'est demandé une fois la partie finie.
+* **Quitter la partie.** Avant toute action qui mettrait fin à la partie, Nibbler-NG vous demande : `Quitter la partie contre le moteur ?` Répondez par OK ou Annuler (Cancel sur certains systèmes). Ces actions sont notamment : parcourir la partie (flèches du clavier, menu Arbre, un clic dans les coups ou sur le graphique, la molette de la souris), commencer ou ouvrir une autre partie ou une autre position (menu Fichier, Jouer > Problèmes de mat > Nouveau problème, la FEN sous l'échiquier, un fichier déposé sur la fenêtre, Lichess), utiliser Analyse > Démarrer, Analyse > Arrêter, Jouer > Arrêter ou Jouer > Démarrer auto-jeu, changer de moteur ou le redémarrer, importer la partie sur Lichess ou l'envoyer vers une étude privée, fermer Nibbler-NG. OK quitte la partie : le moteur s'arrête, et son analyse s'affiche de nouveau. Annuler (ou Cancel), ou la touche Échap, vous ramène à la partie, là où elle en était. Rien n'est demandé une fois la partie finie.
 * **Abandonner.** Jouer > Abandonner, juste en dessous de Jouer > Jouer contre un moteur..., n'est actif que pendant la partie, et demande confirmation : `Abandonner la partie ?` Avec OK, vous perdez : `0-1` si vous jouez les Blancs, `1-0` si vous jouez les Noirs, et la barre d'état l'indique, par exemple `You resigned: 0-1`. Le moteur s'arrête, son analyse s'affiche de nouveau, et la partie est finie pour de bon : Jouer > Jouer cette couleur (F9) fait alors jouer le moteur à pleine force, analyse affichée. Les coups et la position sur l'échiquier restent tels quels, comme après un mat. Si vous enregistrez ensuite la partie (Fichier > Sauvegarder cette partie...), le fichier porte le résultat, écrit comme le veut la norme PGN pour un abandon : `[Result "0-1"]`, et `0-1` après le dernier coup. Annuler (ou Cancel), ou la touche Échap, vous ramène à la partie.
 * **Seulement pour la partie.** Le niveau choisi n'est jamais enregistré dans les réglages du moteur. Avant toute autre recherche, comme Analyse > Démarrer ou Jouer > Démarrer auto-jeu, Nibbler-NG remet le moteur à pleine force : une analyse n'est jamais faite par un moteur bridé.
 * **Reprendre un coup.** Quittez la partie, puis revenez en arrière avec les flèches du clavier. Jouer > Jouer cette couleur (F9) relance le moteur au même niveau, pour le camp qui a le trait, et cache de nouveau son analyse. Ce niveau est gardé jusqu'à ce qu'une autre partie soit ouverte ou lancée, ou que vous abandonniez. Une partie lancée directement avec Jouer > Jouer cette couleur, sans passer par la boîte, laisse l'analyse visible et se quitte sans confirmation.
@@ -324,13 +326,14 @@ Au démarrage, Nibbler-NG demande à GitHub quelle est la dernière version publ
 
 ## Lichess
 
-Le menu Lichess, entre Jouer et Dev, regroupe ce qui communique avec Lichess. Seuls les problèmes de mat et l'analyse par IA sont ailleurs, dans le menu Jouer. Nibbler-NG utilise Lichess à neuf endroits.
+Le menu Lichess, entre Jouer et Dev, regroupe ce qui communique avec Lichess. Seuls les problèmes de mat et l'analyse par IA sont ailleurs, dans le menu Jouer. Nibbler-NG utilise Lichess à dix endroits.
 
 | Fonction | Où | Jeton d'API Lichess | Contacte Lichess |
 | --- | --- | --- | --- |
 | Charger mes parties Lichess | Lichess > Charger mes parties Lichess > Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris, Importées, Études, Problèmes | obligatoire, avec une permission pour Études et une autre pour Problèmes | quand vous lancez la commande |
 | Charger une partie Lichess du presse-papiers | Lichess > Charger une partie Lichess du presse-papiers | inutile | quand vous lancez la commande |
 | Importer cette partie sur Lichess | Lichess > Importer cette partie sur Lichess... | envoyé si vous en avez un, sauf si vous envoyez la partie sans votre compte | à l'ouverture de la boîte, si vous avez un jeton ou si la partie vient de Lichess, puis quand vous envoyez la partie |
+| Envoyer cette partie vers une étude privée | Lichess > Envoyer cette partie vers une étude privée... | obligatoire, avec deux permissions | à l'ouverture de la boîte, puis quand vous envoyez la partie |
 | Problème du jour | Lichess > Problème du jour > Charger le problème du jour, Afficher la solution | inutile | quand vous chargez le problème |
 | Problèmes de mat (voir "Problèmes de mat") | Jouer > Problèmes de mat | inutile | jamais : les problèmes viennent de la page de votre version de Nibbler-NG, sur GitHub, et Voir le problème sur Lichess ouvre la page dans votre navigateur |
 | Analyse de votre partie par IA (voir "Analyse de votre partie par IA") | Jouer > Analyse de votre partie par IA... | envoyé si vous en avez un | avec un jeton seulement, pour le nom de votre compte et celui de l'ouverture |
@@ -377,12 +380,31 @@ Lichess > Importer cette partie sur Lichess... donne à la partie ouverte sa pro
 
 À savoir :
 
-* **La page est publique.** Tout le monde peut l'ouvrir. Pour garder une partie privée, placez-la plutôt dans une étude privée, sur Lichess.
+* **La page est publique.** Tout le monde peut l'ouvrir. Pour garder une partie privée, [envoyez-la plutôt vers une étude privée](#envoyer-cette-partie-vers-une-étude-privée).
 * **Une partie de Lichess n'est pas renvoyée.** La boîte vous donne sa page. Si vous changez ses coups, elle devient une nouvelle partie. Le nom des joueurs est alors retiré, puisqu'ils n'ont pas joué ces coups.
 * **Une étude privée reste privée.** Pour un chapitre d'étude aussi, la boîte vous donne sa page et n'envoie rien. Si vous changez les coups du chapitre, il devient une nouvelle partie, sans le nom de l'étude.
 * **Un problème n'est pas une partie.** Un problème de Lichess n'est jamais importé : la boîte vous donne sa page.
 
 Ce qui est envoyé, et ce que Lichess en fait, sont décrits dans [Importer cette partie sur Lichess](TECHNICAL.fr.md#importer-cette-partie-sur-lichess).
+
+### Envoyer cette partie vers une étude privée
+
+Lichess > Envoyer cette partie vers une étude privée... copie la partie ouverte sur Lichess, mais la garde privée : elle devient un chapitre d'une étude privée, réservée à vous et aux personnes que vous y invitez. La partie doit compter au moins un coup, et la commande a besoin d'un jeton d'API Lichess qui permet de modifier vos études. Si le vôtre ne le permet pas, Nibbler-NG vous donne le lien pour en créer un autre.
+
+![La boîte qui envoie la partie ouverte vers une étude privée](files/misc/screenshots/fr/lichess-study.png)
+
+1. **Choisissez l'étude.** Nibbler-NG peut en créer une nouvelle, ou ajouter la partie à l'une des vôtres. Une étude contient 64 chapitres au plus. La fois suivante, la boîte propose la dernière que vous avez utilisée.
+2. **Nommez le chapitre.** La boîte propose le nom des joueurs.
+3. **Cliquez sur Send to this study.** La partie n'est pas envoyée avant ce clic. Le chapitre s'ouvre ensuite dans votre navigateur, à condition qu'il soit connecté à votre compte Lichess, et la partie ne change pas dans Nibbler-NG.
+
+À savoir :
+
+* **Vos variantes partent avec la partie.** Les statistiques du moteur cochées dans Fichier > Statistiques PGN sauvegardées partent aussi, et deviennent des commentaires. Seule Évaluation est laissée de côté, car Lichess ne la lit pas dans une étude. Les commentaires d'un fichier PGN que vous avez ouvert ne partent pas non plus : Nibbler-NG ne les conserve pas.
+* **Seule une étude privée est acceptée.** Avant d'envoyer la partie, Nibbler-NG vérifie auprès de Lichess que l'étude est bien privée. Si elle ne l'est pas, la partie n'est pas envoyée, et la boîte vous le dit.
+* **L'étude est à vous.** Sur Lichess, vous pouvez la partager, la modifier ou la supprimer quand vous voulez.
+* **Protégez ce jeton.** Il permet aussi de modifier et de supprimer toutes vos études.
+
+Ce qui est envoyé, et ce que Lichess en fait, sont décrits dans [Envoyer cette partie vers une étude privée](TECHNICAL.fr.md#envoyer-cette-partie-vers-une-étude-privée).
 
 ### Problème du jour
 
