@@ -155,6 +155,7 @@ exports.defaults = {
 	"play_delay_min": 500,		// Fork: least time before a move of the engine shows, in ms, counted from the move before, in a game of that box.
 	"play_delay_max": 1500,		// Fork: and the most: each move draws its time between the two. No menu.
 	"extra_engines_url": "",	// Fork: address to download the archive of extra engines from, in place of the release of this version. No menu.
+	"removed_engines": [],		// Fork: engines that come with Nibbler-NG (full paths) and were removed from Engine > Choose known engine... by a right-click.
 	"mate_puzzles_level": "1",	// Fork: level checked in Play > Mate puzzles: "1" to "4", "5" (mate in 5 or more) or "mystery".
 	"mate_puzzles_url": "",		// Fork: address to download the package of mate puzzles from, in place of the release of this version. No menu.
 	"ai_player_name": "",		// Fork: Play > AI game analysis...: name of the player, saved only if the box is told to remember it.
@@ -197,6 +198,10 @@ function fix(cfg) {
 	if (Array.isArray(cfg.leelaish_names) === false) {
 		cfg.leelaish_names = Array.from(exports.defaults.leelaish_names);
 	}
+
+	// Fork: once its file is deleted, an engine removed from the list is forgotten, so that it is listed if it is installed again...
+
+	cfg.removed_engines = Array.isArray(cfg.removed_engines) ? cfg.removed_engines.filter(s => typeof s === "string" && fs.existsSync(s)) : [];
 
 	// Fix the board size...
 

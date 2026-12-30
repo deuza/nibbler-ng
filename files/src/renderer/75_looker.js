@@ -17,7 +17,7 @@ function NewLooker() {
 	looker.pending = null;
 	looker.all_dbs = Object.create(null);
 	looker.bans = Object.create(null);			// db --> time of last ban. Fork: after 3 failures in a row only, see failed().
-	looker.refused_token = null;				// Fork: the API token that Lichess last refused, "" for none sent. See query_api().
+	looker.refused_token = config.lichess_token ? null : "";	// Fork: the API token that Lichess last refused, "" for none sent. See query_api().
 	looker.failures = 0;						// Fork: how many requests have failed in a row. See failed().
 	looker.held = () => false;					// Fork: replaced by NewHub(). While true, nothing is asked nor looked up.
 	looker.paused = () => false;				// Fork: replaced by NewHub(). While true, nothing is asked: Lichess has answered 429.
@@ -210,7 +210,8 @@ let looker_props = {
 
 		// Fork: when Lichess refuses the API token, or the lack of one (401), it would refuse it for every position: one
 		// request a position, for nothing, as long as the explorer is ticked. So nothing more is asked until the token
-		// changes, or until an explorer is chosen again (see hub.set_looker_api()).
+		// changes, or until an explorer is chosen again (see hub.set_looker_api()). An application that starts without a
+		// token takes this refusal for granted (see NewLooker()): it asks nothing, and says nothing about the token.
 
 		let token = typeof config.lichess_token === "string" ? config.lichess_token : "";
 

@@ -462,7 +462,7 @@ function startup() {
 
 	query.bundled_engines_path = bundled_engines_path();
 
-	extra_engines.remove_leftovers(query.user_data_path);			// Fork: what an installation cut short left behind, if anything
+	extra_engines.remove_leftovers(extra_engines.dirpaths(query.bundled_engines_path, query.user_data_path));	// Fork: what an installation cut short left behind, if anything
 	mate_puzzles.remove_leftovers(query.user_data_path);			// Fork: the same for the mate puzzles
 
 	win.loadFile(
@@ -515,6 +515,7 @@ function bundled_engines_path() {
 // click. The download then runs here, and the box is told how far it is, a few times per second at most.
 
 let extra_engines_abort = null;						// The AbortController of the installation that is running, or null
+let extra_engines_shown = null;						// What the box was given when it was last opened: the installation does what it says
 
 function extra_engines_state() {
 
@@ -526,15 +527,19 @@ function extra_engines_state() {
 		return null;
 	}
 
-	let user_data_path = electron.app.getPath("userData");
+	let dirpaths = extra_engines.dirpaths(bundled_engines_path(), electron.app.getPath("userData"));
+	let dirpath = extra_engines.dirpath(dirpaths);
+	let earlier = dirpaths.find(s => s !== dirpath && extra_engines.installed(s) !== null);
 
 	return {
 		info: info,
 		names: extra_engines.names(bundled_engines_path()),
 		version: electron.app.getVersion(),
 		url: extra_engines.url(info, electron.app.getVersion(), config.extra_engines_url),
-		dirpath: extra_engines.dirpath(user_data_path),
-		installed: extra_engines.installed(user_data_path),
+		dirpath: dirpath,
+		refused: dirpath !== dirpaths[0],				// The best folder is one that Nibbler-NG cannot write to
+		installed: extra_engines.installed(dirpath),
+		earlier: earlier ? {dirpath: earlier, installed: extra_engines.installed(earlier)} : null,		// What another of the folders holds
 		running: extra_engines_abort !== null,
 	};
 }
@@ -550,9 +555,9 @@ function extra_engines_send(o) {
 
 function install_extra_engines() {
 
-	let state = extra_engines_state();
+	let state = extra_engines_shown;
 
-	if (!state || state.running) {
+	if (!state || extra_engines_abort) {
 		return;
 	}
 
@@ -566,7 +571,7 @@ function install_extra_engines() {
 		names: state.names,
 		url: state.url,
 		version: state.version,
-		user_data_path: electron.app.getPath("userData"),
+		dirpath: state.dirpath,
 		// The network stack of Chromium, system proxy included. Without credentials: no cookie is sent, none is kept.
 		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit"}, options)),
 		signal: controller.signal,
@@ -2742,9 +2747,10 @@ function menu_build() {
 					label: translate.t("Install the extra engines..."),
 					visible: extra_engines.info(bundled_engines_path()) !== null,
 					click: () => {
+						extra_engines_shown = extra_engines_state();
 						win.webContents.send("call", {
 							fn: "show_extra_engines_box",
-							args: [extra_engines_state()],
+							args: [extra_engines_shown],
 						});
 					}
 				},

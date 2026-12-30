@@ -17,6 +17,7 @@ function NewHub() {
 	hub.book = null;									// Either a Polyglot buffer, or an array of {key, move, weight}.
 	hub.pgndata = null;									// Object representing the loaded PGN file.
 	hub.engine_choices = [];							// Made by show_fast_engine_chooser() when needed.
+	hub.engine_chooser_drawn = "";						// Fork: what that box shows, for maybe_redraw_engine_chooser().
 	hub.node_limit_chooser_path = null;					// Engine that show_node_limit_chooser() was last shown for.
 	hub.node_limit_queue = [];							// Fork: engines whose node limit box shows next, on the first start.
 	hub.bundled_book_question = false;					// Fork: whether the box of the bundled book shows after those, on the first start.
@@ -535,6 +536,7 @@ let hub_props = {
 		this.purge_finished_loaders();
 		this.maybe_save_window_size();
 		this.maybe_send_ack_play_game();				// Fork
+		this.maybe_redraw_engine_chooser();				// Fork
 		setTimeout(this.spin.bind(this), config.update_delay);
 	},
 
@@ -1579,18 +1581,29 @@ let hub_props = {
 
 	known_engine_filepaths: function() {
 
-		// The engines of engines.json, then those that come with Nibbler-NG and are not in it yet, as in
-		// show_fast_engine_chooser().
+		// The list of Engine > Choose known engine... and of the box of Play > Play against an engine...: the engines of
+		// engines.json, then those that come with Nibbler-NG and are not in it yet, even before their first use, except those
+		// that a right-click removed (see below). An engine whose file does not exist is not listed. Its entry stays in
+		// engines.json, so that the engine is back, with its settings, as soon as its file is.
 
-		let filepaths = Object.keys(engineconfig).filter(filepath => filepath !== "");
+		let filepaths = Object.keys(engineconfig).filter(filepath => filepath !== "" && fs.existsSync(filepath));
+		let removed = this.removed_engines().map(o => o.filepath);
 
 		for (let o of bundled_engines.list()) {
-			if (filepaths.includes(o.filepath) === false) {
+			if (filepaths.includes(o.filepath) === false && removed.includes(o.filepath) === false) {
 				filepaths.push(o.filepath);
 			}
 		}
 
 		return filepaths;
+	},
+
+	removed_engines: function() {
+
+		// The engines that come with Nibbler-NG, exist, and were removed from the list above by a right-click. An engine that
+		// has an entry in engines.json is in the list all the same: it was started since, from its file.
+
+		return bundled_engines.list().filter(o => config.removed_engines.includes(o.filepath) && !engineconfig[o.filepath]);
 	},
 
 	maia_engine_filepath: function() {
@@ -4465,16 +4478,15 @@ let hub_props = {
 
 	show_lichess_token_box: function(missing_scope_type = null) {	// Fork: the editor of the token, with the page that creates one.
 
-		// That page is opened with the description and the two permissions that only Studies and Puzzles need already filled in
-		// (lila reads description and scopes[] there, OAuthToken.create); the user can untick them. Lichess can't add a permission
-		// to an existing token: when one is missing, the user must create a new token, then delete the old one on Lichess.
+		// That page is opened with the description and the three permissions that Nibbler-NG has a use for already filled in
+		// (lila reads description and scopes[] there, OAuthToken.create), so that one token is enough for all its commands. The
+		// user can untick them: only Studies, Puzzles and Send this game to a private study... need them, and study:write, for
+		// the last one, also lets a token delete the studies. Lichess can't add a permission to an existing token: when one is
+		// missing, the user must create a new token, then delete the old one on Lichess.
 
-		let url = "https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read";
-		let text = "Create a token here (the ticked permissions are only needed for Studies and Puzzles)";
-
-		if (missing_scope_type === "study") {	// Asked for by Send this game to a private study... alone: it also lets a token delete the studies.
-			url += "&scopes[]=study:write";
-		}
+		let url = "https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read&scopes[]=study:write";
+		let text = `Create a token here (the ticked permissions are only needed for Studies, Puzzles\n` +
+			`and Send this game to a private study, whose permission also allows deleting your studies)`;
 
 		if (missing_scope_type) {			// Several lines: the box does not wrap text (white-space: pre) and hides what overflows.
 			let what = {puzzles: "load your puzzles", study: "send a game to your studies"}[missing_scope_type] || "load your studies";
@@ -5002,12 +5014,25 @@ let hub_props = {
 				if (event.button === 2) {					// Right-click
 					if (this.engine.filepath !== filepath) {
 						delete engineconfig[filepath];
+						if (bundled_engines.name(filepath) && config.removed_engines.includes(filepath) === false) {
+							config.removed_engines.push(filepath);		// Fork: or else it would be back in the list at once
+						}
 						this.show_fast_engine_chooser();
+					} else {
+						this.show_fast_engine_chooser("The active engine cannot be removed: load another one first.");		// Fork
 					}
 				} else {									// Any other click
 					this.hide_fullbox();					// Fork: first, so that the node limit box of a new engine stays open
 					this.switch_engine(filepath);
 				}
+			}
+			return;
+		}
+
+		if (EventPathString(event, "restore_engines") !== null) {			// Fork: the last line of the engine chooser
+			if (event.button !== 2) {
+				config.removed_engines = [];
+				this.show_fast_engine_chooser();
 			}
 			return;
 		}
@@ -5932,27 +5957,13 @@ let hub_props = {
 		}
 	},
 
-	show_fast_engine_chooser: function() {
+	show_fast_engine_chooser: function(note) {				// Fork: the note, if any, is shown above the engines.
 
 		this.engine_choices = [];
 
 		let divs = [];
 
-		// Fork: the engines that came with Nibbler are listed even before their first use, which creates their entry.
-
-		let filepaths = Object.keys(engineconfig);
-
-		for (let o of bundled_engines.list()) {
-			if (filepaths.includes(o.filepath) === false) {
-				filepaths.push(o.filepath);
-			}
-		}
-
-		for (let filepath of filepaths) {
-
-			if (filepath === "") {
-				continue;
-			}
+		for (let filepath of this.known_engine_filepaths()) {		// Fork: not only the engines of engines.json
 
 			let ac = (this.engine.filepath === filepath) ? ` <span class="blue">(active)</span>` : "";
 
@@ -5969,13 +5980,43 @@ let hub_props = {
 		}
 
 		if (divs.length === 0) {
-			divs.push(`<div>No engines known yet.</div>`);
+			divs.push(`<div class="infoline" id="known_engines">No engines known yet.</div>`);
 		} else {
-			divs.unshift(`<div class="infoline green">Click to load.<br>Right-click to remove from ${engineconfig_io.filename}.</div>`);
+			divs.unshift(`<div class="infoline green" id="known_engines">Click to load.<br>Right-click to remove from ${engineconfig_io.filename}.</div>`);
 		}
+
+		// Fork...
+
+		if (note) {
+			divs.splice(1, 0, `<div class="infoline yellow">${note}</div>`);
+		}
+
+		let removed = this.removed_engines();
+
+		if (removed.length > 0) {
+			let names = removed.map(o => o.name.split(",")[0]).join(", ");			// "Velvet 8.1.1", without "extra engine for Nibbler-NG"
+			divs.push(`<div class="enginechooser" id="restore_engines"><span class="gray">Removed from this list: ${SafeStringHTML(names)}</span>` +
+					  `<br>    Click here to show ${removed.length > 1 ? "them" : "it"} again</div>`);
+		}
+
+		this.engine_chooser_drawn = this.engine_choices.concat("", removed.map(o => o.filepath)).join("\n");
 
 		fullbox_content.innerHTML = divs.join("");
 		this.show_fullbox();
+	},
+
+	maybe_redraw_engine_chooser: function() {
+
+		// Fork: as long as the box above is open, about once a second, an engine whose file is gone leaves its list, and an
+		// engine whose file is there again, or was just installed, joins it.
+
+		if (this.tick % 5 !== 0 || fullbox.style.display !== "block" || document.getElementById("known_engines") === null) {
+			return;
+		}
+
+		if (this.known_engine_filepaths().concat("", this.removed_engines().map(o => o.filepath)).join("\n") !== this.engine_chooser_drawn) {
+			this.show_fast_engine_chooser();
+		}
 	},
 
 	// Fork: Engine > Install the extra engines... The main process holds what there is to know (see extra_engines.js and
@@ -6005,6 +6046,17 @@ let hub_props = {
 		return fullbox.style.display === "block" && document.getElementById("extra_engines_status") !== null;
 	},
 
+	extra_engines_earlier_html: function() {
+
+		// Windows: once the engines are next to Nibbler-NG, those that it put in the settings folder before, as it always did
+		// up to 4.5.0, are of no more use to it. It never deletes them itself.
+
+		let earlier = this.extra_engines.state.earlier;
+
+		return earlier ? `<br>The engines installed earlier are still in the settings folder. You can delete this folder:<br>` +
+						 `<span class="gray">    ${SafeStringHTML(earlier.dirpath)}</span>` : "";
+	},
+
 	extra_engines_status_html: function() {
 
 		let o = this.extra_engines;
@@ -6022,30 +6074,42 @@ let hub_props = {
 		case "done":
 			return `<span class="green">Done: ${o.files} files unpacked.</span><br>` +
 				   `The engines are now in Engine > Choose known engine...<br>` +
-				   `and in the box of Play > Play against an engine...`;
+				   `and in the box of Play > Play against an engine...${this.extra_engines_earlier_html()}`;
 		case "failed":
 			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span><br>Nothing was changed.`;
 		case "engine_running":
 			return `<span class="red">The engine running now is one of the extra engines installed.<br>` +
 				   `Choose another one first (Engine > Choose known engine...).</span>`;
 		default:
-			if (!o.state.installed) {
+			if (!o.state.installed && !o.state.earlier) {
 				return "They are not installed yet.";
 			}
-			if (o.state.installed.sha256 === o.state.info.sha256) {
-				return `<span class="green">They are installed.</span> Installing again replaces them with the same files.`;
+
+			// Installed by this version of Nibbler-NG, or by another one. The names carry the versions of the engines.
+
+			let installed = o.state.installed || o.state.earlier.installed;
+			let same_archive = installed.sha256 === o.state.info.sha256;
+			let same_versions = same_archive || (Array.isArray(installed.names) && installed.names.join("\n") === o.state.names.join("\n"));
+			let by = typeof installed.version === "string" ? ` by Nibbler-NG ${SafeStringHTML(installed.version)}` : "";
+
+			if (!o.state.installed) {
+				let dirpath = `<span class="gray">    ${SafeStringHTML(o.state.earlier.dirpath)}</span>`;
+				if (same_versions) {
+					return `<span class="green">They are already in the settings folder</span>, in the same versions as above:<br>${dirpath}<br>` +
+						   `There is no need to install them again: Nibbler-NG finds them there.`;
+				}
+				return `<span class="yellow">Other versions of these engines are in the settings folder</span>${by ? ", installed" + by : ""}:<br>${dirpath}<br>` +
+					   `Nibbler-NG uses them until you install the versions above.`;
 			}
-
-			// Installed by another version of Nibbler-NG. The names carry the versions of the engines.
-
-			let by = typeof o.state.installed.version === "string" ? ` by Nibbler-NG ${SafeStringHTML(o.state.installed.version)}` : "";
-
-			if (Array.isArray(o.state.installed.names) && o.state.installed.names.join("\n") === o.state.names.join("\n")) {
+			if (same_archive) {
+				return `<span class="green">They are installed.</span> Installing again replaces them with the same files.${this.extra_engines_earlier_html()}`;
+			}
+			if (same_versions) {
 				return `<span class="green">They are installed</span>${by}, in the same versions as above.<br>` +
-					   `There is no need to install them again.`;
+					   `There is no need to install them again.${this.extra_engines_earlier_html()}`;
 			}
 			return `<span class="yellow">Other versions of these engines are installed</span>${by}.<br>` +
-				   `Installing replaces them with the versions above.`;
+				   `Installing replaces them with the versions above.${this.extra_engines_earlier_html()}`;
 		}
 	},
 
@@ -6081,8 +6145,10 @@ let hub_props = {
 		divs.push(`<div class="infoline">One download of ${Math.round(o.state.info.size / 1000000)} MB, only when you click below, from:<br>` +
 				  `<span class="gray">    ${SafeStringHTML(o.state.url)}</span></div>`);
 
+		let refused = o.state.refused ? "<br>This is the settings folder: Nibbler-NG cannot write to its own folder." : "";
+
 		divs.push(`<div class="infoline">Nibbler-NG checks the file against the SHA256 it came with, then unpacks it into:<br>` +
-				  `<span class="gray">    ${SafeStringHTML(o.state.dirpath)}</span></div>`);
+				  `<span class="gray">    ${SafeStringHTML(o.state.dirpath)}</span>${refused}</div>`);
 
 		divs.push(`<div id="extra_engines_status" class="infoline">${this.extra_engines_status_html()}</div>`);
 
@@ -6133,6 +6199,7 @@ let hub_props = {
 
 		if (msg.stage === "done") {
 			o.state.installed = {file: o.state.info.file, sha256: o.state.info.sha256, version: o.state.version, names: o.state.names};
+			config.removed_engines = config.removed_engines.filter(filepath => filepath.startsWith(o.state.dirpath + path.sep) === false);
 		}
 
 		if (this.extra_engines_box_showing() === false) {
