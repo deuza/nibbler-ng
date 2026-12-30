@@ -36,7 +36,7 @@ is_nibbler_ng() {
 
 # Where to install, asked before anything is downloaded: for all the users of this Mac, in
 # /Applications, with sudo; or for you only, in ~/Applications, without sudo. Either folder holds
-# Nibbler-NG.app and a link to the repository.
+# Nibbler-NG.app and a link to the website.
 SYSTEM_DIR="/Applications/Nibbler-NG"
 USER_DIR="$HOME/Applications/Nibbler-NG"
 # Up to 4.1.0, this script put the application straight into ~/Applications.
@@ -183,16 +183,16 @@ ok "Built Nibbler-NG.app!"
 APP_DIR="$WORKDIR/electron"
 APP="$APP_DIR/Nibbler-NG.app"
 
-# The link to the repository, next to the application: a .webloc is a property list whose
+# The link to the website, next to the application: a .webloc is a property list whose
 # only key, URL, the Finder opens in the browser.
-WEBLOC="$APP_DIR/Nibbler-NG on GitHub.webloc"
+WEBLOC="$APP_DIR/Nibbler-NG website.webloc"
 cat >"$WEBLOC" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
 	<key>URL</key>
-	<string>https://github.com/deuza/nibbler-ng</string>
+	<string>https://www.nibbler-ng.net/</string>
 </dict>
 </plist>
 EOF
@@ -208,6 +208,8 @@ if [[ -e "$DEST_APP" ]]; then
 fi
 as_installer mv -f "$APP" "$WEBLOC" "$DEST_DIR/"
 as_installer rm -rf "$DEST_APP.old"
+# Up to 4.5.0, the link opened the repository, under this name: the new one replaces it.
+as_installer rm -f "$DEST_DIR/Nibbler-NG on GitHub.webloc"
 if [[ "$INSTALL_FOR" == 1 ]]; then
 	# An installation for all the users belongs to root, not to the user who ran this
 	# script; -h changes the symbolic links themselves, never the files they point to.

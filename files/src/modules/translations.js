@@ -23,6 +23,7 @@ let translations = {
 	"Français": {
 		"File": "Fichier",
 			"About": "À propos",
+			"Website and manual": "Site web et manuel",
 			"Check for a new version at startup": "Rechercher une nouvelle version au démarrage",
 			"Add to Start menu and desktop": "Ajouter au menu Démarrer et au bureau",
 			"New game": "Nouvelle partie",
@@ -301,6 +302,7 @@ let translations = {
 	"Español": {
 		"File": "Archivo",
 			"About": "Acerca de",
+			"Website and manual": "Sitio web y manual",
 			"Check for a new version at startup": "Buscar nueva versión al iniciar",
 			"Add to Start menu and desktop": "Añadir a Inicio y al escritorio",
 			"New game": "Nueva partida",
@@ -579,6 +581,7 @@ let translations = {
 	"Português": {
 		"File": "Ficheiro",
 			"About": "Sobre",
+			"Website and manual": "Página web e manual",
 			"Check for a new version at startup": "Procurar nova versão ao iniciar",
 			"Add to Start menu and desktop": "Adicionar a Iniciar e ao ambiente de trabalho",
 			"New game": "Novo jogo",
@@ -857,6 +860,7 @@ let translations = {
 	"Deutsch": {
 		"File": "Datei",
 			"About": "Über",
+			"Website and manual": "Website und Handbuch",
 			"Check for a new version at startup": "Beim Start nach neuer Version suchen",
 			"Add to Start menu and desktop": "Zu Startmenü und Desktop hinzufügen",
 			"New game": "Neue Partie",
@@ -1135,6 +1139,7 @@ let translations = {
 	"Norsk": {
 		"File": "Fil",
 			"About": "Om",
+			"Website and manual": "Nettsted og håndbok",
 			"Check for a new version at startup": "Se etter ny versjon ved oppstart",
 			"Add to Start menu and desktop": "Legg til i Start og på skrivebordet",
 			"New game": "Nytt parti",
@@ -1413,6 +1418,7 @@ let translations = {
 	"Polski": {
 		"File": "Plik",
 			"About": "O programie",
+			"Website and manual": "Strona internetowa i podręcznik",
 			"Check for a new version at startup": "Sprawdzaj nową wersję przy starcie",
 			"Add to Start menu and desktop": "Dodaj do menu Start i na pulpit",
 			"New game": "Nowa partia",
@@ -1691,6 +1697,7 @@ let translations = {
 	"Türkçe": {
 		"File": "Dosya",
 			"About": "Hakkında",
+			"Website and manual": "Web sitesi ve kılavuz",
 			"Check for a new version at startup": "Başlangıçta yeni sürüm denetle",
 			"Add to Start menu and desktop": "Başlat'a ve masaüstüne ekle",
 			"New game": "Yeni oyun",
@@ -1969,6 +1976,7 @@ let translations = {
 	"Русский": {
 		"File": "Файл",
 			"About": "О программе",
+			"Website and manual": "Сайт и руководство",
 			"Check for a new version at startup": "Проверять новую версию при запуске",
 			"Add to Start menu and desktop": "Добавить в Пуск и на рабочий стол",
 			"New game": "Новая партия",
@@ -2247,6 +2255,7 @@ let translations = {
 	"Українська": {
 		"File": "Файл",
 			"About": "Про програму",
+			"Website and manual": "Сайт і посібник",
 			"Check for a new version at startup": "Перевіряти нову версію під час запуску",
 			"Add to Start menu and desktop": "Додати до меню Пуск і на робочий стіл",
 			"New game": "Нова гра",
@@ -2525,6 +2534,7 @@ let translations = {
 	"Беларуская": {
 		"File": "Файл",
 			"About": "Пра праграму",
+			"Website and manual": "Сайт і дапаможнік",
 			"Check for a new version at startup": "Правяраць новую версію пры запуску",
 			"Add to Start menu and desktop": "Дадаць у Пуск і на працоўны стол",
 			"New game": "Новая гульня",
@@ -2803,6 +2813,7 @@ let translations = {
 	"繁體中文": {
 		"File": "檔案",
 			"About": "關於",
+			"Website and manual": "網站與使用手冊",
 			"Check for a new version at startup": "啟動時檢查新版本",
 			"Add to Start menu and desktop": "新增至開始功能表與桌面",
 			"New game": "新棋局",
@@ -3081,6 +3092,7 @@ let translations = {
 	"简体中文": {
 		"File": "文件",
 			"About": "关于",
+			"Website and manual": "网站和用户手册",
 			"Check for a new version at startup": "启动时检查新版本",
 			"Add to Start menu and desktop": "添加到开始菜单和桌面",
 			"New game": "新棋局",
@@ -3359,6 +3371,7 @@ let translations = {
 	"हिंदी": {
 		"File": "फ़ाइल",
 			"About": "परिचय",
+			"Website and manual": "वेबसाइट और मैनुअल",
 			"Check for a new version at startup": "स्टार्टअप पर नए संस्करण की जांच करें",
 			"Add to Start menu and desktop": "स्टार्ट मेनू और डेस्कटॉप में जोड़ें",
 			"New game": "नया खेल",
@@ -3637,6 +3650,7 @@ let translations = {
 	"বাংলা": {
 		"File": "ফাইল",
 			"About": "সম্পর্কে",
+			"Website and manual": "ওয়েবসাইট ও ম্যানুয়াল",
 			"Check for a new version at startup": "চালুর সময় নতুন সংস্করণ খুঁজুন",
 			"Add to Start menu and desktop": "স্টার্ট মেনু ও ডেস্কটপে যোগ করুন",
 			"New game": "নতুন খেলা",
@@ -3915,6 +3929,7 @@ let translations = {
 	"فارسی": {
 		"File": "پرونده",
 			"About": "درباره",
+			"Website and manual": "وب‌گاه و راهنما",
 			"Check for a new version at startup": "بررسی نسخه جدید هنگام راه‌اندازی",
 			"Add to Start menu and desktop": "افزودن به منوی شروع و دسکتاپ",
 			"New game": "بازی جدید",
@@ -4193,6 +4208,7 @@ let translations = {
 	"עברית": {
 		"File": "קובץ",
 			"About": "על אודות",
+			"Website and manual": "אתר ומדריך למשתמש",
 			"Check for a new version at startup": "בדוק גרסה חדשה בהפעלה",
 			"Add to Start menu and desktop": "הוסף קיצורי דרך",
 			"New game": "התחל משחק חדש",
@@ -4471,6 +4487,7 @@ let translations = {
 	"العربية": {
 		"File": "ملف",
 			"About": "حول",
+			"Website and manual": "موقع الويب ودليل المستخدم",
 			"Check for a new version at startup": "التحقق من وجود إصدار جديد عند البدء",
 			"Add to Start menu and desktop": "إضافة إلى قائمة ابدأ وسطح المكتب",
 			"New game": "لعبة جديدة",

@@ -807,6 +807,12 @@ function menu_build() {
 					}
 				},
 				{
+					label: translate.t("Website and manual"),
+					click: () => {								// Fork: the website is in English and in French.
+						electron.shell.openExternal(config.language === "Français" ? "https://www.nibbler-ng.net/fr/" : "https://www.nibbler-ng.net/");
+					}
+				},
+				{
 					label: translate.t("Check for a new version at startup"),
 					type: "checkbox",
 					checked: config.check_new_version,

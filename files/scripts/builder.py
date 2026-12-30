@@ -15,11 +15,11 @@ zips = {
 # Create a folder at scripts/electron_zipped and place the Electron asset in it
 # Run python3 builder.py
 
-# The link to the repository, next to the executable of the Windows build only, as install_mac.sh puts one next to the
+# The link to the website, next to the executable of the Windows build only, as install_mac.sh puts one next to the
 # application on macOS: an Internet Shortcut, a text file in the format of an .ini file, with the line endings of Windows.
 # Nibbler-NG writes the same file, under the same name, in its folder of the Start menu (src/modules/windows_shortcuts.js).
-repository_link = "Nibbler-NG on GitHub.url"
-repository_link_text = "[InternetShortcut]\r\nURL=https://github.com/deuza/nibbler-ng\r\n"
+website_link = "Nibbler-NG website.url"
+website_link_text = "[InternetShortcut]\r\nURL=https://www.nibbler-ng.net/\r\n"
 
 # The licence of Nibbler-NG and its documentation, copied from the root of the repository next to the
 # executable: the GPL asks that a copy of the licence comes with the program, and the documentation says
@@ -91,7 +91,7 @@ for key, value in zips.items():
 	# so that the documentation of an archive shows its images offline. release.sh checks them too.
 	shutil.copytree("misc/screenshots", os.path.join(build_dir, "files", "misc", "screenshots"))
 
-	# the link to the repository, Windows only, written byte for byte (newline="" keeps the \r\n as they are)
+	# the link to the website, Windows only, written byte for byte (newline="" keeps the \r\n as they are)
 	if key == "windows":
-		with open(os.path.join(build_dir, repository_link), "w", encoding="ascii", newline="") as f:
-			f.write(repository_link_text)
+		with open(os.path.join(build_dir, website_link), "w", encoding="ascii", newline="") as f:
+			f.write(website_link_text)
