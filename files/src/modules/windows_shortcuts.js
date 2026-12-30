@@ -2,7 +2,7 @@
 
 // Fork: the shortcuts of Nibbler-NG on Windows, made when the user asks for them, by the box of the start (see
 // show_shortcuts_box() in 95_hub.js) or by File > Add to Start menu and desktop: Nibbler-NG on the desktop, and in
-// the Start menu a folder Nibbler-NG that holds Nibbler-NG and a link to the repository. They are those of the account that
+// the Start menu a folder Nibbler-NG that holds Nibbler-NG and a link to the website. They are those of the account that
 // runs Nibbler-NG, in its own folders: no rights are needed. A Windows archive is extracted anywhere, in a folder named
 // after its version, so the shortcuts open one copy only: at startup, main.js offers to point them to the copy that runs.
 // electron.shell.writeShortcutLink() and readShortcutLink() exist on Windows only. For the main process only.
@@ -14,11 +14,11 @@ const path = require("path");
 const shortcut_name = "Nibbler-NG.lnk";
 const folder_name = "Nibbler-NG";
 
-// The link to the repository, an Internet Shortcut: a text file in the format of an .ini file, with the line endings of
+// The link to the website, an Internet Shortcut: a text file in the format of an .ini file, with the line endings of
 // Windows. builder.py puts the same file, under the same name, next to the executable in the Windows archive.
 
-const link_name = "Nibbler-NG on GitHub.url";
-const link_text = "[InternetShortcut]\r\nURL=https://github.com/deuza/nibbler-ng\r\n";
+const link_name = "Nibbler-NG website.url";
+const link_text = "[InternetShortcut]\r\nURL=https://www.nibbler-ng.net/\r\n";
 
 // The tooltip of the shortcuts, the comment of the menu entry that install.sh makes on Linux (files/res/linux).
 
@@ -176,7 +176,7 @@ exports.other_copy = function(exe) {
 
 exports.make = function(exe, existing_only) {
 
-	// Writes the two shortcuts, which open exe, and the link to the repository. With existing_only, only rewrites the shortcuts
+	// Writes the two shortcuts, which open exe, and the link to the website. With existing_only, only rewrites the shortcuts
 	// that exist, so that they open exe (see other_copy()): one that the user deleted stays deleted, and so does the link.
 	// In both cases, an icon of Nibbler-NG pinned to the taskbar opens exe too. Returns the files that could not be written,
 	// none if all went well.
@@ -223,10 +223,15 @@ exports.make = function(exe, existing_only) {
 		}
 	}
 
-	if (!existing_only) {
+	// Up to 4.5.0, the link opened the repository, under this name: the new one replaces it.
+
+	let old_link = path.join(p.folder, "Nibbler-NG on GitHub.url");
+
+	if (!existing_only || fs.existsSync(old_link)) {
 		try {
 			fs.mkdirSync(p.folder, {recursive: true});
 			fs.writeFileSync(p.link, link_text);
+			fs.rmSync(old_link, {force: true});
 		} catch (err) {
 			failed.push(p.link);
 		}

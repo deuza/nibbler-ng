@@ -6364,7 +6364,7 @@ let hub_props = {
 
 		if (!other) {
 			divs.push(`<div class="infoline">Add Nibbler-NG to the Start menu and to the desktop?<br>` +
-					  `The Start menu gets a folder Nibbler-NG, with Nibbler-NG and a link to its page on GitHub.<br>` +
+					  `The Start menu gets a folder Nibbler-NG, with Nibbler-NG and a link to its website.<br>` +
 					  `The shortcuts open this copy of Nibbler-NG:<br>` +
 					  `<span class="gray">    ${SafeStringHTML(exe)}</span></div>`);
 			if (others > 0) {
