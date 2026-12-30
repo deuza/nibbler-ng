@@ -46,6 +46,9 @@ parts = [
 				"what-nibbler-ng-can-do",
 				"tips",
 			]),
+			({"en": "set-up-a-position", "fr": "creer-une-position"}, None, [
+				"set-up-a-position",
+			]),
 			({"en": "play-against-an-engine", "fr": "jouer-contre-un-moteur"}, None, [
 				"play-against-an-engine",
 			]),
@@ -151,7 +154,8 @@ parts = [
 				"opening-explorer",
 				"error-messages",
 			]),
-			({"en": "playing-in-detail", "fr": "jouer-en-detail"}, {"en": "Games, puzzles and AI in detail", "fr": "Parties, problèmes et IA en détail"}, [
+			({"en": "playing-in-detail", "fr": "jouer-en-detail"}, {"en": "Positions, games, puzzles and AI in detail", "fr": "Positions, parties, problèmes et IA en détail"}, [
+				"set-up-a-position",
 				"play-against-an-engine",
 				"mate-puzzles",
 				"ai-game-analysis",

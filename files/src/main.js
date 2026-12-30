@@ -849,6 +849,13 @@ function menu_build() {
 					}
 				},
 				{
+					label: translate.t("Set up a position..."),
+					accelerator: "CommandOrControl+B",
+					click: () => {
+						win.webContents.send("call", "show_position_editor");
+					}
+				},
+				{
 					type: "separator"
 				},
 				{

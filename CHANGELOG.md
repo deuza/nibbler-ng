@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- File > Set up a position... (Ctrl/Cmd+B) opens a box with its own board and a palette of the twelve pieces, to build the position of your choice. You click or drag the pieces, choose the side to move, the castling rights and the en passant square, or paste a FEN. The box refuses the positions that make Stockfish 19 quit, such as one with nine white pawns, and says what to change. Your game does not change until you click Use this position. The entry is translated in the 17 languages other than English (in French: Fichier > Créer une position...). README: new section "Set up a position", with a screenshot (in French: "Créer une position"). TECHNICAL: new section of the same name.
+
 - File > Website and manual opens [www.nibbler-ng.net](https://www.nibbler-ng.net) in your browser, on the three systems, with the manual one click away. The site opens in French if the menus are in French, in English otherwise. The entry is translated in the 17 languages other than English (in French: Fichier > Site web et manuel). README: point "Website and manual" of "What Nibbler-NG can do" (in French: "Site web et manuel", "Ce que Nibbler-NG sait faire"). TECHNICAL: "What leaves your machine" ("Ce qui sort de votre machine").
 
 ### Changed
+
+- When an engine quits and says why, the message now gives its reason, such as `The engine has quit unexpectedly: Unsupported position. WHITE has more than 8 pawns.` Stockfish 19 does so for a position that it refuses, which you can still type under the board. Until now, the message did not say why. ENGINES: "An engine that quits" (in French: "Un moteur qui s'arrête"). TECHNICAL: "Set up a position", point "The FEN under the board" (in French: "Créer une position", point "La FEN sous l'échiquier").
 
 - The link that comes with Nibbler-NG now opens its website, and is named `Nibbler-NG website`. It was named `Nibbler-NG on GitHub`, and opened the page of the repository, which the website links to at the top of its pages. On Windows, this link is next to `nibbler-ng.exe` in the archive, and in the folder `Nibbler-NG` of the Start menu. On macOS, `install_mac.sh` puts it next to the application. The new link takes the place of the former one on macOS when you install this version, and in the Start menu of Windows when you add the shortcuts again, or when you make them open this version, as Nibbler-NG offers when it starts. The check for a new version and the downloads still use GitHub. README: "Installation" and "First steps". TECHNICAL: "Installation scripts", "Shortcuts on Windows" and "For the maintainer of a fork".
 

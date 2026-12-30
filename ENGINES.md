@@ -258,7 +258,7 @@ Lc0 also reads a file named `lc0.config`, placed in the same folder as its execu
 
 **Lc0 and memory.** Lc0 can run out of memory if a search goes on for too long. Set a node limit in Engine > Limit - normal, for instance 10,000,000.
 
-**An engine that quits.** If the engine quits without being asked to (a crash, its process killed), Nibbler-NG halts the analysis and says so once: `The engine has quit unexpectedly.` Engine > Restart engine starts it again.
+**An engine that quits.** If the engine quits without being asked to (a crash, its process killed), Nibbler-NG halts the analysis and says so once: `The engine has quit unexpectedly.` If the engine says why, as Stockfish does for a position that it refuses, the message gives its reason. Engine > Restart engine starts it again.
 
 ## To download yourself
 
