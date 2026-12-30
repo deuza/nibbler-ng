@@ -38,9 +38,10 @@ function NewHub() {
 	hub.leela_lock_node = null;							// Non-null only when in "analysis_locked" mode.
 	hub.eval_bar_key = null;							// What the eval bar shows. Used to skip redraws.
 	hub.lichess_busy = false;							// True while a Lichess command waits for Lichess.
-	hub.lichess_ban_time = null;						// When Lichess last answered 429 to a Lichess command.
+	hub.lichess_ban_time = null;						// When Lichess last answered 429, to a Lichess command or to an explorer. See lichess_pause().
 	hub.lichess_games_type = null;						// Type of games for which the Lichess count box is shown.
 	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart. Or of the last mate puzzle.
+	hub.looker_hold = false;							// Fork: whether without_looker() is running.
 	hub.play_box_return = false;						// Fork: whether the box of Play > Play against an engine... comes back after the node limit box that shows.
 	hub.play_box_maia = false;							// Fork: whether that box is for Maia, which an engine of the Lc0 family plays, and not for the engine itself.
 	hub.play_engine_choices = [];						// Fork: the other engines listed in that box, made by draw_play_box().
@@ -48,7 +49,7 @@ function NewHub() {
 	hub.play_strength_sent = null;						// Fork: what the engine was last sent of it: {engine, kind, value}.
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
 	hub.play_game_answer_time = 0;						// Fork: when its question was last answered (performance.now()), see the wheel in 99_start.js.
-	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(), for Play > Resign.
+	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(). See maybe_send_ack_play_game().
 	hub.ai_play_record = null;							// Fork: the last game of that box, for Play > AI game analysis...: {root, colour, opponent, strength}.
 	hub.ai_box = null;									// Fork: the choices of the box of Play > AI game analysis..., while it shows.
 	hub.ai_answers = null;								// Fork: what that box was last answered, for the prompt.
@@ -58,7 +59,11 @@ function NewHub() {
 
 	hub.looker.add_to_queue(hub.tree.node);				// Maybe make initial call to the online API...
 	Object.assign(hub, hub_props);
-	hub.looker.held = () => hub.lichess_daily_solving();	// Fork: no online API while solving the puzzle of the day.
+
+	// Fork: no online API while solving a puzzle, nor during a game against an engine, which hides its answers.
+
+	hub.looker.held = () => hub.looker_hold || hub.play_game_running() || hub.lichess_daily_solving();
+	hub.looker.paused = () => hub.lichess_pause() !== null;
 	return hub;
 }
 
@@ -1855,7 +1860,7 @@ let hub_props = {
 		}
 
 		this.hide_fullbox();
-		this.new_game();								// Which forgets the strength of the game before (see position_changed()).
+		this.without_looker(() => this.new_game());		// Which forgets the strength of the game before (see position_changed()).
 
 		if (config.flip !== (colour === "b")) {
 			this.toggle_flip();							// The user sits behind the pieces of the colour chosen.
@@ -1931,8 +1936,8 @@ let hub_props = {
 		// Whether a game that the box started is being played at that node: the engine plays one colour (Play > Play this
 		// colour resumes the game after a halt, as it does its strength), and the game is not over there. Meanwhile nothing on
 		// screen tells what the engine thinks: no arrow, no line in the infobox, no evaluation in the bar or the graph (see
-		// draw()). A setting of the engine does not end the game (see set_uci_option()), and what does asks first (see
-		// play_game_leave_ok()).
+		// draw()). Nor is the online API asked about the positions of the game (see NewHub()). A setting of the engine does
+		// not end the game (see set_uci_option()), and what does asks first (see play_game_leave_ok()).
 
 		return this.play_game &&
 			   (config.behaviour === "play_white" || config.behaviour === "play_black") &&
@@ -2073,13 +2078,17 @@ let hub_props = {
 	maybe_send_ack_play_game: function() {
 
 		// Called by spin(): tells the main process whether a game of the box is being played, when that changes, which
-		// enables Play > Resign or not. A game is played as long as play_game_running() says so, which depends on the
-		// behaviour, the position and the game, so it is checked here rather than at each of their changes.
+		// enables Play > Resign or not, and makes closing the window ask first or not. A game is played as long as
+		// play_game_running() says so, which depends on the behaviour, the position and the game, so it is checked here
+		// rather than at each of their changes.
 
 		let running = this.play_game_running();
 
 		if (running !== this.play_game_acked) {
 			ipcRenderer.send("ack_play_game", running);
+			if (this.play_game_acked) {
+				this.looker.add_to_queue(this.tree.node);		// The game has just ended: held back until now.
+			}
 			this.play_game_acked = running;
 		}
 	},
@@ -2638,10 +2647,18 @@ let hub_props = {
 		// position. The last name given is that of the opening. Not asked for a game whose tags name its opening already
 		// (Lichess writes it in the PGN of its games). If a request fails, the last name given until then is kept, with the
 		// error, which the final box tells: the name may be less precise than the one a later position would have given.
+		// That box also tells why nothing could be asked at all, as after a 429 (see lichess_refusal()).
 
 		this.ai_opening = null;
 
-		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?") || this.lichess_refusal() !== null) {
+		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?")) {
+			return;
+		}
+
+		let refusal = this.lichess_refusal();
+
+		if (refusal) {
+			this.ai_opening = {root, promise: Promise.resolve({error: refusal})};
 			return;
 		}
 
@@ -3702,6 +3719,12 @@ let hub_props = {
 
 	lichess_fetch: function(url, accept, send_token) {	// Returns a promise for the text of the response.
 
+		let pause = this.lichess_pause();			// Fork: a command may send several requests, and an explorer get a 429 between two.
+
+		if (pause) {
+			return Promise.reject(new Error(pause));
+		}
+
 		// The API token is sent only by the requests that need it, so that a token which Lichess rejects can't break the others.
 		// No User-Agent header here: lichess.org doesn't allow that header in a CORS preflight, and Chromium doesn't let a page
 		// set it anyway. The default user agent of Electron already names Nibbler and its version.
@@ -3733,7 +3756,7 @@ let hub_props = {
 				throw new Error("Lichess says: not found.");
 			}
 			if (response.status === 429) {
-				this.lichess_ban_time = performance.now();					// See lichess_refusal().
+				this.lichess_ban_time = performance.now();					// See lichess_pause().
 				throw new Error("Lichess says: too many requests. Please wait a minute.");
 			}
 			if (!response.ok) {												// ok means status in range 200-299
@@ -3745,11 +3768,19 @@ let hub_props = {
 
 	lichess_refusal: function() {					// Why a Lichess command can't start now, or null if it can.
 
-		// Lichess asks for one request at a time, and for a pause of a minute after it answers 429.
+		// Lichess asks for one request at a time, and for a pause after it answers 429.
 
 		if (this.lichess_busy) {
 			return "Nibbler-NG is already waiting for Lichess. Please wait.";
 		}
+
+		return this.lichess_pause();
+	},
+
+	lichess_pause: function() {						// Fork: the message to show while Lichess must be left alone, or null.
+
+		// For a minute after a 429, which Lichess says is enough in most cases, nothing more is sent to it, whatever got that
+		// answer: a command, the AI game analysis or an explorer (see query_api() in 75_looker.js).
 
 		if (this.lichess_ban_time !== null) {
 			let seconds = Math.ceil((60000 - (performance.now() - this.lichess_ban_time)) / 1000);
@@ -3884,7 +3915,7 @@ let hub_props = {
 			pgndata.show_dates = false;
 			pgndata.show_events = true;
 
-			if (this.load_pgn_object(pgndata.getrecord(0))) {
+			if (this.without_looker(() => this.load_pgn_object(pgndata.getrecord(0)))) {
 				this.pgndata = pgndata;
 				this.pgn_choices_start = 0;
 				let end = this.tree.root.get_end();				// The game ends at the position of the puzzle.
@@ -4106,7 +4137,7 @@ let hub_props = {
 		pgndata.show_dates = false;
 		pgndata.show_events = true;
 
-		if (this.load_pgn_object(pgndata.getrecord(0))) {
+		if (this.without_looker(() => this.load_pgn_object(pgndata.getrecord(0)))) {
 			this.pgndata = pgndata;
 			this.pgn_choices_start = 0;
 			let end = this.tree.root.get_end();				// After the move of the opponent.
@@ -4471,7 +4502,7 @@ let hub_props = {
 				return;
 			}
 			if (response.status === 429) {
-				this.lichess_ban_time = performance.now();				// See lichess_refusal().
+				this.lichess_ban_time = performance.now();				// See lichess_pause().
 				throw new Error("Lichess says: too many requests. Please wait a minute. The token was kept.");
 			}
 			if (!response.ok) {
@@ -5195,6 +5226,10 @@ let hub_props = {
 
 		if (value) {
 			this.looker.add_to_queue(this.tree.node);
+			let pause = this.lichess_pause();
+			if (pause) {
+				this.set_special_message(pause, "yellow", 5000);		// Fork: why the explorer has nothing to show.
+			}
 		}
 
 		this.explorer_objects_cache = null;
@@ -5203,6 +5238,20 @@ let hub_props = {
 	toggle_looker_api: function(value) {		// Fork: for Lichess > Results (masters) and (players). A click on the one in use stops it.
 		this.set_looker_api(config.looker_api === value ? null : value);
 		ipcRenderer.send("ack_looker_api", config.looker_api);
+	},
+
+	without_looker: function(fn) {				// Fork: returns fn(), with nothing asked of the online API meanwhile (see NewHub()).
+
+		// For what opens a puzzle or a game against an engine: the online API waits for its end, but only once it is set up,
+		// just after its first position has been shown, which would thus be asked about.
+
+		this.looker_hold = true;
+
+		try {
+			return fn();
+		} finally {
+			this.looker_hold = false;
+		}
 	},
 
 	invert_searchmoves: function() {

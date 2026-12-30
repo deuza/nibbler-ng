@@ -16,10 +16,11 @@ function NewLooker() {
 	looker.running = null;
 	looker.pending = null;
 	looker.all_dbs = Object.create(null);
-	looker.bans = Object.create(null);			// db --> time of last rate-limit
+	looker.bans = Object.create(null);			// db --> time of last ban. Fork: after 3 failures in a row only, see failed().
 	looker.refused_token = null;				// Fork: the API token that Lichess last refused, "" for none sent. See query_api().
 	looker.failures = 0;						// Fork: how many requests have failed in a row. See failed().
 	looker.held = () => false;					// Fork: replaced by NewHub(). While true, nothing is asked nor looked up.
+	looker.paused = () => false;				// Fork: replaced by NewHub(). While true, nothing is asked: Lichess has answered 429.
 	Object.assign(looker, looker_props);
 	return looker;
 }
@@ -175,8 +176,8 @@ let looker_props = {
 
 		// Fork: called when a request fails for a reason that query_api() does not deal with itself, as it does a 429 or a
 		// 401: Lichess out of reach, or any other HTTP error. Such a request leaves no entry, so that each position asks
-		// again, one request a position, for nothing. After 3 of them in a row, nothing is asked for a minute, as after
-		// a 429.
+		// again, one request a position, for nothing. After 3 of them in a row, nothing more is asked of that explorer for
+		// a minute.
 
 		this.failures++;
 
@@ -189,6 +190,10 @@ let looker_props = {
 
 	query_api(query) {		// Returns a promise, which is solely used by the caller to attach some cleanup catch/finally()
 
+		if (this.held()) {														// Fork: see NewLooker(). This one was waiting behind another.
+			return Promise.resolve();											// Consider this case a satisfactory result.
+		}
+
 		if (this.lookup(query.db_name, query.board)) {							// We already have a result for this board.
 			return Promise.resolve();											// Consider this case a satisfactory result.
 		}
@@ -197,6 +202,10 @@ let looker_props = {
 			if (performance.now() - this.bans[query.db_name] < 60000) {			// No requests within 1 minute of the ban.
 				return Promise.resolve();										// Consider this case a satisfactory result.
 			}
+		}
+
+		if (this.paused()) {													// Fork: see hub.lichess_pause().
+			return Promise.resolve();											// Consider this case a satisfactory result.
 		}
 
 		// Fork: when Lichess refuses the API token, or the lack of one (401), it would refuse it for every position: one
@@ -235,7 +244,7 @@ let looker_props = {
 			throw error;
 		}).then(response => {
 			if (response.status === 429) {										// rate limit hit
-				this.set_ban(query.db_name);
+				hub.lichess_ban_time = performance.now();						// Fork: for all that asks Lichess, see hub.lichess_pause().
 				hub.set_special_message("429 Too Many Requests", "red", 5000);	// relies on hub being in script/global scope, which it is
 				throw new Error("rate limited");
 			}

@@ -654,7 +654,11 @@ function AiAnalysisPrompt(o) {
 		source = "played in Nibbler-NG against an engine, without a clock.";
 		clock = "The game was played without a clock: say nothing about time.";
 	} else {
-		source = "loaded into Nibbler-NG (from a PGN file, the clipboard or Lichess).";
+		// The Site of a game begun in Nibbler-NG names it, even once saved and opened again (see NewRoot() in 51_node.js): a
+		// game of Play > Play this colour, a self-play, or moves entered by hand.
+		let begun_here = typeof tags.Site === "string" && tags.Site.startsWith(`${package_json.productName} `);
+		source = begun_here ? "begun in Nibbler-NG, its moves played or entered on its board." :
+							  "loaded into Nibbler-NG (from a PGN file, the clipboard or Lichess).";
 		let tc = UnsafeStringHTML(tags.TimeControl);
 		if (tc && tc !== "?" && tc !== "-") {
 			clock = `The time control was ${tc}, but the clock times of the moves are not given: do not guess them.`;
