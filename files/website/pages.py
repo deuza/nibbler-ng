@@ -188,7 +188,7 @@ parts = [
 				"5-the-build",
 				"6-the-comparison",
 			]),
-			({"en": "running-from-the-sources", "fr": "lancer-depuis-les-sources"}, {"en": "Running from the sources, testing a change", "fr": "Lancer depuis les sources, essayer une modification"}, [
+			({"en": "running-from-the-sources", "fr": "lancer-depuis-les-sources"}, {"en": "Running from the sources and testing a change", "fr": "Lancer depuis les sources et essayer une modification"}, [
 				"running-from-the-sources",
 				"testing-a-change",
 			]),
@@ -306,7 +306,7 @@ words = {
 		"link_here": "Link to this section",
 		"full_size": "Open this picture at full size",
 		"origin": "This page is taken from {}, in the Nibbler-NG repository.",
-		"origin_menus": "This page is generated from the sources of Nibbler-NG.",
+		"origin_menus": "This page is generated from the source code of Nibbler-NG.",
 		"menus_intro": "All the menus of Nibbler-NG, entry by entry. Ctrl/Cmd stands for the Ctrl key on Windows and Linux, and for the Cmd key on macOS.",
 		"shortcuts": "Keyboard shortcuts",
 		"shortcut": "Shortcut",

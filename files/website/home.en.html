@@ -7,7 +7,7 @@
 <p class="actions"><a class="button" href="#download">Download version {{version}}</a> <a class="button second" href="{{manual}}">Read the manual</a></p>
 <p class="small">Free software for Windows, Linux and macOS</p>
 </div>
-<div class="portrait"><img src="{{root}}nibbler.svg" width="640" height="640" alt="The icon of Nibbler-NG: a Bengal cat that nibbles a pawn held between its paws"></div>
+<div class="portrait"><img src="{{root}}nibbler.svg" width="640" height="640" alt="The icon of Nibbler-NG: a Bengal cat nibbling a pawn held between its paws"></div>
 </div>
 <!-- main -->
 <main>
@@ -15,7 +15,7 @@
 <section class="live">
 <div>
 <h2>The whole analysis at a glance</h2>
-<p>The best moves are drawn as arrows on the board. The panel on the right gives their evaluations and the lines the engine expects, the evaluation bar shows who is better, and the graph traces the whole game.</p>
+<p>The best moves are drawn as arrows on the board. The panel on the right gives their evaluations and the lines the engine expects. The evaluation bar shows who is better, and the graph follows the whole game.</p>
 <p><a href="{{page what-it-can-do}}">What Nibbler-NG can do</a></p>
 </div>
 {{screenshot analysis}}
@@ -35,7 +35,7 @@
 <section class="strengths">
 <div>
 <h2>Opponents from {{elo_low}} to {{elo_high}} Elo</h2>
-<p>Stockfish is included on Windows and Linux. The Maia networks, trained on games between Lichess players, are included on all three systems and run on Lc0. The other engines are optional: you install them from the menus, on Windows and Linux. Each has its own scale: its Elo is only a rough guide.</p>
+<p>Stockfish is included on Windows and Linux. The Maia networks, trained on games between Lichess players, are included on all three systems, but need Lc0. The other engines are optional: you install them from the menus, on Windows and Linux. Each engine has its own scale: its Elo is only a rough guide.</p>
 <p><a href="{{page engines-at-a-glance}}">The engines, system by system</a></p>
 </div>
 {{elo}}
@@ -45,7 +45,7 @@
 <section>
 <div>
 <h2>Nearly two million mates to find</h2>
-<p>These puzzles come from <a href="https://lichess.org/">Lichess</a> and range from mate in 1 to mate in 5 or more. Choose your level, or let the mystery level surprise you. You install them from the menus, and no engine gives the answer away.</p>
+<p>These puzzles come from <a href="https://lichess.org/">Lichess</a> and range from mate in 1 to mate in 5 or more. Choose your level, or let the mystery level surprise you. You install the puzzles from the menus, and no engine gives the answer away.</p>
 <p><a href="{{page mate-puzzles}}">Mate puzzles</a></p>
 </div>
 {{screenshot mate-puzzle}}
@@ -53,7 +53,7 @@
 <section>
 <div>
 <h2>Lichess in one menu</h2>
-<p>See your games, studies and puzzles in a list, with a personal token created on Lichess. The puzzle of the day needs no token. For each move, the opening explorer gives the results of master games, or of games by all players.</p>
+<p>See your games, studies and puzzles in a list, with a personal token that you create on Lichess. The puzzle of the day needs none. For each move, the opening explorer gives the results of master games, or of games by all players.</p>
 <p><a href="{{page lichess}}">Lichess</a></p>
 </div>
 {{screenshot online-api}}
@@ -69,7 +69,7 @@
 <section>
 <div>
 <h2>Your pieces, your board</h2>
-<p>Nibbler-NG includes 16 piece sets and 24 boards from Lichess, and one click is enough to change them. You can also use your own pieces and your own board image.</p>
+<p>Nibbler-NG includes 16 piece sets and 24 boards from Lichess, and you switch between them with one click. You can also use your own pieces and your own board image.</p>
 <p><a href="{{page pieces-and-boards}}">Pieces and boards</a></p>
 </div>
 {{screenshot menu-pieces}}
@@ -77,9 +77,9 @@
 </div>
 
 <section class="also">
-<h2>And also</h2>
+<h2>And more</h2>
 <ul>
-<li><a href="{{page ai-game-analysis}}">AI game analysis</a>: Nibbler-NG prepares a prompt with your game and the engine's evaluation of each move. You then paste it into the AI of your choice: Nibbler-NG itself sends nothing.</li>
+<li><a href="{{page ai-game-analysis}}">AI game analysis</a>: Nibbler-NG prepares a prompt with your game and the engine's evaluation of each move. You then paste it into the AI of your choice: Nibbler-NG itself sends nothing to any AI.</li>
 <li><a href="{{page options}}">Evaluations saved in the PGN</a>, in the format Lichess uses, and read back when you open the file.</li>
 <li><a href="{{page setting-up-an-engine}}">All UCI engines</a>, each with its own settings, and Syzygy tablebases.</li>
 <li><a href="{{page what-it-can-do}}">Menus in 18 languages</a>, variations of any depth, Chess960.</li>
@@ -100,13 +100,13 @@
 <h3>Linux</h3>
 <p>For x64 processors. Stockfish is included.</p>
 <p><a class="button" href="{{repository}}/releases/download/v{{version}}/nibbler-ng-{{version}}-linux.tar.gz">nibbler-ng-{{version}}-linux.tar.gz</a></p>
-<p>Extract the archive and run <code>nibbler-ng</code>, or let the script install everything, menu entry included:</p>
+<p>Extract the archive and run <code>nibbler-ng</code>, or let this script install everything, menu entry included:</p>
 <pre tabindex="0"><code>curl -fLO {{repository}}/releases/latest/download/install.sh
 bash install.sh</code></pre>
 </section>
 <section>
 <h3>macOS</h3>
-<p>macOS 13 (Ventura) or later. The script builds the application on your Mac, from its sources:</p>
+<p>macOS 13 (Ventura) or later. This script builds the application on your Mac, from its sources:</p>
 <pre tabindex="0"><code>curl -fLO {{repository}}/releases/latest/download/install_mac.sh
 bash install_mac.sh</code></pre>
 <p>Install the engines with Homebrew:</p>
@@ -141,14 +141,14 @@ bash install_mac.sh</code></pre>
 </section>
 </div>
 <div class="check">
-<p>The steps are detailed in <a href="{{page installation}}">Installation</a>. The checksums of each release are signed with DeuZa's OpenPGP key, and you can rebuild identical archives from the sources: see <a href="{{page verifying-a-release}}">Verifying a release</a>.</p>
+<p>The steps are detailed in <a href="{{page installation}}">Installation</a>. The checksums of each release are signed with DeuZa's OpenPGP key: see <a href="{{page verifying-a-release}}">Verifying a release</a>. You can also rebuild identical archives from the sources.</p>
 <p><code>{{fingerprint}}</code></p>
 </div>
 </section>
 
 <section class="book">
 <h2>The manual</h2>
-<p>From the first launch to the finest settings, with screenshots throughout.</p>
+<p>From the first launch to the advanced settings, with screenshots throughout.</p>
 {{parts}}
 </section>
 
