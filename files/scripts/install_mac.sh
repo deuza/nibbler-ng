@@ -177,6 +177,11 @@ if [[ -f "$ICON" ]]; then
 	/usr/libexec/PlistBuddy -c "Set :CFBundleIconFile nibbler.icns" "$PLIST"
 fi
 
+# Everything in the archive of Electron is dated 1 January 1980, Electron.app included. macOS reads
+# an application again only if its date is later than the one on record: with that date, Nibbler-NG
+# would keep the icon of the version that it replaces.
+touch "$APP"
+
 mv "$APP" "$WORKDIR/electron/Nibbler-NG.app"
 ok "Built Nibbler-NG.app!"
 
