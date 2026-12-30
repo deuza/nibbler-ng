@@ -4776,7 +4776,7 @@ function checker() {
 	}
 }
 
-if (process.defaultApp) {		// Fork: only from the sources (electron .), as the entries of the fork are translated into French only
+if (process.defaultApp) {		// Fork: only from the sources (electron .), for whoever adds an entry to the menus
 	checker();
 }
 

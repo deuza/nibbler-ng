@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - README, ENGINES and TECHNICAL, in English and in French: about sixty details that were wrong or incomplete are corrected. The main ones: until you click Dev > Permanently enable save, File > Save this game... saves nothing and only shows a warning. During a game against an engine, loading a puzzle or a Lichess game asks for confirmation. A right-click in Engine > Choose known engine... does not remove the settings of the engine in use. The opening book loaded again at startup is the one in use when Nibbler-NG was closed. With a Lichess API token, AI game analysis asks Lichess for the name of the opening even if the engine does not evaluate the game first. On Linux, Stockfish is included, and a script builds Lc0.
 
+- README, ENGINES and TECHNICAL, in English and in French, checked once more against the code: about fifty more details corrected. The main ones: on Linux and macOS, only your account can open the settings folder that Nibbler-NG creates, which protects your Lichess API token. Closing Nibbler-NG during a game against an engine asks nothing: save the game first. An explorer ticked in the Lichess menu is asked about the positions of such a game too. On Windows, Lc0 and Arasan need a processor with the POPCNT instruction, which only old ones lack. To keep your settings, copy the folder `scripts` too. When you load your studies, the chapters in a variant that Nibbler-NG cannot play are left out.
+
 ## [4.4.0] - 2026-12-20
 
 ### Added

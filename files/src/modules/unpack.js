@@ -1,12 +1,13 @@
 "use strict";
 
-// Fork: unpacks the archive of extra engines (see extra_engines.js) with what Node has, zlib, and nothing else.
+// Fork: unpacks the archive of extra engines (see extra_engines.js) and the package of mate puzzles (see mate_puzzles.js)
+// with what Node has, zlib, and nothing else.
 //
-// Two formats, the ones scripts/release.sh writes: a tar.gz for Linux (GNU tar) and a zip for Windows (Info-ZIP, stored
-// or deflated files, no zip64). An archive holds one top folder, and what is inside that folder goes into the folder
-// given, which the caller has just made. Only regular files and directories are accepted: a link, a device, a name that
-// leaves the top folder, a file that comes twice or an entry in a format not listed here stops the unpacking with an
-// error, and the caller throws away what was unpacked.
+// Two formats, the ones scripts/release.sh writes: a tar.gz for the engines of Linux and for the puzzles (GNU tar) and a
+// zip for the engines of Windows (Info-ZIP, stored or deflated files, no zip64). An archive holds one top folder, and
+// what is inside that folder goes into the folder given, made if it does not exist. Only regular files and directories
+// are accepted: a link, a device, a name that leaves the top folder, a file that comes twice or an entry in a format not
+// listed here stops the unpacking with an error, and the caller throws away what was unpacked.
 //
 // Both functions return a promise of the number of files written. "tick", if given, is called with that number after
 // each file, and may throw to stop the unpacking (see the cancel of extra_engines.js).

@@ -46,7 +46,7 @@ Lc0 itself has no Elo setting: it plays at full strength. An Elo is a rough guid
 
 ## Engines included
 
-The Windows and Linux archives come with engines, so that Nibbler-NG can analyse as soon as it starts. These engines are the official builds, unchanged, chosen to run on any x64 processor, without a graphics card.
+The Windows and Linux archives come with engines, so that Nibbler-NG can analyse as soon as it starts. These engines are the official builds, unchanged, chosen to run on almost any x64 processor, without a graphics card.
 
 | Archive | Engines | In the `engines` folder |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 | Linux | [Stockfish](https://stockfishchess.org/) 19 | `stockfish` |
 
 * **First launch.** As long as you have not chosen an engine, Nibbler-NG starts the first engine in the table above that can run: Lc0 on Windows, Stockfish on Linux. It then asks for the node limit of each engine that can run, one box per engine, beginning with the one it has started (see [Safe defaults](README.md#safe-defaults) in the README). After that, to switch to another engine, choose it in Engine > Choose known engine..., where each engine is listed with its name and its folder. An engine you have chosen is never replaced.
-* **The boxes of the first launch.** When the box of an engine appears, Nibbler-NG adds that engine to the `engines.json` of the settings folder, and each value you click is saved there at once. Each box gives the folder, the file and the name of its engine (`Stockfish 19, bundled with Nibbler-NG`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), its engine keeps a limit of 1 node, and the next boxes wait until you choose their engines for the first time.
+* **The boxes of the first launch.** When the box of an engine appears, Nibbler-NG adds that engine to the `engines.json` of the settings folder, and each value you click is saved there at once. Each box gives the folder, the file and the name of its engine (`Stockfish 19, bundled with Nibbler-NG`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), its engine keeps a limit of 1 node, the next boxes wait until you first choose their engines, and the opening book is not offered.
 * **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler-NG starts Stockfish instead and says which files are missing. Download the Redistributable from the Microsoft [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), or use the permanent link to the latest x64 version: <https://aka.ms/vc14/vc_redist.x64.exe>. Once it is installed, choose Lc0 in Engine > Choose known engine... A Redistributable that is already installed may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
 * **Stockfish on Linux** needs glibc 2.35 or later (`ldd --version` shows yours).
 * **Lc0 on Linux.** The Linux archive does not include Lc0: build it on your computer with `install_lc0.sh` (see [Lc0 and Maia on Linux](#lc0-and-maia-on-linux)).
@@ -109,7 +109,7 @@ Good to know:
 
 ## Extra engines
 
-On Windows and on Linux, Nibbler-NG can install four more engines. All four are free software and have an Elo setting, so each is one more opponent for Play > Play against an engine... They are the official builds, unchanged, for any x64 processor. To keep the archive of Nibbler-NG small, they are provided separately: each release has an archive of these engines for Windows and one for Linux, about 185 MB each.
+On Windows and on Linux, Nibbler-NG can install four more engines. All four are free software and have an Elo setting, so each is one more opponent for Play > Play against an engine... They are the official builds, unchanged, for almost any x64 processor. To keep the archive of Nibbler-NG small, they are provided separately: each release has an archive of these engines for Windows and one for Linux, about 185 MB each.
 
 | Engine | Elo setting | At a chosen Elo | Good to know |
 | --- | --- | --- | --- |
@@ -141,7 +141,7 @@ Good to know:
 * **Updates.** Only stable releases, as for the included engines. A new version of an engine arrives with a new release of Nibbler-NG, whose `engines.json` names it. A new version of Nibbler-NG finds the extra engines you have already installed, since they are in your settings folder, each with its settings. If it offers other versions of these engines, the box of Engine > Install the extra engines... says so, and Download and install replaces them. Until then, an installed engine stays at its earlier version, under the name that the new `engines.json` gives it: Nibbler-NG never replaces an engine on its own. Engines extracted by hand stay in the old folder of Nibbler-NG: extract the archive of the new release into the new folder.
 * **To remove an engine**, right-click it in Engine > Choose known engine... while another engine is running, which removes its settings, then delete its folder in `engines`. An extra engine you have never chosen disappears from the lists of engines as soon as its folder is deleted. One you have used also has an entry in the `engines.json` of the settings folder, which keeps it in these lists until you right-click it. To remove all four, do the same for each, then delete the folder `engines` of your settings folder.
 * **macOS.** There is no archive of extra engines for macOS, and no entry for them in the Engine menu. Fairy-Stockfish is in Homebrew, and Nibbler-NG finds it there (see [macOS](#macos)).
-* **Why these four.** An extra engine must announce `UCI_LimitStrength` and `UCI_Elo`, the two settings that the UCI protocol defines for an Elo. Play > Play against an engine... looks for these two first (see [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md). The engine must also be free software that runs on any x64 processor, in a stable version, built by its author for Windows and for Linux, and published at a stable address. Arasan, Fairy-Stockfish, Gaia and Velvet meet all these conditions. Engines that set their strength another way, or that are built for one platform only, are left out, whatever their merits: for many more engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
+* **Why these four.** An extra engine must announce `UCI_LimitStrength` and `UCI_Elo`, the two settings that the UCI protocol defines for an Elo. Play > Play against an engine... looks for these two first (see [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md). The engine must also be free software that runs on almost any x64 processor, in a stable version, built by its author for Windows and for Linux, and published at a stable address. Arasan, Fairy-Stockfish, Gaia and Velvet meet all these conditions. Engines that set their strength another way, or that are built for one platform only, are left out, whatever their merits: for many more engines of all levels, see [Lucas Chess](https://lucaschess.pythonanywhere.com/).
 * **The four engines.** Each one has its folder in `engines`:
 
 | Engine | Version | Licence | `UCI_Elo` announced | Official build | Folder |
@@ -222,7 +222,7 @@ sha256sum maia-*.pb.gz
 
 The Engine menu covers the common settings: the limits, threads, hash, MultiPV, the Syzygy path, the network (Lc0 WeightsFile, Stockfish EvalFile), and the backend and the other options of Lc0, such as Contempt and Score Type. Engine > Limit - normal is the limit for analysis (Ctrl/Cmd+U for unlimited), and Engine > Limit - auto-eval / play is the limit for automatic analysis and play. Both are in nodes or, with Engine > Limit by time instead of nodes, in milliseconds. A game at a chosen strength has its own limit (see [Play against an engine](README.md#play-against-an-engine) in the README). To get the most out of a traditional engine such as Stockfish, set MultiPV to 1, and Threads and Hash as high as your computer allows. With a graphics card, 2 threads are usually enough for Lc0, and more can make it weaker.
 
-Each engine has its own settings, kept between sessions: Engine > Choose known engine... restores those of the engine you choose. An entry of the Engine menu changes a setting of the engine in use, and the status bar shows in blue the line sent to it, such as `setoption name Threads value 4`. If that engine does not have the option, nothing is sent, and the status bar says so, for example `Hash not known by this engine`. When nothing is ticked in a submenu, the engine keeps its own default.
+Each engine has its own settings, kept between sessions: Engine > Choose known engine... restores those of the engine you choose. An entry of the Engine menu changes a setting of the engine in use, and the status bar shows in blue the line sent to it, such as `setoption name Threads value 4`. If that engine does not have the option, nothing is sent, and the status bar says so, for example `Hash not known by this engine`. When nothing is ticked in a submenu, the engine uses its own default, or a value that the submenu does not list.
 
 | Entry | What it does |
 | --- | --- |
@@ -232,7 +232,7 @@ Each engine has its own settings, kept between sessions: Engine > Choose known e
 | Weights | The network of Lc0 (Lc0 WeightsFile..., option `WeightsFile`) or of Stockfish (Stockfish EvalFile..., option `EvalFile`). `Set to <auto>` lets the engine find its own again |
 | Backend | For Lc0, what runs its network: the processor (`blas`, `eigen`, `onednn`) or a graphics card (`cuda`, `dx12`, `metal`, `opencl`...). Each build of Lc0 has only some of them: change this setting only if you know which one your build needs |
 | Choose Syzygy path... | The folder or folders of your Syzygy tablebases (option `SyzygyPath`, see [Syzygy tablebases](#syzygy-tablebases)). With the entry Unset, the engine no longer uses them |
-| Limit - normal | The limit for analysis: from 1 to 1,000,000,000 nodes, or Unlimited (Ctrl/Cmd+U). Up slightly and Down slightly (Ctrl/Cmd+= and Ctrl/Cmd+-) move to the next or previous value |
+| Limit - normal | The limit for analysis: from 1 to 1,000,000,000 nodes, or Unlimited (Ctrl/Cmd+U). Up slightly and Down slightly (Ctrl/Cmd+= and Ctrl/Cmd+-) change it in small steps |
 | Limit - auto-eval / play | The limit for automatic analysis and play, from 1 to 1,000,000,000 nodes. Up slightly and Down slightly: Ctrl/Cmd+] and Ctrl/Cmd+[ |
 | Limit by time instead of nodes | Both limits become milliseconds, sent as `go movetime` |
 | Threads | From 1 to 128 (option `Threads`). The entry Warning about threads says that 2 are usually enough for Lc0 with a graphics card |
@@ -242,7 +242,7 @@ Each engine has its own settings, kept between sessions: Engine > Choose known e
 | WDL Calibration Elo | Lc0 only: the rapid Elo of the side set by Contempt Mode, from 2000 to 3600, which Lc0 uses to adjust its chances of win, draw and loss, without weakening itself. Use default WDL turns this off |
 | WDL Eval Objectivity | Lc0 only: Yes gives an objective evaluation, No the one that Lc0 uses internally, contempt included |
 | Score Type | Lc0 only: the type of evaluation it gives, `WDL_mu`, the default in Nibbler-NG, or `centipawn` |
-| Custom scripts | Sends your own files of UCI commands to the engine. They are in the `scripts` folder of the settings folder, which the entry Show scripts folder opens |
+| Custom scripts | Sends your own files of UCI configuration commands to the engine. They are in the `scripts` folder of the settings folder, which the entry Show scripts folder shows |
 | Restart engine | Restarts the engine in use |
 | Soft engine reset | Stops the search and tells the engine that a new game starts (`ucinewgame`), without restarting it |
 
@@ -254,7 +254,7 @@ Lc0 also reads a file named `lc0.config`, placed in the same folder as its execu
 
 **A new engine.** Its entry starts with a limit of 1 node for Engine > Limit - normal (`search_nodes`) and of 10,000 nodes for Engine > Limit - auto-eval / play (`search_nodes_special`). Nibbler-NG treats an engine as Leela-like when the name it gives (UCI `id name`) contains one of the words of the `leelaish_names` key of `config.json`: Lc0, Leela and Ceres. When it starts any other engine whose entry has no MultiPV yet, Nibbler-NG sets that engine's MultiPV to 3 and its limit for automatic analysis and play to 10,000,000 nodes. With Engine > Limit by time instead of nodes (`limit_by_time`), both limits are milliseconds, sent to the engine as `go movetime`. A game at a chosen strength has its own limit (see [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md).
 
-**What is sent to the engine.** Dev > List sent options lists the options sent to the engine in use, with their values. Dev > Logging > Use logfile... writes the exchanges with the engine to a file, where the lines sent to the engine start with `-->`. Dev > Show log shows what the engine writes to its error output, with the messages of Nibbler-NG.
+**What is sent to the engine.** Dev > List sent options lists the options sent to the engine in use, with their values. Dev > Logging > Use logfile... writes the exchanges with the engine to a file, by default without its `info` lines. The lines sent to the engine start with `-->`. Dev > Show log shows what the engine writes to its error output, with the messages of Nibbler-NG.
 
 **Lc0 and memory.** Lc0 can run out of memory if a search goes on for too long. Set a node limit in Engine > Limit - normal, for instance 10,000,000.
 
