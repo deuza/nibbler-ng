@@ -21,7 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The documentation, in English and in French, gives the address of more of what it names: the site of each engine that comes with Nibbler-NG or that it installs, that of Lichess, and the repository of Nibbler. ENGINES ("Syzygy tablebases") gives the two scripts of get-tablebases, one for Windows, one for Linux and macOS, with the command that runs each one. In the README, the link to the releases opens the latest one, no longer the list of them all, from which an old version could be downloaded by mistake.
 
+- The texts of the website and of the documentation are rewritten, sentence by sentence. The French ones followed the English word for word: they are now written for themselves, and the English ones are made simpler too. In French, an opening book is a "bibliothèque d'ouvertures", as in the menus, and no longer a "livre d'ouverture". No information is removed, and the pages of the website keep their addresses. In `files/website`: the two home pages, and the titles and messages of `pages.py`.
+
 ### Fixed
+
+- TECHNICAL, in English and in French: while a Lichess command is running, another one is refused, with a message in the status bar. Two sentences said that it waited for its turn.
 
 - TECHNICAL, in English and in French: four details corrected. Nibbler-NG uses Lichess in seven places, those that the README lists, not six. The entry that loads the puzzle of the day has its present name, Load the puzzle of the day. In the list of what asks before a game against the engine is left, Engine > Weights > Set to \<auto> had lost its last word, taken for an HTML tag. And the fingerprint to compare with that of `git verify-tag` is said to be in "Verifying a release", where it is.
 
