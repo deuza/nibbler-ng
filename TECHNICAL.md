@@ -607,7 +607,7 @@ One file then differs: `engines/extra.json`, which holds the SHA256 of your own 
 * **Electron.** `files/scripts/builder.py` names its two archives, and `files/scripts/install_mac.sh` gives its version (`ELECTRON_VERSION`). `release.sh` stops if they do not agree.
 * **The engines.** For another version of an engine, change its address, its SHA256 and, where there is one, the commit of its sources in `files/scripts/engines.lock`, whose comments explain each field. Change its name too, in `files/engines/windows/engines.json` and `files/engines/linux/engines.json`. `release.sh` then downloads the new file.
 * **The mate puzzles.** `UPDATE_MATE_PUZZLES=1 sh files/scripts/release.sh` takes the latest Lichess file (see "A new database" in [Mate puzzles](#mate-puzzles)).
-* **The release.** Its tag must be `v` followed by the version, and the files of `files/scripts/dist` must be attached to it: Nibbler-NG and the installation scripts download them from there. `release.sh` ends with the command that signs `SHA256SUMS`, with your own key.
+* **The release.** Its tag must be `v` followed by the version, and the files of `files/scripts/dist` must be attached to it: Nibbler-NG and the installation scripts download them from there. `gpg --armor --detach-sign files/scripts/dist/SHA256SUMS` signs the list of checksums with your own key. Attach the file that it creates, `SHA256SUMS.asc`, too.
 
 ## Running from the sources
 

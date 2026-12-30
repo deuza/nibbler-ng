@@ -607,7 +607,7 @@ Un fichier diffère alors : `engines/extra.json`, qui contient le SHA256 de votr
 * **Electron.** `files/scripts/builder.py` nomme ses deux archives, et `files/scripts/install_mac.sh` donne sa version (`ELECTRON_VERSION`). `release.sh` s'arrête si elles ne concordent pas.
 * **Les moteurs.** Pour une autre version d'un moteur, changez son adresse, son SHA256 et, s'il y en a un, le commit de ses sources dans `files/scripts/engines.lock`, dont les commentaires expliquent chaque champ. Changez aussi son nom, dans `files/engines/windows/engines.json` et `files/engines/linux/engines.json`. `release.sh` télécharge alors le nouveau fichier.
 * **Les problèmes de mat.** `UPDATE_MATE_PUZZLES=1 sh files/scripts/release.sh` prend le dernier fichier de Lichess (voir "Une nouvelle base" dans [Problèmes de mat](#problèmes-de-mat)).
-* **La version publiée.** Son tag doit être `v` suivi du numéro de version, et les fichiers de `files/scripts/dist` doivent y être joints : c'est là que Nibbler-NG et les scripts d'installation les téléchargent. `release.sh` se termine par la commande qui signe `SHA256SUMS`, avec votre propre clé.
+* **La version publiée.** Son tag doit être `v` suivi du numéro de version, et les fichiers de `files/scripts/dist` doivent y être joints : c'est là que Nibbler-NG et les scripts d'installation les téléchargent. La commande `gpg --armor --detach-sign files/scripts/dist/SHA256SUMS` signe la liste des sommes de contrôle avec votre propre clé. Joignez aussi le fichier qu'elle crée, `SHA256SUMS.asc`.
 
 ## Lancer depuis les sources
 

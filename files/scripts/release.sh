@@ -690,8 +690,3 @@ sha256sum "$@" >SHA256SUMS
 
 info "Done, in $dist_dir:"
 cat SHA256SUMS
-cat <<EOF
-
-To sign the list of checksums:
-    gpg --armor --detach-sign $dist_dir/SHA256SUMS
-EOF
