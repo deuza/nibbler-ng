@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - After "429 Too Many Requests", Nibbler-NG leaves Lichess alone for 60 seconds, whatever got that answer. Until now, each explorer had a pause of its own, and the Lichess commands and AI game analysis shared a third one, so that Nibbler-NG could keep asking for one while Lichess had just refused another. If you tick an explorer during the pause, the status bar gives the seconds left. The last box of AI game analysis says why the opening could not be asked for. TECHNICAL: "Opening explorer", "Error messages" and "AI game analysis" ("Explorateur d'ouvertures", "Messages d'erreur" and "Analyse de votre partie par IA" in French). They now also say that an explorer and a Lichess command can send their requests at the same time, and that a minute may not always be enough, as the documentation of the Lichess API now warns.
 
+- The prompt of AI game analysis no longer says that a game was "loaded into Nibbler-NG" when it was begun there: a game of Play > Play this colour, a self-play, or moves entered on the board. The Site tag of the game tells, so this also holds for a game that Nibbler-NG saved and that you open again. TECHNICAL: "AI game analysis", point "What the prompt contains" ("Ce que contient le prompt" in French).
+
 ## [4.5.0] - 2026-12-30
 
 ### Added
