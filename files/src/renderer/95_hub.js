@@ -38,7 +38,7 @@ function NewHub() {
 	hub.leela_lock_node = null;							// Non-null only when in "analysis_locked" mode.
 	hub.eval_bar_key = null;							// What the eval bar shows. Used to skip redraws.
 	hub.lichess_busy = false;							// True while a Lichess command waits for Lichess.
-	hub.lichess_ban_time = null;						// When Lichess last answered 429 to a Lichess command.
+	hub.lichess_ban_time = null;						// When Lichess last answered 429, to a Lichess command or to an explorer. See lichess_pause().
 	hub.lichess_games_type = null;						// Type of games for which the Lichess count box is shown.
 	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart. Or of the last mate puzzle.
 	hub.looker_hold = false;							// Fork: whether without_looker() is running.
@@ -63,6 +63,7 @@ function NewHub() {
 	// Fork: no online API while solving a puzzle, nor during a game against an engine, which hides its answers.
 
 	hub.looker.held = () => hub.looker_hold || hub.play_game_running() || hub.lichess_daily_solving();
+	hub.looker.paused = () => hub.lichess_pause() !== null;
 	return hub;
 }
 
@@ -2646,10 +2647,18 @@ let hub_props = {
 		// position. The last name given is that of the opening. Not asked for a game whose tags name its opening already
 		// (Lichess writes it in the PGN of its games). If a request fails, the last name given until then is kept, with the
 		// error, which the final box tells: the name may be less precise than the one a later position would have given.
+		// That box also tells why nothing could be asked at all, as after a 429 (see lichess_refusal()).
 
 		this.ai_opening = null;
 
-		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?") || this.lichess_refusal() !== null) {
+		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?")) {
+			return;
+		}
+
+		let refusal = this.lichess_refusal();
+
+		if (refusal) {
+			this.ai_opening = {root, promise: Promise.resolve({error: refusal})};
 			return;
 		}
 
@@ -3710,6 +3719,12 @@ let hub_props = {
 
 	lichess_fetch: function(url, accept, send_token) {	// Returns a promise for the text of the response.
 
+		let pause = this.lichess_pause();			// Fork: a command may send several requests, and an explorer get a 429 between two.
+
+		if (pause) {
+			return Promise.reject(new Error(pause));
+		}
+
 		// The API token is sent only by the requests that need it, so that a token which Lichess rejects can't break the others.
 		// No User-Agent header here: lichess.org doesn't allow that header in a CORS preflight, and Chromium doesn't let a page
 		// set it anyway. The default user agent of Electron already names Nibbler and its version.
@@ -3741,7 +3756,7 @@ let hub_props = {
 				throw new Error("Lichess says: not found.");
 			}
 			if (response.status === 429) {
-				this.lichess_ban_time = performance.now();					// See lichess_refusal().
+				this.lichess_ban_time = performance.now();					// See lichess_pause().
 				throw new Error("Lichess says: too many requests. Please wait a minute.");
 			}
 			if (!response.ok) {												// ok means status in range 200-299
@@ -3753,11 +3768,19 @@ let hub_props = {
 
 	lichess_refusal: function() {					// Why a Lichess command can't start now, or null if it can.
 
-		// Lichess asks for one request at a time, and for a pause of a minute after it answers 429.
+		// Lichess asks for one request at a time, and for a pause after it answers 429.
 
 		if (this.lichess_busy) {
 			return "Nibbler-NG is already waiting for Lichess. Please wait.";
 		}
+
+		return this.lichess_pause();
+	},
+
+	lichess_pause: function() {						// Fork: the message to show while Lichess must be left alone, or null.
+
+		// For a minute after a 429, which Lichess says is enough in most cases, nothing more is sent to it, whatever got that
+		// answer: a command, the AI game analysis or an explorer (see query_api() in 75_looker.js).
 
 		if (this.lichess_ban_time !== null) {
 			let seconds = Math.ceil((60000 - (performance.now() - this.lichess_ban_time)) / 1000);
@@ -4479,7 +4502,7 @@ let hub_props = {
 				return;
 			}
 			if (response.status === 429) {
-				this.lichess_ban_time = performance.now();				// See lichess_refusal().
+				this.lichess_ban_time = performance.now();				// See lichess_pause().
 				throw new Error("Lichess says: too many requests. Please wait a minute. The token was kept.");
 			}
 			if (!response.ok) {
@@ -5203,6 +5226,10 @@ let hub_props = {
 
 		if (value) {
 			this.looker.add_to_queue(this.tree.node);
+			let pause = this.lichess_pause();
+			if (pause) {
+				this.set_special_message(pause, "yellow", 5000);		// Fork: why the explorer has nothing to show.
+			}
 		}
 
 		this.explorer_objects_cache = null;

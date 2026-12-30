@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An explorer ticked in the Lichess menu is no longer asked about each position of a game started by Play > Play against an engine..., nor about the first position of a puzzle: its answers do not show then. It is asked about the position on the board once the game is over, or left, as it already was at the end of a puzzle. README: the table of "Lichess". TECHNICAL: "Opening explorer" ("Explorateur d'ouvertures" in French), and the points "No engine while you solve" and "Nothing leaves your machine during the game" ("Aucun moteur pendant la résolution" and "Rien ne sort de votre machine pendant la partie").
 
+- After "429 Too Many Requests", Nibbler-NG leaves Lichess alone for 60 seconds, whatever got that answer. Until now, each explorer had a pause of its own, and the Lichess commands and AI game analysis shared a third one, so that Nibbler-NG could keep asking for one while Lichess had just refused another. If you tick an explorer during the pause, the status bar gives the seconds left. The last box of AI game analysis says why the opening could not be asked for. TECHNICAL: "Opening explorer", "Error messages" and "AI game analysis" ("Explorateur d'ouvertures", "Messages d'erreur" and "Analyse de votre partie par IA" in French). They now also say that an explorer and a Lichess command can send their requests at the same time, and that a minute may not always be enough, as the documentation of the Lichess API now warns.
+
 ## [4.5.0] - 2026-12-30
 
 ### Added
