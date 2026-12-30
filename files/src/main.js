@@ -5064,6 +5064,15 @@ function menu_build() {
 					type: "separator"
 				},
 				{
+					label: translate.t("Import this game to Lichess..."),
+					click: () => {
+						win.webContents.send("call", "show_lichess_import_box");
+					}
+				},
+				{
+					type: "separator"
+				},
+				{
 					label: translate.t("Puzzle of the day"),					// Fork: needs no token.
 					submenu: [
 						{
