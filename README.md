@@ -482,6 +482,6 @@ The mate puzzles come from the [Lichess puzzle database](https://database.liches
 
 The design of the default pieces is that of Merida, a set by Armando Hernandez Marroquin, also available on Lichess ([lichess.org](https://lichess.org)). The 16 piece sets and the 24 boards of Display > Pieces and Display > Background come from Lichess, each under the licence of its authors (see [Pieces and boards included](TECHNICAL.md#pieces-and-boards-included)). The icon, a Bengal cat nibbling a pawn, was drawn for Nibbler-NG.
 
-The screenshots were taken on Linux, with Nibbler-NG 4.4.0 (4.2.0 for the box that announces a new version), Lc0 0.32.1 with its network 791556, and Stockfish 19. They show the Opera Game (Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858), other famous games played from 1851 to 1925, a Lichess puzzle of the day, and a mate puzzle from the Lichess puzzle database.
+The screenshots were taken on Linux, with Nibbler-NG 4.2.0 to 4.6.0, Lc0 0.32.1 with its network 791556, and Stockfish 19. They show the Opera Game (Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858), other famous games played from 1851 to 1925, a Lichess puzzle of the day, and a mate puzzle from the Lichess puzzle database.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>
