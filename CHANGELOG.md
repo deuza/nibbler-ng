@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `release.sh` no longer ends with the command that signs `SHA256SUMS`, which only matters when you publish a release. TECHNICAL gives it instead: "For the maintainer of a fork", point "The release" (in French: "Pour le mainteneur d'un fork", point "La version publiée").
 
+### Removed
+
+- `files/.editorconfig`, which told code editors to indent with tabs. Nothing in Nibbler-NG read it, and the archives did not hold it.
+
 ### Fixed
 
 - On the website, the page of the menus now says that Engine > Install the extra engines... only exists on Windows and Linux. The manual in French no longer says "ce dépôt" (this repository), which means nothing there. `files/website/build.py`, which makes the website, now also looks for the commands of the README in the two home pages. Until now, it said nothing if a home page still gave a former command.
