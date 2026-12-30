@@ -104,6 +104,7 @@ exports.defaults = {
 	"looker_api": null,
 
 	"lichess_token": "",
+	"lichess_study_id": "",					// Fork: the study that Lichess > Send this game to a private study... last sent a game to.
 
 	"pv_click_event": 1,		// 0: nothing, 1: goto, 2: tree
 

@@ -2043,7 +2043,7 @@ let hub_props = {
 			"reload_engineconfig", "auto_weights", "disable_syzygy", "soft_engine_reset", "forget_analysis", "run_script",
 			"delete_node", "set_behaviour",
 			"new_mate_puzzle", "show_mate_puzzles_box",			// Play > Mate puzzles: a new game, and a box (see show_fullbox())
-			"show_position_editor",
+			"show_position_editor", "show_lichess_import_box", "show_lichess_study_box",
 		];
 
 		if (!enders.includes(name)) {
@@ -3444,6 +3444,8 @@ let hub_props = {
 			return false;
 		}
 
+		root_node.loaded_line = GameLine(root_node);		// Fork: tells later whether the moves have changed (see 79_lichess_import.js).
+
 		this.tree.replace_tree(root_node);
 		this.position_changed(true, true);
 
@@ -3742,7 +3744,7 @@ let hub_props = {
 	// ---------------------------------------------------------------------------------------------------------------------
 	// Loading from Lichess...
 
-	lichess_fetch: function(url, accept, send_token) {	// Returns a promise for the text of the response.
+	lichess_fetch: function(url, accept, send_token, options = {}) {	// Returns a promise for the text of the response. The options are those of fetch().
 
 		let pause = this.lichess_pause();			// Fork: a command may send several requests, and an explorer get a 429 between two.
 
@@ -3760,7 +3762,7 @@ let hub_props = {
 			headers["Authorization"] = `Bearer ${config.lichess_token}`;
 		}
 
-		return fetch(url, {headers}).catch(err => {
+		return fetch(url, Object.assign({headers}, options)).catch(err => {
 			console.log(err);
 			throw new Error("Could not reach Lichess.");
 		}).then(response => {
@@ -3778,14 +3780,30 @@ let hub_props = {
 				});
 			}
 			if (response.status === 404) {
-				throw new Error("Lichess says: not found.");
+				let err = new Error("Lichess says: not found.");
+				err.status = response.status;								// Fork: see 79_lichess_import.js.
+				throw err;
+			}
+			if (response.status === 400 && options.body) {					// Fork: {"error": "why"} or {"error": {"pgn": ["why"]}}.
+				return response.text().catch(() => "").then(body => {
+					let why = "";
+					try {
+						let o = JSON.parse(body).error;
+						why = typeof o === "string" ? o : Object.values(o).flat().join(" ");
+					} catch (err) {
+						// No reason given, or not one that we can read.
+					}
+					throw new Error(why ? `Lichess refused the game: ${why}` : "Lichess refused the game.");
+				});
 			}
 			if (response.status === 429) {
 				this.lichess_ban_time = performance.now();					// See lichess_pause().
 				throw new Error("Lichess says: too many requests. Please wait a minute.");
 			}
 			if (!response.ok) {												// ok means status in range 200-299
-				throw new Error(`Lichess replied with HTTP status ${response.status}.`);
+				let err = new Error(`Lichess replied with HTTP status ${response.status}.`);
+				err.status = response.status;								// Fork: see 79_lichess_study.js.
+				throw err;
 			}
 			return response.text();
 		});
@@ -3898,6 +3916,14 @@ let hub_props = {
 		}
 
 		this.load_lichess_game(id);
+	},
+
+	show_lichess_import_box: function() {			// Fork: called by the menu, Lichess > Import this game to Lichess...
+		lichess_import.open();
+	},
+
+	show_lichess_study_box: function() {			// Fork: called by the menu, Lichess > Send this game to a private study...
+		lichess_study.open();
 	},
 
 	load_lichess_daily_puzzle: function() {			// Fork: for the menu item. The puzzle of the day, after the moves of its game.
@@ -4406,7 +4432,8 @@ let hub_props = {
 			let pgns;
 
 			if (type === "imported") {													// Most recently imported first.
-				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant"))).slice(0, n);
+				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant"))).slice(0, n)
+					.map(pgn => `[LichessImportOf "${username}"]\n${pgn}`);			// Fork: Lichess does not say their IDs (see 79_lichess_import.js).
 			} else if (type === "studies") {											// In the order of Lichess.
 				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant")));
 			} else if (type === "puzzles") {											// Most recently played first.
@@ -4445,12 +4472,20 @@ let hub_props = {
 		let url = "https://lichess.org/account/oauth/token/create?description=Nibbler-NG&scopes[]=study:read&scopes[]=puzzle:read";
 		let text = "Create a token here (the ticked permissions are only needed for Studies and Puzzles)";
 
+		if (missing_scope_type === "study") {	// Asked for by Send this game to a private study... alone: it also lets a token delete the studies.
+			url += "&scopes[]=study:write";
+		}
+
 		if (missing_scope_type) {			// Several lines: the box does not wrap text (white-space: pre) and hides what overflows.
-			let what = missing_scope_type === "puzzles" ? "your puzzles" : "your studies";
-			text = `Your token does not allow Nibbler-NG to load ${what},\n` +
+			let what = {puzzles: "load your puzzles", study: "send a game to your studies"}[missing_scope_type] || "load your studies";
+			text = `Your token does not allow Nibbler-NG to ${what},\n` +
 				`and Lichess can't add a permission to a token.\n` +
 				`Create a new token here, paste it below and click Save,\n` +
 				`then delete the old one on Lichess`;
+			if (!config.lichess_token) {
+				text = `Nibbler-NG needs a token to ${what}.\n` +
+					`Create it here, paste it below and click Save`;
+			}
 		}
 
 		this.show_config_item_editor("lichess_token", url, text);
@@ -4893,6 +4928,12 @@ let hub_props = {
 		// Fork: the box of File > Set up a position...
 
 		if (position_editor.mousedown(event)) {
+			return;
+		}
+
+		// Fork: the boxes of Lichess > Import this game to Lichess... and Lichess > Send this game to a private study...
+
+		if (lichess_import.mousedown(event) || lichess_study.mousedown(event)) {
 			return;
 		}
 

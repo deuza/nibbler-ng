@@ -285,6 +285,14 @@ input[type=text]:focus {
 	width: 100%;
 }
 
+.import_long {
+	width: 30em;
+}
+
+.import_short {
+	width: 5em;
+}
+
 /* The box of File > Set up a position... (renderer/78_position_editor.js), which sets the sizes. */
 
 #setup_box {
