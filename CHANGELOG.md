@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `release.sh` no longer ends with the command that signs `SHA256SUMS`, which only matters when you publish a release. TECHNICAL gives it instead: "For the maintainer of a fork", point "The release" (in French: "Pour le mainteneur d'un fork", point "La version publiée").
 
+### Fixed
+
+- Closing Nibbler-NG during a game started by Play > Play against an engine... now asks first, like everything else that ends that game: `Leave the game against the engine?`. Until now, the game was lost without a word. On Linux and macOS, a signal (`kill`, or Ctrl+C in the terminal) still closes Nibbler-NG at once. README: point "Leaving the game" ("Quitter la partie" in French). TECHNICAL: new point "Closing Nibbler-NG" ("Fermer Nibbler-NG"), in "Play against an engine".
+
 ## [4.5.0] - 2026-12-30
 
 ### Added

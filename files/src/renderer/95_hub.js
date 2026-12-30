@@ -48,7 +48,7 @@ function NewHub() {
 	hub.play_strength_sent = null;						// Fork: what the engine was last sent of it: {engine, kind, value}.
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
 	hub.play_game_answer_time = 0;						// Fork: when its question was last answered (performance.now()), see the wheel in 99_start.js.
-	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(), for Play > Resign.
+	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(). See maybe_send_ack_play_game().
 	hub.ai_play_record = null;							// Fork: the last game of that box, for Play > AI game analysis...: {root, colour, opponent, strength}.
 	hub.ai_box = null;									// Fork: the choices of the box of Play > AI game analysis..., while it shows.
 	hub.ai_answers = null;								// Fork: what that box was last answered, for the prompt.
@@ -2073,8 +2073,9 @@ let hub_props = {
 	maybe_send_ack_play_game: function() {
 
 		// Called by spin(): tells the main process whether a game of the box is being played, when that changes, which
-		// enables Play > Resign or not. A game is played as long as play_game_running() says so, which depends on the
-		// behaviour, the position and the game, so it is checked here rather than at each of their changes.
+		// enables Play > Resign or not, and makes closing the window ask first or not. A game is played as long as
+		// play_game_running() says so, which depends on the behaviour, the position and the game, so it is checked here
+		// rather than at each of their changes.
 
 		let running = this.play_game_running();
 

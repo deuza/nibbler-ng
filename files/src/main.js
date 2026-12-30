@@ -61,6 +61,9 @@ let menu_is_set = false;
 let have_sent_quit = false;
 let have_received_terminate = false;
 
+let play_game_running = false;						// Fork: whether a game against an engine is being played, see ack_play_game.
+let asking_to_leave_game = false;					// Fork: whether the question of ask_to_leave_game() is on screen.
+
 let loaded_engine = "";
 let loaded_weights = "";
 let loaded_evalfile = "";
@@ -125,6 +128,11 @@ function startup() {
 
 			event.preventDefault();						// Only a "terminate" message from the Renderer should close the app.
 
+			if (play_game_running) {					// Fork
+				ask_to_leave_game();
+				return;
+			}
+
 			if (!have_sent_quit) {
 				win.webContents.send("call", "quit");	// Renderer's "quit" method runs. It then sends "terminate" back.
 				have_sent_quit = true;
@@ -146,6 +154,26 @@ function startup() {
 	electron.ipcMain.on("terminate", () => {
 		have_received_terminate = true;					// Needed so the "close" handler (see above) knows to allow it.
 		win.close();
+	});
+
+	// Fork: a signal (kill, or Ctrl+C in the terminal) still closes Nibbler-NG at once, even during a game against an engine:
+	// nobody may be there to answer. Set here because Electron sets handlers of its own for these signals, which do the same
+	// as this one without the first line, just before it is ready.
+
+	for (let signal of ["SIGHUP", "SIGINT", "SIGTERM"]) {
+		process.once(signal, () => {
+			play_game_running = false;
+			electron.app.quit();
+		});
+	}
+
+	// Fork: quitting again while the question of ask_to_leave_game() shows, with Cmd+Q for instance, leaves it there. On
+	// macOS, Electron would first take the box off the window that it closes, as if Cancel had been clicked.
+
+	electron.app.on("before-quit", (event) => {
+		if (play_game_running && asking_to_leave_game) {
+			event.preventDefault();
+		}
 	});
 
 	electron.app.on("window-all-closed", () => {
@@ -312,10 +340,11 @@ function startup() {
 	});
 
 	// Fork: the renderer says whether a game started by Play > Play against an engine... is being played, which enables
-	// Play > Resign.
+	// Play > Resign, and makes closing the window ask first.
 
 	electron.ipcMain.on("ack_play_game", (event, msg) => {
-		set_one_enabled(msg ? true : false, "Play", "Resign");
+		play_game_running = msg ? true : false;
+		set_one_enabled(play_game_running, "Play", "Resign");
 	});
 
 	electron.ipcMain.on("ack_setoption", (event, msg) => {
@@ -440,6 +469,38 @@ function startup() {
 		path.join(__dirname, "nibbler.html"),
 		{query: query}
 	);
+}
+
+// Fork: closing the window during a game against an engine asks first, as the renderer does before anything else that ends
+// that game (see play_game_leave_ok() in 95_hub.js). It is asked here, before the renderer gets "quit", because the "close"
+// handler then gives it 3 seconds, not the time of an answer. The options are those that Electron gives to the box of
+// confirm(), so that the two questions look the same. The game goes on meanwhile.
+
+function ask_to_leave_game() {
+
+	if (asking_to_leave_game) {					// The window can be closed again while its box shows, from the taskbar for instance.
+		return;
+	}
+
+	asking_to_leave_game = true;
+
+	if (win.isMinimized()) {					// The box would stay hidden with its window.
+		win.restore();
+	}
+	win.focus();
+
+	electron.dialog.showMessageBox(win, {
+		message: translate.t("Leave the game against the engine?"),
+		buttons: ["OK", "Cancel"],
+		defaultId: 0,
+		cancelId: 1
+	}).then(result => {
+		asking_to_leave_game = false;
+		if (result.response === 0) {
+			play_game_running = false;			// Closes without asking again.
+			win.close();
+		}
+	});
 }
 
 // Fork: the folder of the engines that come with Nibbler (see modules/bundled_engines.js): next to the executable on
