@@ -14,8 +14,8 @@ ok() {
 # account (TMPDIR, set by macOS in a Terminal) or else in /tmp: no other account of the Mac can
 # plant a folder of that name beforehand, nor change what the script builds in it.
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/nibbler-ng-install.XXXXXXXX")"
-VERSION="4.4.0"
-ELECTRON_VERSION="45.8.2"
+VERSION="4.5.0"
+ELECTRON_VERSION="45.8.3"
 
 # Remove the work folder whenever the script ends, as install.sh does: after an error, a refusal
 # or Ctrl-C, and after a success, which removes it below once the application is installed.

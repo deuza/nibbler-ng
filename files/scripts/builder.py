@@ -1,15 +1,19 @@
 import json, os, shutil, zipfile
 
 zips = {
-	"windows": "scripts/electron_zipped/electron-v45.8.2-win32-x64.zip",
-	"linux": "scripts/electron_zipped/electron-v45.8.2-linux-x64.zip",
+	"windows": "scripts/electron_zipped/electron-v45.8.3-win32-x64.zip",
+	"linux": "scripts/electron_zipped/electron-v45.8.3-linux-x64.zip",
 }
 
 # To build Nibbler-NG: (for info see https://electronjs.org/docs/tutorial/application-distribution)
 #
+# Run release.sh, which downloads the Electron assets named above, runs this script, then adds the engines
+#
+# This script alone builds Nibbler-NG without its engines:
+#
 # Obtain the appropriate Electron asset named above, from https://github.com/electron/electron/releases
 # Create a folder at scripts/electron_zipped and place the Electron asset in it
-# Run ./builder.py
+# Run python3 builder.py
 
 # The link to the repository, next to the executable of the Windows build only, as install_mac.sh puts one next to the
 # application on macOS: an Internet Shortcut, a text file in the format of an .ini file, with the line endings of Windows.

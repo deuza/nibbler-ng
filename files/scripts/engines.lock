@@ -3,18 +3,19 @@
 # included", and files/engines/<platform>/engines.json).
 #
 # The maintainer chooses the versions, always stable releases (never a release
-# candidate nor a development build), and places each archive below, under its
-# official name, in files/scripts/engines_zipped/ before running release.sh.
-# release.sh never downloads an engine: it checks each archive against its
-# SHA256 and stops if one is missing or differs.
+# candidate nor a development build), and writes them below. release.sh
+# downloads each archive from its official address, under its official name,
+# into files/scripts/engines_zipped/, unless it is already there, and checks it
+# against its SHA256.
 #
 # The same file describes the extra engines: they are not in the archives of
 # Nibbler-NG, but in an engines archive of their own for each platform
-# (nibbler-ng-<version>-engines-<platform>), that the user unpacks in the
-# folder of Nibbler-NG, where they land in the same engines folder. Their
-# platform is written windows-extra or linux-extra. The engines.json of the
-# platform already names them, and Nibbler-NG only lists the engines whose
-# executable exists.
+# (nibbler-ng-<version>-engines-<platform>). Engine > Install the extra
+# engines... downloads it and puts them in the settings folder. Unpacked by
+# hand in the folder of Nibbler-NG, it puts them in the same engines folder as
+# the others. Their platform is written windows-extra or linux-extra. The
+# engines.json of the platform already names them, and Nibbler-NG only lists
+# the engines whose executable exists.
 #
 # One line per step, in this order:
 #

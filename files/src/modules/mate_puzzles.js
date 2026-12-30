@@ -14,7 +14,7 @@
 // The package holds one file per level, mate1.csv to mate5.csv (mate in 1 to 4, then mate in 5 or more). Their first line
 // names the fields, then each line is a puzzle, PuzzleId,FEN,Moves,Rating, as in the database: FEN is the position before
 // the move of the opponent, the first of Moves (UCI), and the other moves are the solution. The renderer draws a puzzle
-// with draw(), which reads a few hundred bytes of one file.
+// with draw(), which reads 2 KB of one file at most.
 
 const crypto = require("crypto");
 const fs = require("fs");
