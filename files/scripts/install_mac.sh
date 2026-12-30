@@ -17,8 +17,8 @@ WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/nibbler-ng-install.XXXXXXXX")"
 VERSION="4.5.0"
 ELECTRON_VERSION="45.8.3"
 
-# Remove the work folder whenever the script ends, as install.sh does: after an error, a refusal
-# or Ctrl-C, and after a success, which removes it below once the application is installed.
+# Remove the work folder whenever the script ends, as install_linux.sh does: after an error, a
+# refusal or Ctrl-C, and after a success, which removes it below once the application is installed.
 # Whatever the exit code, which Ctrl-C can leave at 0. If the script stops while the new copy
 # takes the place of the old one, the old one comes back.
 INSTALLING="no"

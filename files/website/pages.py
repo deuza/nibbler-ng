@@ -278,7 +278,7 @@ facts = {
 		"the nearest of the nine networks plays",
 		"`brew install stockfish lc0 fairy-stockfish`",
 		"149,694 positions and 180,358 moves",
-		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, then `bash install.sh`",
+		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_linux.sh`, then `bash install_linux.sh`",
 		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_mac.sh`, then `bash install_mac.sh`",
 	],
 	"fr": [
@@ -291,7 +291,7 @@ facts = {
 		"c'est le plus proche des neuf réseaux qui joue",
 		"`brew install stockfish lc0 fairy-stockfish`",
 		"149 694 positions et 180 358 coups",
-		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, puis `bash install.sh`",
+		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_linux.sh`, puis `bash install_linux.sh`",
 		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_mac.sh`, puis `bash install_mac.sh`",
 	],
 }
