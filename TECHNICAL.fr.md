@@ -36,10 +36,9 @@ Ce document complète le [README](README.fr.md) de Nibbler-NG par ses détails t
 * [Construire votre propre version](#construire-votre-propre-version)
   * [1. Les outils](#1-les-outils)
   * [2. Les sources](#2-les-sources)
-  * [3. Les moteurs](#3-les-moteurs)
-  * [4. Le fichier de Lichess](#4-le-fichier-de-lichess)
-  * [5. La construction](#5-la-construction)
-  * [6. La comparaison](#6-la-comparaison)
+  * [3. La construction](#3-la-construction)
+  * [4. La comparaison](#4-la-comparaison)
+  * [5. Pour le mainteneur d'un fork](#5-pour-le-mainteneur-dun-fork)
 * [Lancer depuis les sources](#lancer-depuis-les-sources)
 * [Essayer une modification](#essayer-une-modification)
 * [Le site web](#le-site-web)
@@ -404,8 +403,8 @@ Le [README](README.fr.md#problèmes-de-mat) présente Jouer > Problèmes de mat.
 * **Le lien.** Jouer > Problèmes de mat > Voir le problème sur Lichess ouvre `https://lichess.org/training/<id>` dans votre navigateur, depuis le processus principal d'Electron, comme les autres liens de Nibbler-NG. L'entrée est grisée pendant qu'un problème est en cours. Elle est activée une fois le problème terminé, que vous l'ayez résolu ou que sa solution ait été affichée, jusqu'au problème suivant. Cela vaut pour le problème du jour comme pour un problème de mat.
 * **Rien n'est gardé.** Ni historique, ni score, ni statistiques : l'état du problème n'est gardé qu'en mémoire, comme pour le problème du jour. Seul le niveau coché est enregistré, dans `config.json`.
 * **Messages.** Ces messages s'affichent dans une boîte intitulée "Alert", en anglais quelle que soit la langue des menus : `Load a puzzle first: Play > Mate puzzles > New puzzle.` quand Afficher la solution ne trouve aucun problème à l'écran, `The mate puzzles could not be read (<error>). Install them again: Play > Mate puzzles > Install the puzzle database...` quand un fichier manque ou ne peut pas être lu, et `No mate puzzle could be read. Install them again: Play > Mate puzzles > Install the puzzle database...` après cinq lignes tirées illisibles.
-* **Le paquet dans `release.sh`.** `release.sh` construit le paquet à partir du fichier de Lichess, qu'il ne télécharge jamais : le mainteneur le dépose dans `files/scripts/puzzles_zipped`, et `release.sh` le vérifie avec le SHA256 de `mate_puzzles.json`. Il le décompresse avec `zstd`, et garde avec `awk` les lignes qui ont exactement l'un des thèmes `mateIn1` à `mateIn5`, un identifiant, une FEN, des coups en notation UCI au nombre que demande le niveau, et une cote. Sept problèmes du fichier du 1er décembre 2026 ont le thème `mate` sans aucun `mateIn` : ils ne sont pas retenus. Les fichiers gardent l'ordre du fichier de Lichess, et la date du paquet est celle du fichier de Lichess, pas celle du commit. Le paquet ne dépend donc que du fichier de Lichess, et sa taille et son SHA256 peuvent être écrits dans `mate_puzzles.json` avant le commit de la version. Si le paquet que `release.sh` construit n'est pas celui qui y est décrit, le script s'arrête et donne la taille et le SHA256 du sien. Si le fichier de Lichess est nouveau, écrivez ces deux valeurs dans `mate_puzzles.json`. Avec le même fichier, `mawk` et GNU `awk` donnent le même paquet, octet pour octet.
-* **Une nouvelle base.** Lichess ne sert que la dernière version de son fichier. Pour une version avec des problèmes plus récents, téléchargez ce fichier dans `files/scripts/puzzles_zipped`, écrivez son SHA256 et sa date dans `mate_puzzles.json`, et faites un commit. Lancez `release.sh` : il s'arrête, et donne la taille et le SHA256 du nouveau paquet. Écrivez-les dans `mate_puzzles.json`, faites un second commit, et relancez `release.sh`. Gardez le fichier de Lichess : une fois que Lichess l'a remplacé, votre copie est le seul moyen de reconstruire le paquet de cette version.
+* **Le paquet dans `release.sh`.** `release.sh` télécharge le fichier de Lichess indiqué dans `mate_puzzles.json`, sauf s'il l'a déjà, et le vérifie avec le SHA256 qui s'y trouve. Il le garde dans `files/scripts/puzzles_zipped`, sous un nom qui commence par sa date, par exemple `2026-12-01-lichess_db_puzzle.csv.zst`. Il le décompresse avec `zstd`, et garde avec `awk` les lignes qui ont exactement l'un des thèmes `mateIn1` à `mateIn5`, un identifiant, une FEN, des coups en notation UCI au nombre que demande le niveau, et une cote. Sept problèmes du fichier du 1er décembre 2026 ont le thème `mate` sans aucun `mateIn` : ils ne sont pas retenus. Les fichiers gardent l'ordre du fichier de Lichess, et la date du paquet est celle du fichier de Lichess, pas celle du commit. Le paquet ne dépend donc que du fichier de Lichess, et sa taille et son SHA256 peuvent être écrits dans `mate_puzzles.json` avant le commit de la version. Si le paquet que `release.sh` construit n'est pas celui qui y est décrit, le script s'arrête et donne la taille et le SHA256 du sien. Avec le même fichier, `mawk` et GNU `awk` donnent le même paquet, octet pour octet.
+* **Une nouvelle base.** Lichess ne sert que la dernière version de son fichier. Pour qu'une nouvelle version de Nibbler-NG ait les derniers problèmes, lancez `UPDATE_MATE_PUZZLES=1 sh files/scripts/release.sh`. Si Lichess a un fichier plus récent que celui de `mate_puzzles.json`, le script le télécharge, le vérifie avec la [liste des SHA256 que publie Lichess](https://database.lichess.org/sha256sums.txt), construit le paquet, et écrit les nouvelles valeurs dans `mate_puzzles.json`. Il affiche aussi les nouveaux nombres et les nouvelles tailles : mettez à jour ceux que donne cette section, faites un commit, puis lancez `release.sh` comme d'habitude. Si Lichess n'a rien de plus récent, le script le dit et ne change rien. Lichess publie sa liste quelques heures après le fichier : d'ici là, le script vous demande de réessayer plus tard. L'ancien fichier reste dans `files/scripts/puzzles_zipped`. Gardez-le : une fois que Lichess a remplacé un fichier, votre copie est le seul moyen de reconstruire le paquet de cette version.
 
 ## Analyse de votre partie par IA
 
@@ -527,7 +526,7 @@ Vous n'êtes pas non plus obligé de croire les archives sur parole : vous pouve
 
 Les archives sont construites par le script `files/scripts/release.sh`.
 
-Le script a besoin de `git`, `curl`, `sha256sum`, `python3`, `zip`, de GNU `tar`, de `gzip` et de `zstd` (pour le paquet des problèmes de mat), ainsi que de `find`, `sort`, `touch` (GNU coreutils, pour `touch -d @SECONDS`), `chmod`, `awk` et `sed`. Il est écrit pour un shell POSIX et a été testé sous Debian.
+Le script a besoin de `git`, `curl`, `sha256sum`, `python3`, `zip`, de GNU `tar`, de `gzip` et de `zstd` (pour le paquet des problèmes de mat), ainsi que de `find`, `sort`, `touch` (GNU coreutils, pour `touch -d @SECONDS`), `chmod`, `awk` et `sed`. Il est écrit pour un shell POSIX et a été testé sous Debian. Une première construction occupe environ 4 Go sur le disque.
 
 Sous Debian ou Ubuntu, certains de ces outils sont fournis avec toute installation. Cette commande, lancée en root, installe les autres, ainsi que `gpg`, dont se sert `git verify-tag` à l'étape 2 :
 
@@ -552,30 +551,7 @@ gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91A
 
 Relancez ensuite `git verify-tag v4.4.0`. Il doit annoncer une signature valide de `root@deuza.net`. S'il affiche une ligne d'empreinte de la clé primaire (`Primary key fingerprint` avec gpg en anglais), cette empreinte doit être celle donnée dans "Vérifier une version". Comme `gpg --verify`, il peut aussi afficher l'avertissement sur la certification, pour la même raison.
 
-### 3. Les moteurs
-
-Si la version fournit des moteurs, c'est-à-dire si son `files/scripts/engines.lock` en décrit, déposez leurs archives officielles dans `files/scripts/engines_zipped` avant de lancer `release.sh`, qui les vérifie mais ne les télécharge jamais. Il en va de même pour les moteurs en plus, dont certains sont publiés sous la forme d'un simple exécutable. Depuis la racine du clone :
-
-```bash
-mkdir -p files/scripts/engines_zipped
-awk '$1 == "archive" || $1 == "file" { print $5 }' files/scripts/engines.lock |
-	(cd files/scripts/engines_zipped && xargs -n 1 curl -fLO)
-```
-
-### 4. Le fichier de Lichess
-
-Le paquet des problèmes de mat est construit à partir d'un fichier de Lichess, indiqué dans `files/src/mate_puzzles.json` (voir [Problèmes de mat](#problèmes-de-mat)). Comme les moteurs, ce fichier doit être en place avant de lancer le script, qui le vérifie mais ne le télécharge jamais :
-
-```bash
-mkdir -p files/scripts/puzzles_zipped
-curl -fL -o files/scripts/puzzles_zipped/lichess_db_puzzle.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
-```
-
-Lichess ne sert que la dernière version de ce fichier. Une fois que Lichess a remplacé celui qui a servi à la version, `release.sh` refuse le nouveau, dont le SHA256 diffère. Dans ce cas, `SKIP_MATE_PUZZLES=1 sh files/scripts/release.sh` construit les autres fichiers, qui sont les mêmes que ceux de la version, sans le paquet des problèmes de mat.
-
-Pour une version avec des problèmes plus récents, voyez "Une nouvelle base" dans [Problèmes de mat](#problèmes-de-mat).
-
-### 5. La construction
+### 3. La construction
 
 Depuis la racine du clone :
 
@@ -585,16 +561,20 @@ sh files/scripts/release.sh
 
 `files/scripts/release.sh` ensuite :
 
-* Refuse de construire si `files/src`, `files/res`, `files/engines`, `files/scripts/engines.lock`, `files/scripts/install.sh`, `files/scripts/install_mac.sh`, `files/misc/screenshots` ou les fichiers de la racine du dépôt que les archives contiennent (voir plus bas) diffèrent en quoi que ce soit du commit.
+* Refuse de construire si `files/src`, `files/res`, `files/engines`, `files/misc/screenshots`, `engines.lock`, `builder.py`, `release.sh`, `install.sh` ou `install_mac.sh` dans `files/scripts`, ou les fichiers de la racine du dépôt que les archives contiennent (voir plus bas) diffèrent en quoi que ce soit du commit.
+* Télécharge le fichier de Lichess dont le paquet des problèmes de mat est tiré, et le vérifie avec le SHA256 de `files/src/mate_puzzles.json` (voir [Problèmes de mat](#problèmes-de-mat)), sauf avec `SKIP_MATE_PUZZLES=1`.
 * Télécharge les archives officielles d'Electron indiquées dans `files/scripts/builder.py`, et les vérifie avec la liste des sommes de contrôle d'Electron.
-* Vérifie les fichiers des moteurs, moteurs en plus compris, avec les SHA256 de `files/scripts/engines.lock`, et s'arrête si l'un manque ou diffère. Pour un fichier manquant, il donne son adresse officielle.
-* Vérifie le fichier de Lichess avec le SHA256 de `files/src/mate_puzzles.json`, et s'arrête s'il manque ou diffère, sauf avec `SKIP_MATE_PUZZLES=1`.
+* Télécharge les fichiers officiels des moteurs, moteurs en plus compris, aux adresses indiquées dans `files/scripts/engines.lock`, et les vérifie avec les SHA256 qui s'y trouvent.
 * Lance `builder.py`, puis range les moteurs dans le dossier `engines` de chaque version construite, avec les sources de Lc0, que git récupère aux commits indiqués dans `engines.lock`. Il fait de même pour les moteurs en plus, dans un dossier `engines` à part. Il crée ensuite les deux archives de moteurs en plus, et écrit le nom, la taille et le SHA256 de chacune dans l'`engines/extra.json` du Nibbler-NG de la même plateforme. Enfin, il crée les deux archives de Nibbler-NG dans `files/scripts/dist`. Dans toutes ces archives, les droits, l'ordre des fichiers et les propriétaires sont normalisés, et chaque date est celle du commit. Si vous définissez `SOURCE_DATE_EPOCH`, elle remplace cette date : ne la définissez pas pour obtenir les archives publiées.
 * Construit le paquet des problèmes de mat à partir du fichier de Lichess, avec la date de ce fichier, et le vérifie avec `mate_puzzles.json` (voir [Problèmes de mat](#problèmes-de-mat)). Il copie ensuite `install.sh` et `install_mac.sh` dans `files/scripts/dist`, tels qu'ils sont dans le commit. Enfin, il écrit le `SHA256SUMS` des sept fichiers, ou des six autres avec `SKIP_MATE_PUZZLES=1`.
 
+Vous n'avez rien à télécharger à la main. La première construction télécharge environ 1,1 Go, qu'elle garde dans `files/scripts/electron_zipped`, `files/scripts/engines_zipped` et `files/scripts/puzzles_zipped`, trois dossiers que git ignore. Les constructions suivantes vérifient de nouveau ces fichiers, et ne téléchargent de nouveau que ceux qui ont changé. Elles ont tout de même besoin du réseau : chacune lit les listes de sommes de contrôle d'Electron et de Lichess, et git récupère les sources des moteurs, environ 70 Mo, qui ne sont pas gardées. Un fichier téléchargé qui ne correspond pas à sa somme de contrôle arrête la construction.
+
+Lichess ne sert que la dernière version de son fichier. Une fois que Lichess a remplacé celui qui a servi à la version, `release.sh` ne peut plus le télécharger : il s'arrête, et dit ce que vous pouvez faire. Pour une ancienne version, `SKIP_MATE_PUZZLES=1 sh files/scripts/release.sh` construit les autres fichiers, qui sont les mêmes que ceux de la version, sans le paquet des problèmes de mat.
+
 À la racine de chaque archive de Nibbler-NG, à côté de l'exécutable, `builder.py` place la licence de Nibbler-NG, `LICENSE.md` (GPL v3), et sa documentation : `README.md`, `ENGINES.md`, `TECHNICAL.md`, leurs versions françaises et `CHANGELOG.md`, les mêmes fichiers que dans le dépôt. Les captures d'écran qu'affichent le README et ENGINES les accompagnent, dans `files/misc/screenshots`, où ces documents les cherchent. La licence d'Electron (MIT), que son archive nomme `LICENSE`, est renommée `LICENSE.electron.txt`, comme le fait electron-builder, pour ne pas passer pour celle de Nibbler-NG. À côté, `LICENSES.chromium.html` donne les licences de Chromium et des bibliothèques qu'il utilise.
 
-### 6. La comparaison
+### 4. La comparaison
 
 Téléchargez le `SHA256SUMS` de la version depuis sa page, et vérifiez vos archives avec lui :
 
@@ -604,7 +584,7 @@ Téléchargez le `SHA256SUMS` de la version depuis sa page, et vérifiez vos arc
 
 Chacun de vos fichiers doit afficher `OK`.
 
-Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archives sont identiques aux archives publiées, octet pour octet : les deux fichiers `SHA256SUMS` sont donc identiques eux aussi. Si vos versions de ces outils produisent une archive différente, comparez plutôt les contenus. Ils doivent être identiques quels que soient les outils, à un fichier près (voir plus bas) :
+Construites avec les mêmes outils (GNU tar, gzip et zip d'Info-ZIP), vos archives sont identiques aux archives publiées, octet pour octet : les deux fichiers `SHA256SUMS` sont donc identiques eux aussi, sauf qu'il manque au vôtre la ligne des problèmes de mat avec `SKIP_MATE_PUZZLES=1`. Si vos versions de ces outils produisent une archive différente, comparez plutôt les contenus. `release.sh` peut alors s'arrêter à son paquet des problèmes de mat, qui n'est plus celui que décrit `mate_puzzles.json` : les archives sont tout de même dans `files/scripts/dist`. Les contenus doivent être identiques quels que soient les outils, à un fichier près (voir plus bas) :
 
 ```bash
 mkdir publiee locale
@@ -614,6 +594,17 @@ diff -r publiee locale && echo "Contenus identiques"
 ```
 
 Un fichier diffère alors : `engines/extra.json`, qui contient le SHA256 de votre propre archive de moteurs en plus. Comparez de la même façon le contenu de cette archive et celui de l'archive publiée.
+
+### 5. Pour le mainteneur d'un fork
+
+`release.sh` construit aussi votre propre version. Dans votre fork, changez ce qui suit, faites un commit, puis lancez le script : il refuse de construire à partir de fichiers qui diffèrent du commit.
+
+* **Votre dépôt.** Nibbler-NG cherche les nouvelles versions, les moteurs en plus et les problèmes de mat dans les versions que publie `deuza/nibbler-ng`, et les scripts d'installation aussi. `grep -rn deuza/nibbler-ng files/src files/scripts/builder.py files/scripts/install*.sh` donne les lignes du code où mettre le nom de votre dépôt à la place. S'il ne s'appelle pas `nibbler-ng`, changez aussi `NIBBLER` dans `files/scripts/install_mac.sh` : GitHub donne au dossier de son zip le nom du dépôt. Les commandes du README, que les archives contiennent, citent aussi `deuza/nibbler-ng`.
+* **La version.** Elle est dans `files/src/package.json` et `files/src/package-lock.json`, et dans `files/scripts/install_mac.sh` (`VERSION`). `release.sh` s'arrête si le premier et le dernier diffèrent.
+* **Electron.** `files/scripts/builder.py` nomme ses deux archives, et `files/scripts/install_mac.sh` donne sa version (`ELECTRON_VERSION`). `release.sh` s'arrête si elles ne concordent pas.
+* **Les moteurs.** Pour une autre version d'un moteur, changez son adresse, son SHA256 et, s'il y en a un, le commit de ses sources dans `files/scripts/engines.lock`, dont les commentaires expliquent chaque champ. Changez aussi son nom, dans `files/engines/windows/engines.json` et `files/engines/linux/engines.json`. `release.sh` télécharge alors le nouveau fichier.
+* **Les problèmes de mat.** `UPDATE_MATE_PUZZLES=1 sh files/scripts/release.sh` prend le dernier fichier de Lichess (voir "Une nouvelle base" dans [Problèmes de mat](#problèmes-de-mat)).
+* **La version publiée.** Son tag doit être `v` suivi du numéro de version, et les fichiers de `files/scripts/dist` doivent y être joints : c'est là que Nibbler-NG et les scripts d'installation les téléchargent. `release.sh` se termine par la commande qui signe `SHA256SUMS`, avec votre propre clé.
 
 ## Lancer depuis les sources
 

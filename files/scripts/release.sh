@@ -6,6 +6,11 @@
 #
 #     sh files/scripts/release.sh
 #
+# Before the commit of a new release, to give it the latest mate puzzles (see
+# step 7):
+#
+#     UPDATE_MATE_PUZZLES=1 sh files/scripts/release.sh
+#
 # What it does:
 #
 #   1. Reads the Nibbler-NG version from files/src/package.json and the Electron
@@ -14,10 +19,10 @@
 #      user's Mac, names the same two versions.
 #   2. Downloads the official Electron archives for Windows and Linux (x64),
 #      with Electron's own SHA256SUMS list, and checks them against it.
-#   3. Checks the official archives of the engines that come with Nibbler, and
-#      those of the extra engines, placed beforehand in
-#      files/scripts/engines_zipped/, against the SHA256 of
-#      files/scripts/engines.lock. It never downloads them.
+#   3. Downloads the official archives of the engines that come with Nibbler,
+#      and those of the extra engines, from the addresses given in
+#      files/scripts/engines.lock, and checks them against the SHA256 given
+#      there.
 #   4. Runs builder.py, which assembles the Windows and Linux versions, with
 #      the licence and the documentation of Nibbler-NG next to the executable
 #      (LICENSE.md, README, CHANGELOG, ENGINES and TECHNICAL), the screenshots
@@ -42,21 +47,31 @@
 #      and the SHA256 of the archive of extra engines of its platform, which
 #      Engine > Install the extra engines... downloads and checks against it.
 #   7. Builds the package of mate puzzles, the same for every platform, from
-#      the puzzle database of Lichess (a dump of database.lichess.org, placed
-#      beforehand in files/scripts/puzzles_zipped/ and checked against the
-#      SHA256 of files/src/mate_puzzles.json). Its size and its SHA256 are in
-#      that same file, written before the commit of the release: Play > Mate
-#      puzzles > Install the puzzle database... checks its download against
-#      them, macOS included, and the build stops if the package differs.
-#      SKIP_MATE_PUZZLES=1 leaves the package out, for one who rebuilds an
-#      older release: Lichess serves the latest dump only, so the one that an
-#      older release names may be gone. The other files are the same, and
-#      SHA256SUMS then lists them alone.
+#      the puzzle database of Lichess (a dump of database.lichess.org, which it
+#      downloads before anything else, and checks against the SHA256 given in
+#      files/src/mate_puzzles.json).
+#      Its size and its SHA256 are in that same file, written before the commit
+#      of the release: Play > Mate puzzles > Install the puzzle database...
+#      checks its download against them, macOS included, and the build stops if
+#      the package differs.
+#      Lichess serves the latest dump only, and replaces it about once a month:
+#        - UPDATE_MATE_PUZZLES=1 is for a new release. If Lichess has a newer
+#          dump than the one of mate_puzzles.json, it downloads it, checks it
+#          against the SHA256 published by Lichess, makes the package, and
+#          writes in mate_puzzles.json what describes them both, to be
+#          committed. It builds nothing else.
+#        - SKIP_MATE_PUZZLES=1 is for one who rebuilds an older release, whose
+#          dump is gone: it leaves the package out. The other files are the
+#          same, and SHA256SUMS then lists them alone.
 #   8. Copies the two installation scripts, files/scripts/install.sh and
 #      files/scripts/install_mac.sh, into files/scripts/dist, as they are in
 #      the commit, and lists them in SHA256SUMS after the archives: the
 #      release holds them, so that they can be downloaded from it with no
 #      clone of the repository, and the signature of SHA256SUMS covers them.
+#
+# These downloads stay in files/scripts/electron_zipped/, engines_zipped/ and
+# puzzles_zipped/ (ignored by git), for the next build, and are checked on every
+# run. Only the sources of the engines are fetched again by each build.
 #
 # All dates are set to SOURCE_DATE_EPOCH, see
 # https://reproducible-builds.org/specs/source-date-epoch/
@@ -81,6 +96,41 @@ info() {
 	printf '==> %s\n' "$1"
 }
 
+# download FILE SHA256 URL: puts in FILE what URL gives, unless FILE is already
+# there with this SHA256. If FILE has another one, it is kept as FILE.old. If URL
+# gives a file with another SHA256, it is deleted, FILE stays as it was, and the
+# function returns 1, with the SHA256 received in $received.
+download() {
+	if [ ! -f "$1" ]; then
+		info "Downloading ${1##*/}"
+	elif printf '%s  %s\n' "$2" "$1" | sha256sum -c --status -; then
+		return 0
+	else
+		info "Downloading ${1##*/}: the one in place has another SHA256"
+	fi
+	if ! curl --proto '=https' --tlsv1.2 -fL -o "$1.part" "$3"; then
+		rm -f "$1.part"
+		die "cannot download $3
+If you have this file, place it there:
+    $1"
+	fi
+	if ! printf '%s  %s\n' "$2" "$1.part" | sha256sum -c --status -; then
+		received=$(sha256sum <"$1.part" | cut -d' ' -f1)
+		rm -f "$1.part"
+		return 1
+	fi
+	[ ! -f "$1" ] || mv "$1" "$1.old" || die "cannot rename $1"
+	mv "$1.part" "$1" || die "cannot write $1"
+}
+
+# last_modified URL: when the file of URL was last changed, in seconds since
+# 1970, or nothing if this cannot be read.
+last_modified() {
+	modified=$(curl --proto '=https' --tlsv1.2 --max-time 60 -fsSIL "$1" | tr -d '\r' |
+		sed -n 's/^[Ll]ast-[Mm]odified: *//p' | tail -n 1)
+	[ -z "$modified" ] || date -u -d "$modified" +%s || :
+}
+
 # Everything below must not depend on the environment of whoever runs the
 # script: fixed locale for sorting, UTC for the dates stored in zip files, and
 # a umask that does not leave files group-writable.
@@ -98,8 +148,15 @@ case ${SKIP_MATE_PUZZLES:-} in
 1) skip_puzzles=1 ;;
 *) die "SKIP_MATE_PUZZLES must be 1 or unset, not '$SKIP_MATE_PUZZLES'" ;;
 esac
+case ${UPDATE_MATE_PUZZLES:-} in
+'' | 0) update_puzzles= ;;
+1) update_puzzles=1 ;;
+*) die "UPDATE_MATE_PUZZLES must be 1 or unset, not '$UPDATE_MATE_PUZZLES'" ;;
+esac
+[ -z "$skip_puzzles" ] || [ -z "$update_puzzles" ] ||
+	die "SKIP_MATE_PUZZLES=1 and UPDATE_MATE_PUZZLES=1 exclude each other"
 [ -n "$skip_puzzles" ] || command -v zstd >/dev/null 2>&1 ||
-	die "zstd is needed but was not found (SKIP_MATE_PUZZLES=1 builds the other files without it)"
+	die "zstd is needed for the mate puzzles but was not found (a build with SKIP_MATE_PUZZLES=1 does without it)"
 
 # Locate the repository from the place of this script, wherever it is run from.
 script_dir=$(cd "$(dirname "$0")" && pwd)
@@ -113,14 +170,17 @@ cd "$repo_dir"
 # engines.lock describe: any file that is not exactly the committed one
 # (modified, untracked or ignored) would end up in the archives without being
 # part of the commit. The two installation scripts go to the release as they
-# are on disk too.
+# are on disk too, and builder.py and this script make all the rest.
+# UPDATE_MATE_PUZZLES=1 builds none of the archives, and changes one of these
+# files.
 committed="files/src files/res files/engines files/scripts/engines.lock"
+committed="$committed files/scripts/release.sh files/scripts/builder.py"
 committed="$committed files/scripts/install.sh files/scripts/install_mac.sh"
 committed="$committed files/misc/screenshots"
 committed="$committed LICENSE.md README.md README.fr.md CHANGELOG.md"
 committed="$committed ENGINES.md ENGINES.fr.md TECHNICAL.md TECHNICAL.fr.md"
 # shellcheck disable=SC2086 # $committed is a list of paths without spaces.
-if [ -n "$(git status --porcelain --ignored -- $committed)" ]; then
+if [ -z "$update_puzzles" ] && [ -n "$(git status --porcelain --ignored -- $committed)" ]; then
 	git status --short --ignored -- $committed >&2
 	die "$committed must not differ from the commit (see above): build from a clean checkout"
 fi
@@ -154,6 +214,235 @@ export SOURCE_DATE_EPOCH
 info "Nibbler-NG $version, Electron $electron, commit $(git rev-parse HEAD)"
 info "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH ($(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y-%m-%d %H:%M:%S UTC'))"
 
+# normalise BUILD: the same permissions whatever the umask of the clone (read
+# for everyone, write for the owner only, execute only where the file already
+# had it), and the same date for every file and directory.
+normalise() {
+	[ -d "$dist_dir/$1" ] || die "$1 was not created"
+	chmod -R u+rwX,go+rX,go-w "$dist_dir/$1"
+	find "$dist_dir/$1" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+}
+
+# The package of mate puzzles: a folder puzzles with one file per level,
+# mate1.csv to mate5.csv (the themes mateIn1 to mateIn5 of Lichess, mateIn5
+# being a mate in 5 or more), each line PuzzleId,FEN,Moves,Rating in the order
+# of the dump, and a README.txt. A line that is not what Nibbler-NG expects
+# (fields, FEN, moves, number of moves for the level) is left out. Nothing in
+# the package depends on the commit, its date is the one of the dump: its
+# SHA256 can be written in mate_puzzles.json before the commit of the release.
+make_puzzles_package() {
+	cd "$dist_dir"
+	puzzles=nibbler-ng-$version-mate-puzzles
+	puzzles_dir=$dist_dir/$puzzles/puzzles
+	mkdir -p "$puzzles_dir"
+	info "Extracting the mate puzzles from ${puzzles_url##*/}"
+	rm -f "$dist_dir/zstd.failed" "$dist_dir/tar.failed"
+	skipped=$({ zstd -q -dc "$puzzles_dump" || : >"$dist_dir/zstd.failed"; } | awk -F, -v dir="$puzzles_dir" '
+	NR == 1 {
+		for (i = 1; i <= NF; i++) {
+			col[$i] = i
+		}
+		if (!("PuzzleId" in col) || !("FEN" in col) || !("Moves" in col) || !("Rating" in col) || !("Themes" in col)) {
+			print "release.sh: the first line of the dump does not name the columns PuzzleId, FEN, Moves, Rating and Themes" >"/dev/stderr"
+			failed = 1
+			exit 1
+		}
+		fields = NF
+		for (n = 1; n <= 5; n++) {
+			print "PuzzleId,FEN,Moves,Rating" >(dir "/mate" n ".csv")
+		}
+		next
+	}
+	NF != fields {
+		skipped++
+		next
+	}
+	{
+		level = 0
+		k = split($(col["Themes"]), themes, " ")
+		for (i = 1; i <= k; i++) {
+			if (themes[i] ~ "^mateIn[1-5]$") {
+				level = level ? -1 : substr(themes[i], 7) + 0
+			}
+		}
+		if (level == 0) {
+			next
+		}
+		id = $(col["PuzzleId"])
+		fen = $(col["FEN"])
+		moves = $(col["Moves"])
+		rating = $(col["Rating"])
+		m = split(moves, move, " ")
+		ok = level > 0 && id ~ "^[A-Za-z0-9]+$" && length(id) <= 16 && rating ~ "^[0-9]+$" && length(rating) <= 5
+		ok = ok && fen ~ "^[1-8KQRBNPkqrbnp/]+ [wb] [KQkq-]+ [a-h1-8-]+ [0-9]+ [0-9]+$"
+		ok = ok && m % 2 == 0 && (level < 5 ? m == 2 * level : m >= 10)
+		for (i = 1; ok && i <= m; i++) {
+			ok = move[i] ~ "^[a-h][1-8][a-h][1-8][qrbn]?$"
+		}
+		if (!ok) {
+			skipped++
+			next
+		}
+		print id "," fen "," moves "," rating >(dir "/mate" level ".csv")
+	}
+	END {
+		if (failed) {
+			exit 1
+		}
+		print skipped + 0
+	}') || die "cannot extract the mate puzzles from ${puzzles_url##*/} (see above)"
+	[ ! -e "$dist_dir/zstd.failed" ] || die "zstd could not read ${puzzles_url##*/}"
+	counts=""
+	for n in 1 2 3 4 5; do
+		counts="${counts}mate$n.csv: $(($(wc -l <"$puzzles_dir/mate$n.csv") - 1)) puzzles
+"
+	done
+	cat >"$puzzles_dir/README.txt" <<-EOF
+		Mate puzzles for Nibbler-NG (Play > Mate puzzles)
+
+		The puzzles of the Lichess puzzle database that have one of the themes
+		mateIn1 to mateIn5, one file per theme: mate1.csv to mate5.csv (mateIn5 is a
+		mate in 5 or more). Each line holds four fields of the database:
+		PuzzleId,FEN,Moves,Rating. FEN is the position before the move of the
+		opponent, which is the first of Moves (UCI): the other moves are the
+		solution. The page of a puzzle on Lichess is
+		https://lichess.org/training/<PuzzleId>
+
+		Source: https://database.lichess.org/#puzzles
+		File: ${puzzles_url##*/} of $puzzles_date
+		SHA256: $puzzles_source_sha256
+		Licence: Creative Commons CC0, like all the exports of database.lichess.org
+
+		${counts}
+		Made by files/scripts/release.sh of Nibbler-NG:
+		https://github.com/deuza/nibbler-ng
+	EOF
+	info "Mate puzzles left out: $skipped line(s) of the dump"
+	normalise "$puzzles"
+	info "Creating $puzzles.tar.gz"
+	{ tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \
+		--mtime="@$(date -u -d "$puzzles_date" +%s)" -C "$puzzles" -cf - puzzles || : >"$dist_dir/tar.failed"; } |
+		gzip -9 -n >"$puzzles.tar.gz"
+	[ ! -e "$dist_dir/tar.failed" ] || die "tar could not make $puzzles.tar.gz (see above)"
+	size=$(wc -c <"$puzzles.tar.gz" | tr -d ' ')
+	sha256=$(sha256sum <"$puzzles.tar.gz" | cut -d' ' -f1)
+}
+
+# Mate puzzles: the dump of the puzzle database of Lichess (CC0) that
+# files/src/mate_puzzles.json names by its address, its date and its SHA256.
+# The same file gives the size and the SHA256 of the package of mate puzzles
+# made from that dump (see above). It is part of the sources of Nibbler-NG, so
+# that every platform has it, macOS included: install_mac.sh takes files/src
+# from the sources of the tag.
+#
+# Lichess serves the latest dump only, so this comes first: of all that this
+# script downloads, it is the one that can be gone. The dump is kept in
+# puzzles_zipped under a name that starts with its date, so that a newer one
+# does not replace the only copy from which the package of an older release can
+# be built again.
+puzzles_json=files/src/mate_puzzles.json
+puzzles_fields=$(python3 -I -c 'import json, re, sys
+o = json.load(open(sys.argv[1]))
+def text(key, pattern):
+    return isinstance(o.get(key), str) and re.fullmatch(pattern, o[key]) is not None
+if not (text("source", r"https://[A-Za-z0-9./_-]+/[A-Za-z0-9][A-Za-z0-9._-]*") and text("source_sha256", r"[0-9a-f]{64}") and
+        text("source_date", r"[0-9]{4}-[0-9]{2}-[0-9]{2}") and type(o.get("size")) is int and o["size"] > 0 and text("sha256", r"[0-9a-f]{64}")):
+    sys.exit("unexpected content")
+print(o["source"], o["source_sha256"], o["source_date"], o["size"], o["sha256"])' "$repo_dir/$puzzles_json") ||
+	die "cannot read $puzzles_json"
+read -r puzzles_url puzzles_source_sha256 puzzles_date puzzles_size puzzles_sha256 <<EOF
+$puzzles_fields
+EOF
+puzzles_name=${puzzles_url##*/}
+puzzles_zip_dir=$script_dir/puzzles_zipped
+
+if [ -n "$skip_puzzles" ]; then
+	info "SKIP_MATE_PUZZLES=1: no package of mate puzzles"
+else
+	# The SHA256 of the dump that Lichess serves, from the list that it
+	# publishes some hours after the dump, or nothing if it cannot be read.
+	sums_url=${puzzles_url%/*}/sha256sums.txt
+	info "Reading $sums_url"
+	listed=$(curl --proto '=https' --tlsv1.2 --max-time 60 -fsSL "$sums_url" | awk -v name="$puzzles_name" '
+		{ n = $2; sub(/^\*/, "", n); if (n == name && length($1) == 64 && $1 ~ /^[0-9a-f]+$/) print $1 }')
+	named_by=$puzzles_json
+
+	if [ -n "$update_puzzles" ]; then
+		[ -n "$listed" ] || die "cannot read the SHA256 of $puzzles_name in $sums_url"
+		latest=$(last_modified "$puzzles_url")
+		[ -n "$latest" ] || die "cannot read the date of $puzzles_url"
+		listed_at=$(last_modified "$sums_url")
+		[ -n "$listed_at" ] || die "cannot read the date of $sums_url"
+		later="Lichess publishes the SHA256 of a new file some hours after it: try again later"
+		[ "$listed_at" -ge "$latest" ] ||
+			die "Lichess has a file of $(date -u -d "@$latest" +%Y-%m-%d), newer than $sums_url. $later"
+		if [ "$listed" = "$puzzles_source_sha256" ]; then
+			info "$puzzles_json already names the latest Lichess file, of $puzzles_date: nothing to do"
+			exit 0
+		fi
+		latest=$(date -u -d "@$latest" +%Y-%m-%d)
+		info "Lichess has a newer file, of $latest: $puzzles_json names the one of $puzzles_date"
+		puzzles_date=$latest
+		puzzles_source_sha256=$listed
+		named_by=$sums_url
+	elif [ -z "$listed" ]; then
+		info "It gives no SHA256 of $puzzles_name: going on without it"
+	fi
+
+	puzzles_dump=$puzzles_zip_dir/$puzzles_date-$puzzles_name
+	mkdir -p "$puzzles_zip_dir"
+	if [ -n "$update_puzzles" ]; then
+		advice=$later
+	else
+		advice="For a new release, run this, commit $puzzles_json, then build:
+    UPDATE_MATE_PUZZLES=1 sh files/scripts/release.sh
+To build an older release again, leave the mate puzzles out:
+    SKIP_MATE_PUZZLES=1 sh files/scripts/release.sh
+or, if you have kept its file (SHA256 $puzzles_source_sha256), place it there:
+    $puzzles_dump"
+	fi
+	if [ -n "$listed" ] && [ "$listed" != "$puzzles_source_sha256" ]; then
+		if [ ! -f "$puzzles_dump" ] || ! printf '%s  %s\n' "$puzzles_source_sha256" "$puzzles_dump" | sha256sum -c --status -; then
+			die "Lichess no longer serves its file of $puzzles_date, which $puzzles_json names: a newer one has replaced it.
+$advice"
+		fi
+		info "Lichess has a newer file than the one of $puzzles_date: for a new release, see UPDATE_MATE_PUZZLES=1"
+	fi
+	download "$puzzles_dump" "$puzzles_source_sha256" "$puzzles_url" ||
+		die "the file of $puzzles_url is not, or no longer, the one that $named_by names (SHA256 $received, not $puzzles_source_sha256).
+$advice"
+	info "${puzzles_dump##*/} matches $named_by"
+fi
+
+# UPDATE_MATE_PUZZLES=1: the package is made only to know its size, its SHA256
+# and the figures that TECHNICAL.md gives.
+if [ -n "$update_puzzles" ]; then
+	dist_dir=$puzzles_zip_dir/package.tmp
+	trap 'rm -rf "$dist_dir"' EXIT
+	trap 'trap - EXIT; rm -rf "$dist_dir"; exit 1' HUP INT TERM
+	rm -rf "$dist_dir"
+	mkdir "$dist_dir"
+	make_puzzles_package
+	unpacked=$(cat "$puzzles_dir"/* | wc -c | tr -d ' ')
+	mates=$(($(cat "$puzzles_dir"/*.csv | wc -l) - 5))
+	cd "$repo_dir"
+	python3 -I -c 'import json, sys
+path, source_date, source_sha256, size, sha256 = sys.argv[1:]
+with open(path) as f:
+    o = json.load(f)
+o.update(size=int(size), sha256=sha256, source_sha256=source_sha256, source_date=source_date)
+with open(path, "w") as f:
+    f.write(json.dumps(o, indent="\t") + "\n")' "$puzzles_json" "$puzzles_date" "$puzzles_source_sha256" "$size" "$sha256" ||
+		die "cannot write $puzzles_json"
+	info "$puzzles_json now describes the package made from the Lichess file of $puzzles_date:"
+	printf '%s: %s puzzles\n' "$puzzles_name" "$(($(zstd -q -dc "$puzzles_dump" | wc -l) - 1))"
+	printf 'mates: %s puzzles\n' "$mates"
+	printf '%s' "$counts"
+	printf 'package: %s bytes, %s once unpacked\n' "$size" "$unpacked"
+	info "TECHNICAL.md and TECHNICAL.fr.md give these figures: update them, commit, then run release.sh"
+	exit 0
+fi
+
 # Electron archives: downloaded once into electron_zipped (ignored by git),
 # and checked against Electron's SHA256SUMS on every run.
 zip_dir=$script_dir/electron_zipped
@@ -184,59 +473,33 @@ for platform in win32-x64 linux-x64; do
 	info "$archive matches Electron's SHA256SUMS"
 done
 
-# Engines that come with Nibbler, and extra engines: the maintainer places
-# their official archives (or their executable, for an engine published as a
-# bare file) in engines_zipped (ignored by git), and this script only checks
-# them against the SHA256 of engines.lock. A missing or different file stops
-# the build.
+# Engines that come with Nibbler, and extra engines: their official archives
+# (or their executable, for an engine published as a bare file), downloaded
+# once into engines_zipped (ignored by git) from the addresses of engines.lock,
+# and checked against the SHA256 of engines.lock on every run.
 engines_lock=$script_dir/engines.lock
 engines_zip_dir=$script_dir/engines_zipped
 [ -f "$engines_lock" ] || die "cannot find $engines_lock"
+mkdir -p "$engines_zip_dir"
 
+seen=" "
 while read -r kind platform target value url; do
 	case $kind in
 	archive | file) ;;
 	*) continue ;;
 	esac
 	archive=${url##*/}
-	[ -f "$engines_zip_dir/$archive" ] ||
-		die "$archive is not in $engines_zip_dir: place the official file there ($url)"
-	printf '%s  %s\n' "$value" "$engines_zip_dir/$archive" | sha256sum -c --quiet - ||
-		die "$archive does not match its SHA256 in engines.lock ($platform, $target)"
+	case $seen in
+	*" $archive=$value "*) ;;
+	*" $archive="*) die "engines.lock names two different files called $archive (the second one for $platform, $target): $engines_zip_dir can hold only one of them" ;;
+	*) seen="$seen$archive=$value " ;;
+	esac
+	download "$engines_zip_dir/$archive" "$value" "$url" ||
+		die "the file of $url is not the one that engines.lock names for $platform, $target (SHA256 $received, not $value).
+If it is the one wanted, write its SHA256 in engines.lock, commit, and run release.sh again. If you have the other one, place it there:
+    $engines_zip_dir/$archive"
 	info "$archive matches engines.lock"
 done <"$engines_lock"
-
-# Mate puzzles: the dump of the puzzle database of Lichess (CC0) that
-# files/src/mate_puzzles.json names by its address and its SHA256, placed by
-# the maintainer in puzzles_zipped (ignored by git), as for the engines: this
-# script never downloads it, and a missing or different file stops the build.
-# The same file gives the size and the SHA256 of the package of mate puzzles
-# made from that dump (see below). It is part of the sources of Nibbler-NG, so
-# that every platform has it, macOS included: install_mac.sh takes files/src
-# from the sources of the tag.
-puzzles_json=files/src/mate_puzzles.json
-puzzles_fields=$(python3 -I -c 'import json, re, sys
-o = json.load(open(sys.argv[1]))
-def text(key, pattern):
-    return isinstance(o.get(key), str) and re.fullmatch(pattern, o[key]) is not None
-if not (text("source", r"https://[A-Za-z0-9./_-]+/[A-Za-z0-9][A-Za-z0-9._-]*") and text("source_sha256", r"[0-9a-f]{64}") and
-        text("source_date", r"[0-9]{4}-[0-9]{2}-[0-9]{2}") and type(o.get("size")) is int and o["size"] > 0 and text("sha256", r"[0-9a-f]{64}")):
-    sys.exit("unexpected content")
-print(o["source"], o["source_sha256"], o["source_date"], o["size"], o["sha256"])' "$repo_dir/$puzzles_json") ||
-	die "cannot read $puzzles_json"
-read -r puzzles_url puzzles_source_sha256 puzzles_date puzzles_size puzzles_sha256 <<EOF
-$puzzles_fields
-EOF
-puzzles_dump=$script_dir/puzzles_zipped/${puzzles_url##*/}
-if [ -n "$skip_puzzles" ]; then
-	info "SKIP_MATE_PUZZLES=1: no package of mate puzzles"
-else
-	[ -f "$puzzles_dump" ] ||
-		die "${puzzles_url##*/} is not in $script_dir/puzzles_zipped: place the file of Lichess there ($puzzles_url), or set SKIP_MATE_PUZZLES=1"
-	printf '%s  %s\n' "$puzzles_source_sha256" "$puzzles_dump" | sha256sum -c --quiet - ||
-		die "${puzzles_url##*/} does not match its SHA256 in $puzzles_json"
-	info "${puzzles_url##*/} matches $puzzles_json"
-fi
 
 # Fresh build directory, then builder.py.
 cd "$repo_dir"
@@ -357,15 +620,6 @@ for name in sorted(os.listdir(extra)):
 		die "the engines.json of $platform does not match engines.lock"
 done
 
-# normalise BUILD: the same permissions whatever the umask of the clone (read
-# for everyone, write for the owner only, execute only where the file already
-# had it), and the same date for every file and directory.
-normalise() {
-	[ -d "$dist_dir/$1" ] || die "$1 was not created"
-	chmod -R u+rwX,go+rX,go-w "$dist_dir/$1"
-	find "$dist_dir/$1" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-}
-
 # extra_json ARCHIVE BUILD: writes in the engines folder of BUILD the file
 # extra.json, with the name, the size in bytes and the SHA256 of ARCHIVE, the
 # archive of extra engines of the same platform. Nibbler-NG downloads that
@@ -409,112 +663,17 @@ info "Creating $linux.tar.gz"
 tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \
 	--mtime="@$SOURCE_DATE_EPOCH" -cf - "$linux" | gzip -9 -n >"$linux.tar.gz"
 
-# The package of mate puzzles: a folder puzzles with one file per level,
-# mate1.csv to mate5.csv (the themes mateIn1 to mateIn5 of Lichess, mateIn5
-# being a mate in 5 or more), each line PuzzleId,FEN,Moves,Rating in the order
-# of the dump, and a README.txt. A line that is not what Nibbler-NG expects
-# (fields, FEN, moves, number of moves for the level) is left out. Nothing in
-# the package depends on the commit, its date is the one of the dump: its
-# SHA256 can be written in mate_puzzles.json before the commit of the release.
+# The package of mate puzzles, which must be the one of mate_puzzles.json.
 if [ -z "$skip_puzzles" ]; then
-	puzzles=nibbler-ng-$version-mate-puzzles
-	puzzles_dir=$dist_dir/$puzzles/puzzles
-	mkdir -p "$puzzles_dir"
-	info "Extracting the mate puzzles from ${puzzles_url##*/}"
-	rm -f "$dist_dir/zstd.failed"
-	skipped=$({ zstd -q -dc "$puzzles_dump" || : >"$dist_dir/zstd.failed"; } | awk -F, -v dir="$puzzles_dir" '
-	NR == 1 {
-		for (i = 1; i <= NF; i++) {
-			col[$i] = i
-		}
-		if (!("PuzzleId" in col) || !("FEN" in col) || !("Moves" in col) || !("Rating" in col) || !("Themes" in col)) {
-			print "release.sh: the first line of the dump does not name the columns PuzzleId, FEN, Moves, Rating and Themes" >"/dev/stderr"
-			failed = 1
-			exit 1
-		}
-		fields = NF
-		for (n = 1; n <= 5; n++) {
-			print "PuzzleId,FEN,Moves,Rating" >(dir "/mate" n ".csv")
-		}
-		next
-	}
-	NF != fields {
-		skipped++
-		next
-	}
-	{
-		level = 0
-		k = split($(col["Themes"]), themes, " ")
-		for (i = 1; i <= k; i++) {
-			if (themes[i] ~ "^mateIn[1-5]$") {
-				level = level ? -1 : substr(themes[i], 7) + 0
-			}
-		}
-		if (level == 0) {
-			next
-		}
-		id = $(col["PuzzleId"])
-		fen = $(col["FEN"])
-		moves = $(col["Moves"])
-		rating = $(col["Rating"])
-		m = split(moves, move, " ")
-		ok = level > 0 && id ~ "^[A-Za-z0-9]+$" && length(id) <= 16 && rating ~ "^[0-9]+$" && length(rating) <= 5
-		ok = ok && fen ~ "^[1-8KQRBNPkqrbnp/]+ [wb] [KQkq-]+ [a-h1-8-]+ [0-9]+ [0-9]+$"
-		ok = ok && m % 2 == 0 && (level < 5 ? m == 2 * level : m >= 10)
-		for (i = 1; ok && i <= m; i++) {
-			ok = move[i] ~ "^[a-h][1-8][a-h][1-8][qrbn]?$"
-		}
-		if (!ok) {
-			skipped++
-			next
-		}
-		print id "," fen "," moves "," rating >(dir "/mate" level ".csv")
-	}
-	END {
-		if (failed) {
-			exit 1
-		}
-		print skipped + 0
-	}') || die "cannot extract the mate puzzles from ${puzzles_url##*/} (see above)"
-	[ ! -e "$dist_dir/zstd.failed" ] || die "zstd could not read ${puzzles_url##*/}"
-	counts=""
-	for n in 1 2 3 4 5; do
-		counts="${counts}mate$n.csv: $(($(wc -l <"$puzzles_dir/mate$n.csv") - 1)) puzzles
-"
-	done
-	cat >"$puzzles_dir/README.txt" <<-EOF
-		Mate puzzles for Nibbler-NG (Play > Mate puzzles)
-
-		The puzzles of the Lichess puzzle database that have one of the themes
-		mateIn1 to mateIn5, one file per theme: mate1.csv to mate5.csv (mateIn5 is a
-		mate in 5 or more). Each line holds four fields of the database:
-		PuzzleId,FEN,Moves,Rating. FEN is the position before the move of the
-		opponent, which is the first of Moves (UCI): the other moves are the
-		solution. The page of a puzzle on Lichess is
-		https://lichess.org/training/<PuzzleId>
-
-		Source: https://database.lichess.org/#puzzles
-		File: ${puzzles_url##*/} of $puzzles_date
-		SHA256: $puzzles_source_sha256
-		Licence: Creative Commons CC0, like all the exports of database.lichess.org
-
-		${counts}
-		Made by files/scripts/release.sh of Nibbler-NG:
-		https://github.com/deuza/nibbler-ng
-	EOF
-	info "Mate puzzles left out: $skipped line(s) of the dump"
-	normalise "$puzzles"
-	info "Creating $puzzles.tar.gz"
-	tar --sort=name --format=gnu --owner=0 --group=0 --numeric-owner \
-		--mtime="@$(date -u -d "$puzzles_date" +%s)" -C "$puzzles" -cf - puzzles | gzip -9 -n >"$puzzles.tar.gz"
-	size=$(wc -c <"$puzzles.tar.gz" | tr -d ' ')
-	sha256=$(sha256sum <"$puzzles.tar.gz" | cut -d' ' -f1)
+	make_puzzles_package
 	if [ "$size" != "$puzzles_size" ] || [ "$sha256" != "$puzzles_sha256" ]; then
 		printf '%s' "$counts" >&2
 		die "$puzzles.tar.gz is not the package that $puzzles_json describes (size $puzzles_size, SHA256 $puzzles_sha256). It has:
     \"size\": $size,
     \"sha256\": \"$sha256\"
-If ${puzzles_url##*/} is the dump wanted, write these two values in $puzzles_json, commit, and run release.sh again."
+It is made from the right Lichess file: the difference comes from another version of tar or gzip, or from a change to release.sh.
+For a new release, write these two values in $puzzles_json, commit, and run release.sh again.
+To check a published release, compare the contents of its archives with those of $dist_dir (see TECHNICAL.md, \"Build it yourself\")."
 	fi
 	info "$puzzles.tar.gz matches $puzzles_json"
 fi

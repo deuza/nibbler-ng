@@ -183,10 +183,9 @@ parts = [
 				"build-it-yourself",
 				"1-the-tools",
 				"2-the-sources",
-				"3-the-engines",
-				"4-the-file-of-lichess",
-				"5-the-build",
-				"6-the-comparison",
+				"3-the-build",
+				"4-the-comparison",
+				"5-for-the-maintainer-of-a-fork",
 			]),
 			({"en": "running-from-the-sources", "fr": "lancer-depuis-les-sources"}, {"en": "Running from the sources and testing a change", "fr": "Lancer depuis les sources et essayer une modification"}, [
 				"running-from-the-sources",

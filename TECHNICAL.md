@@ -36,10 +36,9 @@ This document supplements the [README](README.md) of Nibbler-NG with technical d
 * [Build it yourself](#build-it-yourself)
   * [1. The tools](#1-the-tools)
   * [2. The sources](#2-the-sources)
-  * [3. The engines](#3-the-engines)
-  * [4. The file of Lichess](#4-the-file-of-lichess)
-  * [5. The build](#5-the-build)
-  * [6. The comparison](#6-the-comparison)
+  * [3. The build](#3-the-build)
+  * [4. The comparison](#4-the-comparison)
+  * [5. For the maintainer of a fork](#5-for-the-maintainer-of-a-fork)
 * [Running from the sources](#running-from-the-sources)
 * [Testing a change](#testing-a-change)
 * [The website](#the-website)
@@ -404,8 +403,8 @@ The [README](README.md#mate-puzzles) presents Play > Mate puzzles. Under the hoo
 * **The link.** Play > Mate puzzles > See the puzzle on Lichess opens `https://lichess.org/training/<id>` in your browser, from the main process of Electron, like the other links of Nibbler-NG. The entry is greyed out while a puzzle is being solved. It is enabled once the puzzle is over, whether you solved it or had its solution shown, until the next puzzle. This applies to the puzzle of the day as well as to a mate puzzle.
 * **Nothing is kept.** No history, no score and no statistics: the state of the puzzle is in memory only, as for the puzzle of the day. Only the ticked level is saved, in `config.json`.
 * **Messages.** These messages appear in a box titled "Alert", in English whatever the language of the menus: `Load a puzzle first: Play > Mate puzzles > New puzzle.` when Show the solution finds no puzzle on screen, `The mate puzzles could not be read (<error>). Install them again: Play > Mate puzzles > Install the puzzle database...` when a file is missing or cannot be read, and `No mate puzzle could be read. Install them again: Play > Mate puzzles > Install the puzzle database...` when five lines drawn in a row cannot be read.
-* **The package in `release.sh`.** `release.sh` builds the package from the Lichess file, which it never downloads: the maintainer places that file in `files/scripts/puzzles_zipped`, and `release.sh` checks it against the SHA256 given in `mate_puzzles.json`. The script decompresses the file with `zstd`, then filters its lines with `awk`. It keeps those that have exactly one of the themes `mateIn1` to `mateIn5`, an ID, a FEN, a rating, and as many moves in UCI notation as the level requires. Seven puzzles of the file of 1 December 2026 have the theme `mate` and no `mateIn`: they are left out. The files keep the order of the Lichess file, and the package has the date of the Lichess file, not that of the commit. The package thus depends on the Lichess file only, so its size and its SHA256 can be written in `mate_puzzles.json` before the commit of the release. If the package that `release.sh` builds is not the one described there, the script stops and gives the size and the SHA256 of its package. If the Lichess file is a new one, write these two values into `mate_puzzles.json`. With the same file, `mawk` and GNU `awk` give the same package, byte for byte.
-* **A new database.** Lichess serves only the latest version of its file. For a release with newer puzzles, download that file into `files/scripts/puzzles_zipped`, write its SHA256 and its date into `mate_puzzles.json`, and commit. Run `release.sh`: it stops, and gives the size and the SHA256 of the new package. Write them into `mate_puzzles.json`, commit again, and run `release.sh` again. Keep the Lichess file: once Lichess has replaced it with a newer one, your copy is the only way to build the package of that release again.
+* **The package in `release.sh`.** `release.sh` downloads the Lichess file that `mate_puzzles.json` names, unless it already has it, and checks it against the SHA256 given there. It keeps the file in `files/scripts/puzzles_zipped`, under a name that starts with its date, such as `2026-12-01-lichess_db_puzzle.csv.zst`. The script decompresses the file with `zstd`, then filters its lines with `awk`. It keeps those that have exactly one of the themes `mateIn1` to `mateIn5`, an ID, a FEN, a rating, and as many moves in UCI notation as the level requires. Seven puzzles of the file of 1 December 2026 have the theme `mate` and no `mateIn`: they are left out. The files keep the order of the Lichess file, and the package has the date of the Lichess file, not that of the commit. The package thus depends on the Lichess file only, so its size and its SHA256 can be written in `mate_puzzles.json` before the commit of the release. If the package that `release.sh` builds is not the one described there, the script stops and gives the size and the SHA256 of its package. With the same file, `mawk` and GNU `awk` give the same package, byte for byte.
+* **A new database.** Lichess serves only the latest version of its file. To give a new release the latest puzzles, run `UPDATE_MATE_PUZZLES=1 sh files/scripts/release.sh`. If Lichess has a newer file than the one that `mate_puzzles.json` names, the script downloads it, checks it against the [list of SHA256 that Lichess publishes](https://database.lichess.org/sha256sums.txt), makes the package, and writes the new values into `mate_puzzles.json`. It also displays the new counts and sizes: update those that this section gives, commit, then run `release.sh` as usual. If Lichess has nothing newer, the script says so and changes nothing. Lichess publishes its list some hours after the file: until then, the script asks you to try again later. The earlier file stays in `files/scripts/puzzles_zipped`. Keep it: once Lichess has replaced a file, your copy is the only way to build the package of that release again.
 
 ## AI game analysis
 
@@ -527,7 +526,7 @@ You do not have to take the archives on trust either: you can build them yoursel
 
 The archives are built by the script `files/scripts/release.sh`.
 
-The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar`, `gzip` and `zstd` (for the package of mate puzzles), plus `find`, `sort`, `touch` (GNU coreutils, for `touch -d @SECONDS`), `chmod`, `awk` and `sed`. It is written for a POSIX shell and has been tested on Debian.
+The script needs `git`, `curl`, `sha256sum`, `python3`, `zip`, GNU `tar`, `gzip` and `zstd` (for the package of mate puzzles), plus `find`, `sort`, `touch` (GNU coreutils, for `touch -d @SECONDS`), `chmod`, `awk` and `sed`. It is written for a POSIX shell and has been tested on Debian. A first build takes about 4 GB of disk space.
 
 On Debian or Ubuntu, some of these tools come with any installation. This command, run as root, installs the others, along with `gpg`, which `git verify-tag` uses at step 2:
 
@@ -552,30 +551,7 @@ gpg --keyserver hkps://keys.openpgp.org --recv-keys F04C74F366250DE2A3091E46A91A
 
 Then run `git verify-tag v4.4.0` again. It must report a good signature from `root@deuza.net`. If it shows a `Primary key fingerprint` line, that line must give the fingerprint shown in "Verifying a release". As with `gpg --verify`, the warning about certification may also appear, for the same reason.
 
-### 3. The engines
-
-If the release comes with engines, that is, if its `files/scripts/engines.lock` lists some, place their official archives in `files/scripts/engines_zipped` before you run `release.sh`. The script checks them but never downloads them. The same goes for the extra engines, some of which are published as bare executables. From the root of the clone:
-
-```bash
-mkdir -p files/scripts/engines_zipped
-awk '$1 == "archive" || $1 == "file" { print $5 }' files/scripts/engines.lock |
-	(cd files/scripts/engines_zipped && xargs -n 1 curl -fLO)
-```
-
-### 4. The file of Lichess
-
-The package of mate puzzles is made from a Lichess file, which `files/src/mate_puzzles.json` names (see [Mate puzzles](#mate-puzzles)). Like the engines, this file must be in place before you run the script, which checks it but never downloads it:
-
-```bash
-mkdir -p files/scripts/puzzles_zipped
-curl -fL -o files/scripts/puzzles_zipped/lichess_db_puzzle.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
-```
-
-Lichess serves only the latest version of that file. Once a newer version has replaced the one used for the release, `release.sh` refuses it, since its SHA256 differs. In that case, `SKIP_MATE_PUZZLES=1 sh files/scripts/release.sh` builds the other files, which are the same as in the release, without the package of mate puzzles.
-
-For a release with newer puzzles, see "A new database" in [Mate puzzles](#mate-puzzles).
-
-### 5. The build
+### 3. The build
 
 From the root of the clone:
 
@@ -585,16 +561,20 @@ sh files/scripts/release.sh
 
 `files/scripts/release.sh` then:
 
-* Refuses to build if `files/src`, `files/res`, `files/engines`, `files/scripts/engines.lock`, `files/scripts/install.sh`, `files/scripts/install_mac.sh`, `files/misc/screenshots` or the files at the root of the repository that go into the archives (see below) differ in any way from the commit.
+* Refuses to build if `files/src`, `files/res`, `files/engines`, `files/misc/screenshots`, `engines.lock`, `builder.py`, `release.sh`, `install.sh` or `install_mac.sh` in `files/scripts`, or the files at the root of the repository that go into the archives (see below) differ in any way from the commit.
+* Downloads the Lichess file that the package of mate puzzles is made from, and checks it against the SHA256 given in `files/src/mate_puzzles.json` (see [Mate puzzles](#mate-puzzles)), unless `SKIP_MATE_PUZZLES=1` is set.
 * Downloads the official Electron archives named in `files/scripts/builder.py`, and checks them against Electron's own list of checksums.
-* Checks the files of the engines, extra engines included, against the SHA256 checksums given in `files/scripts/engines.lock`, and stops if one is missing or differs. For a missing file, it gives its official address.
-* Checks the Lichess file against the SHA256 given in `files/src/mate_puzzles.json`, and stops if the Lichess file is missing or differs, unless `SKIP_MATE_PUZZLES=1` is set.
+* Downloads the official files of the engines, extra engines included, from the addresses given in `files/scripts/engines.lock`, and checks them against the SHA256 checksums given there.
 * Runs `builder.py`, then puts the engines in the `engines` folder of each build, with the sources of Lc0, which git fetches at the commits given in `engines.lock`. It does the same for the extra engines, in an `engines` folder of their own. It then creates the two archives of extra engines, and writes the name, the size and the SHA256 of each in the `engines/extra.json` of the Nibbler-NG of the same platform. Finally, it creates the two archives of Nibbler-NG in `files/scripts/dist`. In all these archives, permissions, file order and owners are normalised, and every date is that of the commit. If you set `SOURCE_DATE_EPOCH`, it takes the place of that date: leave it unset to get the published archives.
 * Builds the package of mate puzzles from the Lichess file, with the date of that file, and checks it against `mate_puzzles.json` (see [Mate puzzles](#mate-puzzles)). It then copies `install.sh` and `install_mac.sh` into `files/scripts/dist`, as they are in the commit. Finally, it writes the `SHA256SUMS` of the seven files, or of the other six with `SKIP_MATE_PUZZLES=1`.
 
+You have nothing to download by hand. The first build downloads about 1.1 GB, which it keeps in `files/scripts/electron_zipped`, `files/scripts/engines_zipped` and `files/scripts/puzzles_zipped`, three folders that git ignores. The next builds check these files again, and download again only those that have changed. They still need the network: each build reads the lists of checksums of Electron and Lichess, and git fetches the sources of the engines, about 70 MB, which are not kept. A downloaded file that does not match its checksum stops the build.
+
+Lichess serves only the latest version of its file. Once a newer version has replaced the one used for the release, `release.sh` can no longer download it: it stops, and says what you can do. For an older release, `SKIP_MATE_PUZZLES=1 sh files/scripts/release.sh` builds the other files, which are the same as in the release, without the package of mate puzzles.
+
 At the top of each archive of Nibbler-NG, next to the executable, `builder.py` puts the licence of Nibbler-NG, `LICENSE.md` (GPL v3), and its documentation: `README.md`, `ENGINES.md`, `TECHNICAL.md`, their French versions and `CHANGELOG.md`, the same files as in the repository. The screenshots that the README and ENGINES show come with them, in `files/misc/screenshots`, where these documents look for them. The licence of Electron (MIT), which its archive names `LICENSE`, is renamed `LICENSE.electron.txt`, as electron-builder does, so that it does not pass for that of Nibbler-NG. Next to it, `LICENSES.chromium.html` gives the licences of Chromium and of the libraries it uses.
 
-### 6. The comparison
+### 4. The comparison
 
 Download the `SHA256SUMS` of the release from its page, and check your archives against it:
 
@@ -604,7 +584,7 @@ Download the `SHA256SUMS` of the release from its page, and check your archives 
 
 Each of your files must report `OK`.
 
-Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are identical to the published ones, byte for byte, so the two `SHA256SUMS` files are identical too. If your versions of these tools give a different archive, compare the contents instead. Whatever the tools, the contents must be identical, except for one file (see below):
+Built with the same tools (GNU tar, gzip and Info-ZIP zip), your archives are identical to the published ones, byte for byte, so the two `SHA256SUMS` files are identical too, except that yours lacks the line of the mate puzzles with `SKIP_MATE_PUZZLES=1`. If your versions of these tools give a different archive, compare the contents instead. `release.sh` may then stop at its package of mate puzzles, which is no longer the one that `mate_puzzles.json` describes: the archives are in `files/scripts/dist` all the same. Whatever the tools, the contents must be identical, except for one file (see below):
 
 ```bash
 mkdir published mine
@@ -614,6 +594,17 @@ diff -r published mine && echo "Identical contents"
 ```
 
 One file then differs: `engines/extra.json`, which holds the SHA256 of your own archive of extra engines. Compare the contents of that archive with those of the published one in the same way.
+
+### 5. For the maintainer of a fork
+
+`release.sh` also builds a version of your own. In your fork, change what follows, commit, then run the script: it refuses to build from files that differ from the commit.
+
+* **Your repository.** Nibbler-NG looks for new versions, for the extra engines and for the mate puzzles in the releases of `deuza/nibbler-ng`, and so do the installation scripts. `grep -rn deuza/nibbler-ng files/src files/scripts/builder.py files/scripts/install*.sh` lists the lines of the code where the name of your repository must take its place. If it is not called `nibbler-ng`, change `NIBBLER` in `files/scripts/install_mac.sh` too: GitHub names the folder of its zip after the repository. The commands of the README, which goes into the archives, name `deuza/nibbler-ng` too.
+* **The version.** It is in `files/src/package.json` and `files/src/package-lock.json`, and in `files/scripts/install_mac.sh` (`VERSION`). `release.sh` stops if the first and the last differ.
+* **Electron.** `files/scripts/builder.py` names its two archives, and `files/scripts/install_mac.sh` gives its version (`ELECTRON_VERSION`). `release.sh` stops if they do not agree.
+* **The engines.** For another version of an engine, change its address, its SHA256 and, where there is one, the commit of its sources in `files/scripts/engines.lock`, whose comments explain each field. Change its name too, in `files/engines/windows/engines.json` and `files/engines/linux/engines.json`. `release.sh` then downloads the new file.
+* **The mate puzzles.** `UPDATE_MATE_PUZZLES=1 sh files/scripts/release.sh` takes the latest Lichess file (see "A new database" in [Mate puzzles](#mate-puzzles)).
+* **The release.** Its tag must be `v` followed by the version, and the files of `files/scripts/dist` must be attached to it: Nibbler-NG and the installation scripts download them from there. `release.sh` ends with the command that signs `SHA256SUMS`, with your own key.
 
 ## Running from the sources
 
