@@ -41,6 +41,7 @@ function NewHub() {
 	hub.lichess_ban_time = null;						// When Lichess last answered 429 to a Lichess command.
 	hub.lichess_games_type = null;						// Type of games for which the Lichess count box is shown.
 	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart. Or of the last mate puzzle.
+	hub.looker_hold = false;							// Fork: whether without_looker() is running.
 	hub.play_box_return = false;						// Fork: whether the box of Play > Play against an engine... comes back after the node limit box that shows.
 	hub.play_box_maia = false;							// Fork: whether that box is for Maia, which an engine of the Lc0 family plays, and not for the engine itself.
 	hub.play_engine_choices = [];						// Fork: the other engines listed in that box, made by draw_play_box().
@@ -58,7 +59,10 @@ function NewHub() {
 
 	hub.looker.add_to_queue(hub.tree.node);				// Maybe make initial call to the online API...
 	Object.assign(hub, hub_props);
-	hub.looker.held = () => hub.lichess_daily_solving();	// Fork: no online API while solving the puzzle of the day.
+
+	// Fork: no online API while solving a puzzle, nor during a game against an engine, which hides its answers.
+
+	hub.looker.held = () => hub.looker_hold || hub.play_game_running() || hub.lichess_daily_solving();
 	return hub;
 }
 
@@ -1855,7 +1859,7 @@ let hub_props = {
 		}
 
 		this.hide_fullbox();
-		this.new_game();								// Which forgets the strength of the game before (see position_changed()).
+		this.without_looker(() => this.new_game());		// Which forgets the strength of the game before (see position_changed()).
 
 		if (config.flip !== (colour === "b")) {
 			this.toggle_flip();							// The user sits behind the pieces of the colour chosen.
@@ -1931,8 +1935,8 @@ let hub_props = {
 		// Whether a game that the box started is being played at that node: the engine plays one colour (Play > Play this
 		// colour resumes the game after a halt, as it does its strength), and the game is not over there. Meanwhile nothing on
 		// screen tells what the engine thinks: no arrow, no line in the infobox, no evaluation in the bar or the graph (see
-		// draw()). A setting of the engine does not end the game (see set_uci_option()), and what does asks first (see
-		// play_game_leave_ok()).
+		// draw()). Nor is the online API asked about the positions of the game (see NewHub()). A setting of the engine does
+		// not end the game (see set_uci_option()), and what does asks first (see play_game_leave_ok()).
 
 		return this.play_game &&
 			   (config.behaviour === "play_white" || config.behaviour === "play_black") &&
@@ -2081,6 +2085,9 @@ let hub_props = {
 
 		if (running !== this.play_game_acked) {
 			ipcRenderer.send("ack_play_game", running);
+			if (this.play_game_acked) {
+				this.looker.add_to_queue(this.tree.node);		// The game has just ended: held back until now.
+			}
 			this.play_game_acked = running;
 		}
 	},
@@ -3885,7 +3892,7 @@ let hub_props = {
 			pgndata.show_dates = false;
 			pgndata.show_events = true;
 
-			if (this.load_pgn_object(pgndata.getrecord(0))) {
+			if (this.without_looker(() => this.load_pgn_object(pgndata.getrecord(0)))) {
 				this.pgndata = pgndata;
 				this.pgn_choices_start = 0;
 				let end = this.tree.root.get_end();				// The game ends at the position of the puzzle.
@@ -4107,7 +4114,7 @@ let hub_props = {
 		pgndata.show_dates = false;
 		pgndata.show_events = true;
 
-		if (this.load_pgn_object(pgndata.getrecord(0))) {
+		if (this.without_looker(() => this.load_pgn_object(pgndata.getrecord(0)))) {
 			this.pgndata = pgndata;
 			this.pgn_choices_start = 0;
 			let end = this.tree.root.get_end();				// After the move of the opponent.
@@ -5204,6 +5211,20 @@ let hub_props = {
 	toggle_looker_api: function(value) {		// Fork: for Lichess > Results (masters) and (players). A click on the one in use stops it.
 		this.set_looker_api(config.looker_api === value ? null : value);
 		ipcRenderer.send("ack_looker_api", config.looker_api);
+	},
+
+	without_looker: function(fn) {				// Fork: returns fn(), with nothing asked of the online API meanwhile (see NewHub()).
+
+		// For what opens a puzzle or a game against an engine: the online API waits for its end, but only once it is set up,
+		// just after its first position has been shown, which would thus be asked about.
+
+		this.looker_hold = true;
+
+		try {
+			return fn();
+		} finally {
+			this.looker_hold = false;
+		}
 	},
 
 	invert_searchmoves: function() {

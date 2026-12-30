@@ -189,6 +189,10 @@ let looker_props = {
 
 	query_api(query) {		// Returns a promise, which is solely used by the caller to attach some cleanup catch/finally()
 
+		if (this.held()) {														// Fork: see NewLooker(). This one was waiting behind another.
+			return Promise.resolve();											// Consider this case a satisfactory result.
+		}
+
 		if (this.lookup(query.db_name, query.board)) {							// We already have a result for this board.
 			return Promise.resolve();											// Consider this case a satisfactory result.
 		}

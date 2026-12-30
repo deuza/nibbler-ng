@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Closing Nibbler-NG during a game started by Play > Play against an engine... now asks first, like everything else that ends that game: `Leave the game against the engine?`. Until now, the game was lost without a word. On Linux and macOS, a signal (`kill`, or Ctrl+C in the terminal) still closes Nibbler-NG at once. README: point "Leaving the game" ("Quitter la partie" in French). TECHNICAL: new point "Closing Nibbler-NG" ("Fermer Nibbler-NG"), in "Play against an engine".
 
+- An explorer ticked in the Lichess menu is no longer asked about each position of a game started by Play > Play against an engine..., nor about the first position of a puzzle: its answers do not show then. It is asked about the position on the board once the game is over, or left, as it already was at the end of a puzzle. README: the table of "Lichess". TECHNICAL: "Opening explorer" ("Explorateur d'ouvertures" in French), and the points "No engine while you solve" and "Nothing leaves your machine during the game" ("Aucun moteur pendant la résolution" and "Rien ne sort de votre machine pendant la partie").
+
 ## [4.5.0] - 2026-12-30
 
 ### Added

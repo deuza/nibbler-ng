@@ -316,7 +316,7 @@ The Lichess menu, between Play and Dev, gathers everything that uses Lichess, ex
 | Puzzle of the day | Lichess > Puzzle of the day > Load the puzzle of the day, Show the solution | not needed | when you load the puzzle |
 | Mate puzzles (see "Mate puzzles") | Play > Mate puzzles | not needed | never: the puzzles come from the GitHub release of Nibbler-NG, and your browser opens the page of a puzzle (See the puzzle on Lichess) |
 | AI game analysis (see "AI game analysis") | Play > AI game analysis... | sent if you have one | only with a token, for your account name and the name of the opening |
-| Opening explorer | Lichess > Results (masters), Results (players) | sent if you have one. Without a token, the explorer will probably not work, and Nibbler-NG warns you | once either entry is ticked, at startup and at every new position, until the database runs out of games or Lichess refuses the token |
+| Opening explorer | Lichess > Results (masters), Results (players) | sent if you have one. Without a token, the explorer will probably not work, and Nibbler-NG warns you | once either entry is ticked, at startup and at every new position, except during a game against an engine or a puzzle, until the database runs out of games or Lichess refuses the token |
 | Lichess frequency arrows | Lichess > Lichess frequency arrows (Ctrl/Cmd+E) | none of its own | no request of its own: it draws the results of the explorer |
 | Revoke the token | Lichess > Revoke the token on Lichess | the token itself, to revoke it | when you run the command |
 
