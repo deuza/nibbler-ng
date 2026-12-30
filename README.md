@@ -33,6 +33,7 @@ This README explains how to install and use Nibbler-NG. [ENGINES.md](ENGINES.md)
 * [Using Nibbler-NG](#using-nibbler-ng)
   * [First steps](#first-steps)
   * [What Nibbler-NG can do](#what-nibbler-ng-can-do)
+  * [Set up a position](#set-up-a-position)
   * [Play against an engine](#play-against-an-engine)
   * [Mate puzzles](#mate-puzzles)
   * [AI game analysis](#ai-game-analysis)
@@ -132,7 +133,7 @@ The menu names below are those of the English menus, which are the default.
 
 * **Automatic analysis.** Analysis > Auto-evaluate line (F12) evaluates the current position, then moves to the next one, up to the end of the line. Analysis > Auto-evaluate line, backwards (Shift+F12) goes the other way. The limit for each position is the one set in Engine > Limit - auto-eval / play.
 * **The engine's choices.** Tree > Play engine choice plays one of the engine's first four choices (F1 to F4). Analysis > PV clicks sets what clicking a move in the infobox does: nothing, go to its position, or add the line up to it as a variation.
-* **Games and variations.** PGN files, PGN or FEN from the clipboard, variations of any depth, and Chess960 (File > New 960 game, if the engine supports it). The Tree menu takes you back to the main line (Ctrl/Cmd+R), promotes a variation to the main line (Ctrl/Cmd+L) or by one level (Ctrl/Cmd+Up), and deletes the current move with what follows it (Ctrl/Cmd+Backspace) or the other lines. The list of a file with several games shows them in pages of 100. A saved game keeps the engine's evaluations (`[%eval]`), which reappear on the graph and the evaluation bar when you open it again.
+* **Games and variations.** PGN files, PGN or FEN from the clipboard, positions that you set up yourself (see "Set up a position"), variations of any depth, and Chess960 (File > New 960 game, if the engine supports it). The Tree menu takes you back to the main line (Ctrl/Cmd+R), promotes a variation to the main line (Ctrl/Cmd+L) or by one level (Ctrl/Cmd+Up), and deletes the current move with what follows it (Ctrl/Cmd+Backspace) or the other lines. The list of a file with several games shows them in pages of 100. A saved game keeps the engine's evaluations (`[%eval]`), which reappear on the graph and the evaluation bar when you open it again.
 * **Playing.** Play > Play against an engine... starts a new game against the engine, at the strength you choose (see "Play against an engine"). You set an Elo for Stockfish, for Maia, which runs on Lc0, and for the other engines that have an Elo setting, or a Skill Level for those that only have that. Play > Resign, just below it, resigns that game. Play > Play this colour (F9) and Play > Start self-play (F11) start from any position. With Lc0, Play > Temperature and Play > Temp Decay Moves make its moves less predictable, at some cost to their quality, without changing the analysis. Play > Mate puzzles offers puzzles taken from Lichess, from mate in 1 to mate in 5 or more, or at a mystery level (see "Mate puzzles"). Play > AI game analysis... turns a finished game into a prompt to paste into an AI chat (see "AI game analysis").
 * **Engines.** Lc0 and Stockfish come with Nibbler-NG on Windows, and Stockfish on Linux, where a script builds Lc0 (see [Engines included](ENGINES.md#engines-included) in ENGINES.md). Any other UCI engine works too: choose its executable with Engine > Choose engine... Nibbler-NG asks for the node limit of each new engine (see "Safe defaults"). Engine > Choose known engine... switches between the engines that Nibbler-NG knows, each with its own settings (see [Setting up an engine](ENGINES.md#setting-up-an-engine) in ENGINES.md). For Lc0, choose its network in Engine > Weights, unless Lc0 already finds one by itself. Engine > Custom scripts sends your own configuration commands to the engine, and Engine > Restart engine restarts it.
 * **Tablebases and books.** Engine > Choose Syzygy path... sets the folder, or folders, of your Syzygy tablebases. The GNU Chess opening book comes with Nibbler-NG (see "Opening book included"), and Play > Use Polyglot book... and Play > Use PGN book... load others. The engine plays from the book up to Play > Book depth limit, and Display > Book frequency arrows draws the book moves. Play > Reload book at startup loads the last book again every time Nibbler-NG starts.
@@ -147,6 +148,18 @@ The menu names below are those of the English menus, which are the default.
 * **Updates.** At startup, Nibbler-NG asks GitHub whether a new release is out, and if so offers to open its page (see "Check for a new version"). It never downloads or installs anything on its own: it only downloads the extra engines and the mate puzzles, when you ask for them (see [Extra engines](ENGINES.md#extra-engines) in ENGINES.md, and "Mate puzzles").
 * **Settings.** Your choices are kept between sessions. Dev > Show config.json and Dev > Show engines.json open the folder where they are saved, described in [Settings files](TECHNICAL.md#settings-files).
 * **Logs.** Dev > Show log shows the messages of the engine and of Nibbler-NG. Dev > Logging > Use logfile... writes the exchanges with the engine to a file, by default without its `info` lines.
+
+### Set up a position
+
+File > Set up a position... (Ctrl/Cmd+B) opens a box with its own board and a palette of the twelve pieces, to build the position of your choice: a diagram from a book, an endgame, a problem. The box opens on the position displayed, and your game does not change until you click Use this position.
+
+![The box of File > Set up a position..., with the white knight chosen](files/misc/screenshots/en/set-up-position.png)
+
+* **The pieces.** Click a piece in the palette, then each square where it goes. A second click on the same square empties it, and so does a right click. You can also drag the pieces: from the palette to the board, from one square to another, or off the board to remove them.
+* **The board.** Start position sets up the starting position, Empty removes all the pieces, As it was brings back the position displayed when the box opened, and Flip turns the board around.
+* **Side to move, castling, en passant.** Choose the side to move, then the castling rights and the en passant square, among those that the pieces allow. The field below gives the FEN of the position: you can copy it, or paste another one, which shows on the board at once.
+* **What the box refuses.** Some positions cannot come from any game, such as one without a king or with nine white pawns, and an engine such as Stockfish quits when it is given one. The box then says what to change, for example `White has 2 queens and 8 pawns. An extra piece can only be a promoted pawn: remove a pawn.` Until you do, Use this position stays greyed out.
+* **Next.** A new game starts from this position. You can analyse it, or play it against the engine with Play > Play this colour (F9).
 
 ### Play against an engine
 

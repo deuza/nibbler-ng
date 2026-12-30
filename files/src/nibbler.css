@@ -97,48 +97,48 @@ body {
    out whichever edge is currently on screen. The colour comes from the
    :nth-child position, matching the shading of the square below. */
 
-#boardfriends {
+:is(#boardfriends, #setup_board) {
 	--coord-size: 12px;
 	--coord-inset: 2px;
 	--coord-on-light: rgba(0, 0, 0, 0.6);
 	--coord-on-dark: rgba(255, 255, 255, 0.8);
 }
 
-#boardfriends td {
+:is(#boardfriends, #setup_board) td {
 	position: relative;					/* positioning context for the labels */
 }
 
-#boardfriends.coordinates td::before,
-#boardfriends.coordinates td::after {
+:is(#boardfriends, #setup_board).coordinates td::before,
+:is(#boardfriends, #setup_board).coordinates td::after {
 	position: absolute;
 	font: bold var(--coord-size) monospace;
 	line-height: 1;
 	pointer-events: none;				/* never interfere with dragging */
 }
 
-#boardfriends.coordinates td:first-child::before {
+:is(#boardfriends, #setup_board).coordinates td:first-child::before {
 	content: attr(data-rank);
 	left: var(--coord-inset);
 	top: var(--coord-inset);
 }
 
-#boardfriends.coordinates tr:last-child td::after {
+:is(#boardfriends, #setup_board).coordinates tr:last-child td::after {
 	content: attr(data-file);
 	right: var(--coord-inset);
 	bottom: var(--coord-inset);
 }
 
-#boardfriends.coordinates tr:nth-child(odd) td:nth-child(odd)::before,
-#boardfriends.coordinates tr:nth-child(odd) td:nth-child(odd)::after,
-#boardfriends.coordinates tr:nth-child(even) td:nth-child(even)::before,
-#boardfriends.coordinates tr:nth-child(even) td:nth-child(even)::after {
+:is(#boardfriends, #setup_board).coordinates tr:nth-child(odd) td:nth-child(odd)::before,
+:is(#boardfriends, #setup_board).coordinates tr:nth-child(odd) td:nth-child(odd)::after,
+:is(#boardfriends, #setup_board).coordinates tr:nth-child(even) td:nth-child(even)::before,
+:is(#boardfriends, #setup_board).coordinates tr:nth-child(even) td:nth-child(even)::after {
 	color: var(--coord-on-light);
 }
 
-#boardfriends.coordinates tr:nth-child(odd) td:nth-child(even)::before,
-#boardfriends.coordinates tr:nth-child(odd) td:nth-child(even)::after,
-#boardfriends.coordinates tr:nth-child(even) td:nth-child(odd)::before,
-#boardfriends.coordinates tr:nth-child(even) td:nth-child(odd)::after {
+:is(#boardfriends, #setup_board).coordinates tr:nth-child(odd) td:nth-child(even)::before,
+:is(#boardfriends, #setup_board).coordinates tr:nth-child(odd) td:nth-child(even)::after,
+:is(#boardfriends, #setup_board).coordinates tr:nth-child(even) td:nth-child(odd)::before,
+:is(#boardfriends, #setup_board).coordinates tr:nth-child(even) td:nth-child(odd)::after {
 	color: var(--coord-on-dark);
 }
 
@@ -283,6 +283,68 @@ input[type=text]:focus {
 
 .ai_wide {
 	width: 100%;
+}
+
+/* The box of File > Set up a position... (renderer/78_position_editor.js), which sets the sizes. */
+
+#setup_box {
+	align-items: flex-start;
+	display: flex;
+}
+
+#setup_board,
+#setup_palette {
+	border-collapse: collapse;
+	flex: none;
+	table-layout: fixed;
+}
+
+#setup_board {
+	background-size: cover;
+}
+
+#setup_palette {
+	margin-bottom: 1em;
+}
+
+#setup_palette td {
+	background-color: #8a8a8a;			/* white and black pieces must both stand out */
+	border: 1px solid #444444;
+}
+
+#setup_board td:hover,
+#setup_palette td:hover {
+	box-shadow: inset 0 0 0 2px #6cccee;
+}
+
+#setup_column {
+	flex: 1;
+	margin-left: 1.5em;
+	min-width: 0;
+	white-space: pre-wrap;
+}
+
+#setup_fen {
+	background: #101010;
+	border: 1px solid #444444;
+	box-sizing: border-box;
+	color: #6cccee;
+	font-family: inherit;
+	font-size: inherit;
+	width: 100%;
+}
+
+#setup_fen:focus {
+	border-color: #444444;
+	outline: none;
+}
+
+#setup_floating {
+	background-repeat: no-repeat;
+	background-size: contain;
+	pointer-events: none;
+	position: fixed;
+	z-index: 1000;
 }
 
 td {

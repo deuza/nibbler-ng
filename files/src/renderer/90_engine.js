@@ -94,6 +94,7 @@ function NewEngine(hub) {
 	eng.setoption_queue = [];
 
 	eng.warn_send_fail = true;
+	eng.quit_reason = "";				// Fork: why the engine quits by itself, if it says so. See handle_info_line().
 	eng.leelaish = false;				// Most likely set by hub upon an "id name" line, though can also be set by info_handler.
 
 	eng.search_running = NoSearch;		// The search actually being run right now.
@@ -315,6 +316,13 @@ function NewEngine(hub) {
 			return;
 		}
 
+		if (line.startsWith("info string CRITICAL ERROR")) {					// Fork: Stockfish 19 sends this, then quits.
+			Log("< " + line);
+			let i = line.indexOf("Reason: ");
+			this.quit_reason = line.slice(i === -1 ? 12 : i + 8).trim();
+			return;
+		}
+
 		if (!this.search_running.node) {
 			if (config.log_info_lines) Log("(ignore !node) < " + line);
 			return;
@@ -432,7 +440,9 @@ function NewEngine(hub) {
 			this.unresolved_stop_time = null;
 			if (this.hub.engine === this) {
 				this.hub.set_behaviour("halt");
-				alert("The engine has quit unexpectedly.");
+				setTimeout(() => {							// Fork: its last line, which says why, may arrive after this event.
+					alert("The engine has quit unexpectedly" + (this.quit_reason ? `: ${this.quit_reason}` : "."));
+				}, 100);
 			}
 		});
 

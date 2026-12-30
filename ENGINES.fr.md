@@ -258,7 +258,7 @@ Lc0 lit aussi un fichier `lc0.config` placé dans le même dossier que son exéc
 
 **Lc0 et la mémoire.** Lc0 peut manquer de mémoire si une recherche dure trop longtemps. Fixez une limite de nœuds dans Moteur > Limite - normal, par exemple 10 000 000.
 
-**Un moteur qui s'arrête.** Si le moteur s'arrête de façon imprévue (un plantage, son processus tué), Nibbler-NG arrête l'analyse et affiche ce message, une seule fois : `The engine has quit unexpectedly.` Moteur > Redémarrer moteur le relance.
+**Un moteur qui s'arrête.** Si le moteur s'arrête de façon imprévue (un plantage, son processus tué), Nibbler-NG arrête l'analyse et affiche ce message, une seule fois : `The engine has quit unexpectedly.` Si le moteur dit pourquoi, comme Stockfish pour une position qu'il refuse, le message donne sa raison. Moteur > Redémarrer moteur le relance.
 
 ## À télécharger vous-même
 

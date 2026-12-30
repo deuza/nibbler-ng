@@ -1,6 +1,9 @@
 "use strict";
 
-function LoadFEN(fen) {
+function ReadFEN(fen) {
+
+	// Fork: what LoadFEN() does before it asks whether the position can be played. The box of File > Set up a position...
+	// shows any position, even one without kings.
 
 	if (fen.length > 200) {
 		throw "Invalid FEN - size";
@@ -75,6 +78,20 @@ function LoadFEN(fen) {
 		throw "Invalid FEN - fullmoves";
 	}
 
+	// Some hard things. Do these in the right order!
+
+	ret.castling = CastlingRights(ret, tokens[2]);
+	ret.enpassant = EnPassantSquare(ret, tokens[3]);	// Requires ret.active to be correct.
+	ret.normalchess = IsNormalChessPosition(ret);		// Requires ret.castling to be correct.
+
+	return ret;
+}
+
+
+function LoadFEN(fen) {
+
+	let ret = ReadFEN(fen);
+
 	// Some more validity checks...
 
 	let white_kings = 0;
@@ -105,12 +122,6 @@ function LoadFEN(fen) {
 	if (ret.attacked(opponent_king_square, ret.colour(opponent_king_square))) {
 		throw "Invalid FEN - non-mover's king in check";
 	}
-
-	// Some hard things. Do these in the right order!
-
-	ret.castling = CastlingRights(ret, tokens[2]);
-	ret.enpassant = EnPassantSquare(ret, tokens[3]);	// Requires ret.active to be correct.
-	ret.normalchess = IsNormalChessPosition(ret);		// Requires ret.castling to be correct.
 
 	return ret;
 }

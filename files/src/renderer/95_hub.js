@@ -583,6 +583,7 @@ let hub_props = {
 
 		this.grapher.draw(this.tree.node, this.play_game_running());		// Fork: an empty graph during a game against an engine.
 		this.draw_eval_bar();
+		position_editor.draw();												// Fork: the box of File > Set up a position..., if it shows.
 	},
 
 	draw_friendlies_in_table: function(board) {
@@ -2025,6 +2026,7 @@ let hub_props = {
 			"reload_engineconfig", "auto_weights", "disable_syzygy", "soft_engine_reset", "forget_analysis", "run_script",
 			"delete_node", "set_behaviour",
 			"new_mate_puzzle", "show_mate_puzzles_box",			// Play > Mate puzzles: a new game, and a box (see show_fullbox())
+			"show_position_editor",
 		];
 
 		if (!enders.includes(name)) {
@@ -3326,6 +3328,12 @@ let hub_props = {
 
 	new_game: function() {
 		this.load_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+	},
+
+	show_position_editor: function() {				// Fork: called by the menu, File > Set up a position...
+		if (!position_editor.showing()) {			// Else what is set up in the box would be lost.
+			position_editor.open();
+		}
 	},
 
 	new_960: function(n) {
@@ -4865,6 +4873,12 @@ let hub_props = {
 
 		let n;
 
+		// Fork: the box of File > Set up a position...
+
+		if (position_editor.mousedown(event)) {
+			return;
+		}
+
 		// Config item editor...
 
 		if (EventPathString(event, "config_item_save") !== null) {
@@ -5146,6 +5160,10 @@ let hub_props = {
 		// Cases with their own handler...
 
 		if (option === "flip") {
+			if (position_editor.showing()) {		// Fork: the board one sees is the one that turns.
+				position_editor.toggle_flip();
+				return;
+			}
 			this.toggle_flip();
 			return;
 		}
