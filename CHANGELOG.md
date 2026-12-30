@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-31
+
 ### Added
 
 - Lichess > Import this game to Lichess... gives the open game its own page on Lichess, whether you have just played it against an engine or opened it from a PGN file. The box shows everything that will be sent, lets you correct it, and only sends the game when you click. The page is public. With your Lichess API token, which needs no permission for this, the game goes to your account, which its page names, and you alone can delete it. Without an account, nobody ever can. If no clear answer comes back from Lichess, the box says that the game may be public already, and how to find out. What comes from Lichess is not sent again: for a game or a puzzle, as for a chapter of a study or a game of a broadcast, which may be private, the box gives its page. A game or a chapter whose moves you have changed becomes a new game, without the names of the players. The entry is translated in the 17 languages other than English (in French: Lichess > Importer cette partie sur Lichess...). README: new section "Import this game to Lichess", with a screenshot (in French: "Importer cette partie sur Lichess"). TECHNICAL: new section of the same name, with new lines in "What leaves your machine", "The Lichess API token" and "Error messages" (in French: "Ce qui sort de votre machine", "Le jeton d'API Lichess" and "Messages d'erreur").
