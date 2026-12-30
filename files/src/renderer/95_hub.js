@@ -6005,6 +6005,17 @@ let hub_props = {
 		return fullbox.style.display === "block" && document.getElementById("extra_engines_status") !== null;
 	},
 
+	extra_engines_earlier_html: function() {
+
+		// Windows: once the engines are next to Nibbler-NG, those that it put in the settings folder before, as it always did
+		// up to 4.5.0, are of no more use to it. It never deletes them itself.
+
+		let earlier = this.extra_engines.state.earlier;
+
+		return earlier ? `<br>The engines installed earlier are still in the settings folder. You can delete this folder:<br>` +
+						 `<span class="gray">    ${SafeStringHTML(earlier.dirpath)}</span>` : "";
+	},
+
 	extra_engines_status_html: function() {
 
 		let o = this.extra_engines;
@@ -6022,30 +6033,42 @@ let hub_props = {
 		case "done":
 			return `<span class="green">Done: ${o.files} files unpacked.</span><br>` +
 				   `The engines are now in Engine > Choose known engine...<br>` +
-				   `and in the box of Play > Play against an engine...`;
+				   `and in the box of Play > Play against an engine...${this.extra_engines_earlier_html()}`;
 		case "failed":
 			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span><br>Nothing was changed.`;
 		case "engine_running":
 			return `<span class="red">The engine running now is one of the extra engines installed.<br>` +
 				   `Choose another one first (Engine > Choose known engine...).</span>`;
 		default:
-			if (!o.state.installed) {
+			if (!o.state.installed && !o.state.earlier) {
 				return "They are not installed yet.";
 			}
-			if (o.state.installed.sha256 === o.state.info.sha256) {
-				return `<span class="green">They are installed.</span> Installing again replaces them with the same files.`;
+
+			// Installed by this version of Nibbler-NG, or by another one. The names carry the versions of the engines.
+
+			let installed = o.state.installed || o.state.earlier.installed;
+			let same_archive = installed.sha256 === o.state.info.sha256;
+			let same_versions = same_archive || (Array.isArray(installed.names) && installed.names.join("\n") === o.state.names.join("\n"));
+			let by = typeof installed.version === "string" ? ` by Nibbler-NG ${SafeStringHTML(installed.version)}` : "";
+
+			if (!o.state.installed) {
+				let dirpath = `<span class="gray">    ${SafeStringHTML(o.state.earlier.dirpath)}</span>`;
+				if (same_versions) {
+					return `<span class="green">They are already in the settings folder</span>, in the same versions as above:<br>${dirpath}<br>` +
+						   `There is no need to install them again: Nibbler-NG finds them there.`;
+				}
+				return `<span class="yellow">Other versions of these engines are in the settings folder</span>${by ? ", installed" + by : ""}:<br>${dirpath}<br>` +
+					   `Nibbler-NG uses them until you install the versions above.`;
 			}
-
-			// Installed by another version of Nibbler-NG. The names carry the versions of the engines.
-
-			let by = typeof o.state.installed.version === "string" ? ` by Nibbler-NG ${SafeStringHTML(o.state.installed.version)}` : "";
-
-			if (Array.isArray(o.state.installed.names) && o.state.installed.names.join("\n") === o.state.names.join("\n")) {
+			if (same_archive) {
+				return `<span class="green">They are installed.</span> Installing again replaces them with the same files.${this.extra_engines_earlier_html()}`;
+			}
+			if (same_versions) {
 				return `<span class="green">They are installed</span>${by}, in the same versions as above.<br>` +
-					   `There is no need to install them again.`;
+					   `There is no need to install them again.${this.extra_engines_earlier_html()}`;
 			}
 			return `<span class="yellow">Other versions of these engines are installed</span>${by}.<br>` +
-				   `Installing replaces them with the versions above.`;
+				   `Installing replaces them with the versions above.${this.extra_engines_earlier_html()}`;
 		}
 	},
 
@@ -6081,8 +6104,10 @@ let hub_props = {
 		divs.push(`<div class="infoline">One download of ${Math.round(o.state.info.size / 1000000)} MB, only when you click below, from:<br>` +
 				  `<span class="gray">    ${SafeStringHTML(o.state.url)}</span></div>`);
 
+		let refused = o.state.refused ? "<br>This is the settings folder: Nibbler-NG cannot write to its own folder." : "";
+
 		divs.push(`<div class="infoline">Nibbler-NG checks the file against the SHA256 it came with, then unpacks it into:<br>` +
-				  `<span class="gray">    ${SafeStringHTML(o.state.dirpath)}</span></div>`);
+				  `<span class="gray">    ${SafeStringHTML(o.state.dirpath)}</span>${refused}</div>`);
 
 		divs.push(`<div id="extra_engines_status" class="infoline">${this.extra_engines_status_html()}</div>`);
 

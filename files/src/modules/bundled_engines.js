@@ -16,10 +16,11 @@
 //		"built"			true for an engine that no archive holds: a script of Nibbler-NG builds it on the computer of
 //						the user (install_lc0.sh, on Linux).
 //
-// An extra engine is looked for in two places: the folder "engines" above, where its archive can be unpacked by hand,
-// then the folder "engines" of the settings folder, where Engine > Install the extra engines... puts it (see
-// extra_engines.js). It is never started by itself and its node limit is not asked on the first start: it gets its
-// entry, and its node limit box, the first time it is chosen.
+// An extra engine is looked for in several places, in this order: on Windows, the folder "extra" of the folder "engines"
+// above, where Engine > Install the extra engines... puts it, then this folder "engines" itself, where its archive can be
+// unpacked by hand, then the folder "engines" of the settings folder, where the menu puts it on Linux, and on Windows if
+// Nibbler-NG cannot write to its own folder (see extra_engines.js). It is never started by itself and its node limit is
+// not asked on the first start: it gets its entry, and its node limit box, the first time it is chosen.
 //
 // A built engine has one place: its key is a path inside the settings folder itself, where the script puts it, since
 // Engine > Install the extra engines... replaces the whole folder "engines" of the settings folder. Like an extra
@@ -41,7 +42,7 @@ exports.filename = "engines.json";
 
 exports.dirpath = (global.location && querystring.parse(global.location.search.slice(1))["bundled_engines_path"]) || "";
 
-// The folder of the extra engines installed by Nibbler-NG itself, in the settings folder (main.js passes its path too).
+// The folder of the extra engines in the settings folder (main.js passes the path of the latter too).
 
 exports.user_dirpath = (global.location && querystring.parse(global.location.search.slice(1))["user_data_path"]) ?
 		path.join(querystring.parse(global.location.search.slice(1))["user_data_path"], "engines") : "";
@@ -50,7 +51,7 @@ exports.user_dirpath = (global.location && querystring.parse(global.location.sea
 
 exports.settings_dirpath = (global.location && querystring.parse(global.location.search.slice(1))["user_data_path"]) || "";
 
-let manifest = null;		// Array of {filepath, alt, name, requires, extra, built, entry}, made once by read_manifest().
+let manifest = null;		// Array of {filepaths, name, requires, extra, built, entry}, made once by read_manifest().
 
 function read_manifest() {
 
@@ -100,9 +101,17 @@ function read_manifest() {
 			continue;												// A built engine is in the settings folder, or nowhere.
 		}
 
+		let dirpaths = [built ? exports.settings_dirpath : exports.dirpath];
+
+		if (extra && process.platform === "win32") {
+			dirpaths.unshift(path.join(exports.dirpath, "extra"));
+		}
+		if (extra && exports.user_dirpath) {
+			dirpaths.push(exports.user_dirpath);
+		}
+
 		manifest.push({
-			filepath: path.resolve(built ? exports.settings_dirpath : exports.dirpath, key),		// An absolute key stays as it is.
-			alt: (extra && exports.user_dirpath && !path.isAbsolute(key)) ? path.resolve(exports.user_dirpath, key) : "",
+			filepaths: dirpaths.map(dirpath => path.resolve(dirpath, key)),			// An absolute key stays as it is.
 			name: typeof value.name === "string" ? value.name : "",
 			requires: Array.isArray(value.requires) ? value.requires.filter(s => typeof s === "string") : [],
 			extra: extra,
@@ -115,21 +124,20 @@ function read_manifest() {
 }
 
 function find(filepath) {
-	return read_manifest().find(o => o.filepath === filepath || (o.alt !== "" && o.alt === filepath));
+	return read_manifest().find(o => o.filepaths.includes(filepath));
 }
 
 exports.list = () => {
 
-	// The engines whose executable exists now, in the order of the file. An extra engine that is in both of its places
-	// is listed once, where it was unpacked by hand.
+	// The engines whose executable exists now, in the order of the file, each with its "filepath". An extra engine that
+	// is in several of its places is listed once, in the first of them.
 
 	let ret = [];
 
 	for (let o of read_manifest()) {
-		if (fs.existsSync(o.filepath)) {
-			ret.push(o);
-		} else if (o.alt !== "" && fs.existsSync(o.alt)) {
-			ret.push(Object.assign({}, o, {filepath: o.alt}));
+		let filepath = o.filepaths.find(s => fs.existsSync(s));
+		if (filepath) {
+			ret.push(Object.assign({}, o, {filepath: filepath}));
 		}
 	}
 

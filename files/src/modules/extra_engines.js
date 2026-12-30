@@ -6,8 +6,9 @@
 // (see TECHNICAL.md, "Extra engines"). scripts/release.sh builds it first, then writes its name, its size and its SHA256
 // in the engines folder of Nibbler-NG, in the file extra.json. On request, and only then, this module downloads that
 // archive from the release of this version on GitHub, checks it against extra.json, unpacks it, and puts its engines in
-// the folder "engines" of the settings folder, the one place that Nibbler-NG can always write to. A download that does
-// not have the size and the SHA256 of extra.json is deleted: nothing of it is unpacked, and nothing is ever run here.
+// a folder of their own: next to Nibbler-NG on Windows, in the settings folder on Linux (see dirpaths() below). A
+// download that does not have the size and the SHA256 of extra.json is deleted: nothing of it is unpacked, and nothing
+// is ever run here.
 //
 // Without extra.json (macOS, or Nibbler-NG run from its sources), there is nothing to install and no menu entry.
 
@@ -21,7 +22,7 @@ exports.filename = "extra.json";
 exports.stamp_filename = "installed.json";
 exports.release_url = "https://github.com/deuza/nibbler-ng/releases/download";
 
-const work_dirname = "engines.download";		// In the settings folder, next to the folder of the engines, for the time of an installation
+const work_suffix = ".download";		// The work folder of an installation is next to the folder of the engines, with this after its name
 
 exports.info = (bundled_dirpath) => {
 
@@ -81,16 +82,63 @@ exports.url = (info, version, override) => {
 	return `${exports.release_url}/v${version}/${info.file}`;
 };
 
-exports.dirpath = (user_data_path) => {
-	return path.join(user_data_path, "engines");
+exports.dirpaths = (bundled_dirpath, user_data_path) => {
+
+	// The folders that install() can put the engines in, the best one first. The last one, "engines" in the settings
+	// folder, is the one place that Nibbler-NG can always write to. On Windows, where Nibbler-NG is a folder that the user
+	// unpacked, "extra" in its engines folder comes before it. This is a folder of its own, so that an installation can
+	// replace it as a whole without touching what came with Nibbler-NG (Stockfish, Lc0, engines.json, extra.json).
+	// bundled_engines.js looks for the engines in the same folders.
+
+	let ret = [path.join(user_data_path, "engines")];
+
+	if (process.platform === "win32") {
+		ret.unshift(path.join(bundled_dirpath, "extra"));
+	}
+
+	return ret;
 };
 
-exports.installed = (user_data_path) => {
+function can_write(dirpath) {
 
-	// What install() wrote after its last success, {file, sha256, version, names}, or null.
+	// Whether Nibbler-NG can add a folder and a file to this folder, and delete them. Only a real try can tell: on
+	// Windows, fs.access() does not look at the permissions of a folder. The two names differ, because a name that was
+	// just deleted there may not be free at once.
+
+	let folder = path.join(dirpath, "extra.test");
+	let file = path.join(dirpath, "extra.test.txt");
 
 	try {
-		let o = JSON.parse(fs.readFileSync(path.join(exports.dirpath(user_data_path), exports.stamp_filename), "utf8"));
+		fs.mkdirSync(folder, {recursive: true});			// recursive: no error if an earlier try left it there
+		fs.rmdirSync(folder);
+		fs.writeFileSync(file, "");
+		fs.unlinkSync(file);
+		return true;
+	} catch (err) {
+		return false;
+	}
+}
+
+exports.dirpath = (dirpaths) => {
+
+	// The one of these folders to install in: the first one that already has engines put there by install(), or whose
+	// parent folder lets Nibbler-NG write. The last one is not tried.
+
+	for (let dirpath of dirpaths.slice(0, -1)) {
+		if (exports.installed(dirpath) || can_write(path.dirname(dirpath))) {
+			return dirpath;
+		}
+	}
+
+	return dirpaths[dirpaths.length - 1];
+};
+
+exports.installed = (dirpath) => {
+
+	// What install() wrote in this folder after its last success, {file, sha256, version, names}, or null.
+
+	try {
+		let o = JSON.parse(fs.readFileSync(path.join(dirpath, exports.stamp_filename), "utf8"));
 		if (typeof o === "object" && o !== null && typeof o.sha256 === "string") {
 			return o;
 		}
@@ -120,33 +168,33 @@ async function rename(from, to) {
 	}
 }
 
-exports.foreign = (user_data_path) => {
+exports.foreign = (dirpath) => {
 
 	// Whether the folder of the engines exists, holds something, and was not put there by install(). Such a folder is
 	// never replaced: its files are not ours to delete.
 
-	let dest = exports.dirpath(user_data_path);
-
 	try {
-		return fs.readdirSync(dest).length > 0 && exports.installed(user_data_path) === null;
+		return fs.readdirSync(dirpath).length > 0 && exports.installed(dirpath) === null;
 	} catch (err) {
 		return false;				// No such folder
 	}
 };
 
-exports.remove_leftovers = (user_data_path) => {
+exports.remove_leftovers = (dirpaths) => {
 
 	// The work folder of an installation that did not reach its end (Nibbler-NG closed or stopped meanwhile). Called
 	// once, when Nibbler-NG starts: no installation of this Nibbler-NG runs yet.
 
-	remove(path.join(user_data_path, work_dirname)).catch(err => {
-		console.log(`Extra engines: ${err}`);
-	});
+	for (let dirpath of dirpaths) {
+		remove(dirpath + work_suffix).catch(err => {
+			console.log(`Extra engines: ${err}`);
+		});
+	}
 };
 
 exports.install = async (o) => {
 
-	// o: {info, names, url, version, user_data_path, fetch, signal, progress}
+	// o: {info, names, url, version, dirpath, fetch, signal, progress}
 	//
 	// Downloads the archive to a work folder next to the folder of the engines, checks it, unpacks it there, then puts
 	// the folder unpacked in place of the folder of the engines, with one rename, so that the engines are either the
@@ -154,8 +202,8 @@ exports.install = async (o) => {
 	// {stage: "download", done, total}, then {stage: "check"}, then {stage: "unpack", files}. Throws on any failure,
 	// and on o.signal being aborted, with a message for the user.
 
-	let dest = exports.dirpath(o.user_data_path);
-	let work = path.join(o.user_data_path, work_dirname);
+	let dest = o.dirpath;
+	let work = dest + work_suffix;
 	let archive = path.join(work, o.info.file);
 	let unpacked = path.join(work, "engines");
 	let previous = path.join(work, "previous");
@@ -166,12 +214,16 @@ exports.install = async (o) => {
 		}
 	};
 
-	if (exports.foreign(o.user_data_path)) {
+	if (exports.foreign(dest)) {
 		throw new Error("The folder above holds files that this menu did not put there. Move it away first.");
 	}
 
-	await remove(work);
-	await fs.promises.mkdir(work, {recursive: true});
+	try {
+		await remove(work);
+		await fs.promises.mkdir(work, {recursive: true});
+	} catch (err) {
+		throw new Error(`Nibbler-NG cannot write to ${path.dirname(dest)} (${err.code || err.message}).`);
+	}
 
 	try {
 
