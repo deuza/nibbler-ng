@@ -47,6 +47,10 @@ function NewStatusHandler() {
 
 			statusbox.innerHTML = `<span class="${this.special_message_class}">${SafeStringHTML(this.special_message)}</span>`;
 
+		} else if (hub.lichess_waiting) {			// Fork: another message has hidden this one, but Nibbler-NG still waits for Lichess.
+
+			statusbox.innerHTML = `<span class="blue">${SafeStringHTML(hub.lichess_waiting)}</span>`;
+
 		} else if (engine.gone && !engine.ever_received_readyok) {				// Fork
 
 			statusbox.innerHTML = `<span class="yellow">The engine has quit (Engine > Restart engine)</span>`;

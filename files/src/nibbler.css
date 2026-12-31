@@ -10,8 +10,8 @@ body {
 	margin: 0;
 	overflow: hidden;
 	padding: 0;
-	pointer-events: none;		/* These must be overriden for things that need pointer / select */
-	user-select: none;			/* These must be overriden for things that need pointer / select */
+	pointer-events: none;		/* These must be overridden for things that need pointer / select */
+	user-select: none;			/* These must be overridden for things that need pointer / select */
 }
 
 ::-webkit-scrollbar {
@@ -178,7 +178,8 @@ body {
 	pointer-events: auto;
 }
 
-input[type=text]:focus {
+input[type=text]:focus,
+select.ai_input:focus {
 	outline: 2px dashed gray;
 	outline-offset: 4px;
 }
@@ -253,6 +254,11 @@ input[type=text]:focus {
 	width: 100%;
 }
 
+#config_item_web_link {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
 #config_item_input:focus,
 #lichess_count_input:focus,
 #play_elo_input:focus {
@@ -286,7 +292,7 @@ input[type=text]:focus {
 }
 
 .import_long {
-	width: 30em;
+	width: clamp(30em, 100% - 18ch - 5em, 60em);		/* the space that the labels and an .import_short leave */
 }
 
 .import_short {
@@ -350,7 +356,11 @@ input[type=text]:focus {
 
 #setup_fen:focus {
 	border-color: #444444;
-	outline: none;
+}
+
+#setup_play {
+	display: inline-block;				/* goes whole to the next line, and wraps only if it is wider than the column */
+	white-space: pre-wrap;
 }
 
 #setup_floating {

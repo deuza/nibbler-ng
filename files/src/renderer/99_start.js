@@ -146,15 +146,15 @@ let droppables = [							// If the UI is already lagging, dropping one of these 
 	"clear_searchmoves", "invert_searchmoves",
 ];
 
-// Fork: while a position is set up (File > Set up a position...) or a game is about to go to Lichess (Lichess > Import this
-// game to Lichess... and Send this game to a private study...), these do nothing, nor do those above. They would act on the
-// game behind the box, and close it: the position, or what was typed, would be lost.
+// Fork: while a box with a field shows (File > Set up a position..., Play > Play against an engine... and AI game analysis...,
+// Lichess > Import this game to Lichess..., the token, the number of games...), these do nothing, nor do those above. They
+// would act on the game behind the box, and close it: the position, or what was typed, would be lost.
 
 let box_droppables = droppables.concat(["set_behaviour", "play_this_colour", "random_move", "show_lichess_daily_solution",
 	"show_mate_puzzle_solution"]);
 
 function box_open() {
-	return position_editor.showing() || lichess_import.showing() || lichess_study.showing();
+	return fullbox.style.display === "block" && fullbox_content.querySelector("input, select, textarea") !== null;
 }
 
 ipcRenderer.on("call", (event, msg) => {	// Adds stuff to the queue, or drops some stuff.

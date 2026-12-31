@@ -80,6 +80,11 @@ need. Your answer has three parts, in this order:
 - The engine evaluated {{PLIES_EVALUATED}} of the {{PLIES}} moves. A dash
   marks the others: give no figure for them.
 #! end
+#! if TURN_UNKNOWN
+- FACTS does not name the move from which the winner kept a decisive
+  advantage: too few moves are evaluated to tell. When you name the move
+  where the game turned, say that it is your opinion.
+#! end
 #! if UNJUDGED
 - "not judged" marks a move that the engine could not compare with its own
   choice, because the evaluation before the move or after it is missing. The
@@ -142,7 +147,7 @@ need. Your answer has three parts, in this order:
 #! end
 #! end
 #! end
-#! if OPPONENT_ENGINE
+#! if OPPONENT_LIMITED
 - The opponent was an engine set to play at a given level: its weak moves
   come from that setting. Explain them all the same, and say each time
   whether the player punished them.

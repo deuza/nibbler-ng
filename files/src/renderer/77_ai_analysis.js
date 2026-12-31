@@ -20,10 +20,10 @@ const AI_ANALYSIS_THRESHOLDS = [			// Points of expected score (0 to 100) lost b
 
 const AI_ANALYSIS_TAGS = ["Event", "Site", "Date", "Round", "White", "Black", "Result", "WhiteElo", "BlackElo", "TimeControl", "Termination", "ECO", "Opening"];
 
-function AiAnalysisMainLine(root) {			// The nodes of the main line, root first.
+function AiAnalysisMainLine(root) {			// The nodes of the main line, root first. If the user resigned there, it stops there.
 	let nodes = [root];
 	let node = root;
-	while (node.children.length > 0) {
+	while (node.children.length > 0 && node !== root.resigned_node) {
 		node = node.children[0];
 		nodes.push(node);
 	}
@@ -35,14 +35,14 @@ function AiAnalysisResult(root) {
 	// The result of the main line: a checkmate or a draw on the board, else the Result tag of the root (a resignation,
 	// a loss on time, a game loaded from a PGN). "*" if the game is not over.
 
-	let end = root.get_end();
+	let end = AiAnalysisMainLine(root).pop();
 	let reason = end.terminal_reason();
 
 	if (reason === "Checkmate") {
 		return end.board.active === "w" ? "0-1" : "1-0";
 	}
 
-	if (reason) {
+	if (reason && !won_before_the_claim(root, reason)) {
 		return "1/2-1/2";
 	}
 
@@ -84,7 +84,7 @@ function AiAnalysisEval(node) {
 	//															mate in moves (0 if none), pv the engine's line (UCI moves,
 	//															empty if the evaluation was read from a PGN, [%eval])
 	//
-	// The evaluation is the one that File > Save would write as [%eval], and that the graph shows (see get_pgn_eval()).
+	// The evaluation is the one that File > Save this game... would write as [%eval], and that the graph shows (see get_pgn_eval()).
 
 	let reason = node.terminal_reason();
 
@@ -92,7 +92,13 @@ function AiAnalysisEval(node) {
 		return {over: "checkmate", winner: node.board.active === "w" ? "b" : "w"};
 	}
 
-	if (reason) {
+	// The two draws that a player has to claim did not end a game that went on, or that has a winner. The engine never evaluates
+	// such a position (see node.terminal_reason()), but its PGN may do so.
+
+	let unclaimed = ["Triple Repetition", "50 Move Rule"].includes(reason) &&
+					(node.children.length > 0 || won_before_the_claim(node.get_root(), reason));
+
+	if (reason && !unclaimed) {
 		return {over: reason, cp: 0, mate: 0};
 	}
 
@@ -371,9 +377,12 @@ function AiAnalysisData(root, side, book) {
 		}
 	}
 
-	// From which move the winner kept a decisive advantage (2 pawns or more, or a mate) until the end.
+	// From which move the winner kept a decisive advantage (2 pawns or more, or a mate) until the end. Only if the position
+	// before that move is evaluated too, and was not decisive yet. In a game just played against an engine, which evaluates
+	// the positions where it is to move and no other, nothing says when the advantage began.
 
 	let decisive = null;
+	let turn_unknown = false;
 	let winner = result === "1-0" ? "w" : (result === "0-1" ? "b" : null);
 	let last = evals[evals.length - 1];
 
@@ -390,7 +399,9 @@ function AiAnalysisData(root, side, book) {
 		while (k > 1 && evals[k - 1] && AiAnalysisScore(evals[k - 1], winner) >= 100 / (1 + Math.pow(10, -200 / 400))) {
 			k--;
 		}
-		if (k < evals.length && k >= 1) {
+		if (k > 1 && !evals[k - 1]) {
+			turn_unknown = true;
+		} else if (k < evals.length && k >= 1) {
 			decisive = lines[k - 1].label;
 		}
 	}
@@ -429,7 +440,7 @@ function AiAnalysisData(root, side, book) {
 	let of_player = side ? lines.filter(line => line.mover === side) : [];
 
 	return {
-		nodes, evals, lines, result, facts, warning, book_used,
+		nodes, evals, lines, result, facts, warning, book_used, turn_unknown,
 		plies: lines.length,
 		plies_evaluated: evals.slice(1).filter(e => e !== null).length,
 		any_eval: evals.some(e => e && !e.over),
@@ -604,9 +615,13 @@ function AiAnalysisFill(template, values, conds) {
 	return wrapped.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
+function AiAnalysisQuote(s) {					// What a tag of a PGN says, for the instructions: in quotes, so that it reads as a name.
+	return `"${s.replace(/[\s\0]+/g, " ").replace(/"/g, "'").trim().slice(0, 100)}"`;
+}
+
 function AiAnalysisPrompt(o) {
 
-	// o: {root, side, name, elo, language, formal, question, opponent, opponent_engine, opponent_elo, played_here,
+	// o: {root, side, name, elo, language, formal, question, opponent, opponent_engine, opponent_limited, opponent_elo, played_here,
 	//     engine_line, engine_name, opening, book, template}
 	// Returns {text, data}.
 
@@ -617,16 +632,18 @@ function AiAnalysisPrompt(o) {
 	let side_name = o.side === "w" ? "White" : "Black";
 	let other = o.side === "w" ? "Black" : "White";
 
-	// Who the opponent is, and the level of the player...
+	// Who the opponent is, and the level of the player... What the tags of a PGN say comes from anyone: a rating or a time
+	// control that does not look like one is left out, and a name stands in quotes.
 
+	let is_elo = s => typeof s === "string" && /^\d{1,5}\??$/.test(s);
 	let opponent = o.opponent;
 
 	if (!opponent) {
 		if (o.side) {
 			let tag = UnsafeStringHTML(tags[other]);
 			let elo = UnsafeStringHTML(tags[other + "Elo"]);
-			opponent = tag && tag !== "?" && tag !== other ? tag : "not named";
-			if (elo && elo !== "?") {
+			opponent = tag && tag !== "?" && tag !== other ? AiAnalysisQuote(tag) : "not named";
+			if (is_elo(elo)) {
 				opponent += `, rated ${elo}`;
 			}
 		} else {
@@ -639,7 +656,7 @@ function AiAnalysisPrompt(o) {
 
 	if (o.elo) {
 		level = `about ${o.elo} Elo, as the player says`;
-	} else if (tag_elo && tag_elo !== "?") {
+	} else if (is_elo(tag_elo)) {
 		level = `rated ${tag_elo} in the game's tags`;
 	} else if (o.opponent_elo) {
 		level = `not given; the player chose an opponent of about ${o.opponent_elo} Elo, so aim at a club player of that strength`;
@@ -660,7 +677,7 @@ function AiAnalysisPrompt(o) {
 		source = begun_here ? "begun in Nibbler-NG, its moves played or entered on its board." :
 							  "loaded into Nibbler-NG (from a PGN file, the clipboard or Lichess).";
 		let tc = UnsafeStringHTML(tags.TimeControl);
-		if (tc && tc !== "?" && tc !== "-") {
+		if (tc && /^[0-9*+/:]{1,40}$/.test(tc)) {
 			clock = `The time control was ${tc}, but the clock times of the moves are not given: do not guess them.`;
 		} else {
 			clock = "The clock times are not given: do not guess them, and say nothing about time trouble.";
@@ -676,7 +693,7 @@ function AiAnalysisPrompt(o) {
 				  `(reached after ${o.opening.after})`;
 	} else if (tags.Opening && tags.Opening !== "?") {
 		let eco = tags.ECO && tags.ECO !== "?" ? UnsafeStringHTML(tags.ECO) + " " : "";
-		opening = `${eco}${UnsafeStringHTML(tags.Opening)}, as named in the game's tags`;
+		opening = `${AiAnalysisQuote(eco + UnsafeStringHTML(tags.Opening))}, as named in the game's tags`;
 	}
 
 	let names = {};
@@ -724,7 +741,8 @@ function AiAnalysisPrompt(o) {
 		UNJUDGED: data.judged < data.plies,								// Some moves are marked "not judged"...
 		PLAYER_UNJUDGED: data.player_judged < data.player_moves,		// ...some of the player's among them...
 		PLAYER_JUDGED: data.player_judged > 0,							// ...but not all of the player's.
-		OPPONENT_ENGINE: o.opponent_engine ? true : false,
+		TURN_UNKNOWN: data.any_eval && data.turn_unknown,				// FACTS cannot tell the decisive moment.
+		OPPONENT_LIMITED: o.opponent_limited ? true : false,			// An engine that Nibbler-NG had set to a level.
 		OPENING_KNOWN: opening !== "",
 		QUESTION: o.question ? true : false,
 		RESULT_ALERT: data.warning !== "",

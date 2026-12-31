@@ -2,8 +2,12 @@
 	"LANGUAGE_NAME_FIXME": {						// The language name itself, in its own language.
 		"File": "TODO",									// As in: "file menu"
 			"About": "TODO",
+			"Website and manual": "TODO",
+			"Check for a new version at startup": "TODO",
+			"Add to Start menu and desktop": "TODO",
 			"New game": "TODO",
 			"New 960 game": "TODO",							// New game of Chess960
+			"Set up a position...": "TODO",
 			"Open PGN...": "TODO",							// Portable game notation file
 			"Load FEN / PGN from clipboard": "TODO",		// Examines clipboard for valid FEN or PGN data
 			"Save this game...": "TODO",					// Saves as PGN
@@ -15,6 +19,7 @@
 				"N (absolute)": "TODO",							// ... N (absolute count)
 				"...out of total": "TODO",						// ... display total N
 				"Depth (A/B only)": "TODO",						// ... search depth, only displayed if alphabeta-style engine
+				"Evaluation": "TODO",
 			"Cut": "TODO",
 			"Copy": "TODO",
 			"Paste": "TODO",
@@ -64,6 +69,7 @@
 			"Forget all analysis": "TODO",
 		"Display": "TODO",								// Has large submenu of display options
 			"Flip board": "TODO",
+			"Coordinates": "TODO",
 			"Arrows": "TODO",
 			"Piece-click spotlight": "TODO",				// Displays arrows showing legal moves, when a piece is clicked
 			"Always show actual move (if known)": "TODO",	// Displays arrow representing move actually played in the game record (if known)
@@ -94,25 +100,43 @@
 				"WDL - win / draw / loss": "TODO",				// ...
 				"Linebreak before stats": "TODO",
 			"PV move numbers": "TODO",						// Display move numbers when writing principal variation e.g. 40. Kc2 Qf1 41. Rd8 etc etc
-			"Online API": "TODO",							// Access an online API to display real-world game outcome stats
-				"None": "TODO",									// ... Don't access API
-				"ChessDB.cn evals": "TODO",						// ... Use ChessDB.cn
-				"Lichess results (masters)": "TODO",			// ... Use results from Lichess master player database
-				"Lichess results (plebs)": "TODO",				// ... Use results from Lichess user database
-			"Allow API after move 25": "TODO",
 			"Draw PV on mouseover": "TODO",
 			"Draw PV method": "TODO",						// How to draw a PV when mouse-over-ing part of it
 				"Animate": "TODO",								// Animate a series of moves
 				"Single move": "TODO",							// Show exactly the position after the move being hovered over
 				"Final position": "TODO",						// Show the final position in the sequence
+			"Evaluation bar": "TODO",
 			"Pieces": "TODO",								// Icons / images to use for piece display
 				"Choose pieces folder...": "TODO",				// ... Select folder containing such images
 				"Default": "TODO",								// ... Just use default images
 				"About custom pieces": "TODO",					// Displays text explaining how to create custom images
 			"Background": "TODO",							// Background to use for board display
 				"Choose background image...": "TODO",			// ... Select image file for background
-			"Book frequency arrows": "TODO",				// Dispay arrows representing move frequency in opening book file
-			"Lichess frequency arrows": "TODO",				// Dispay arrows representing move frequency in Lichess database
+				"Brown": "TODO",
+				"Blue": "TODO",
+				"Green": "TODO",
+				"Purple": "TODO",
+				"Khaki": "TODO",
+				"Wood": "TODO",
+				"Wood 2": "TODO",
+				"Wood 3": "TODO",
+				"Wood 4": "TODO",
+				"Maple": "TODO",
+				"Maple 2": "TODO",
+				"Marble": "TODO",
+				"Blue marble": "TODO",
+				"Blue 2": "TODO",
+				"Blue 3": "TODO",
+				"Metal": "TODO",
+				"Leather": "TODO",
+				"Canvas": "TODO",
+				"Olive": "TODO",
+				"Grey": "TODO",
+				"Green plastic": "TODO",
+				"Pink pyramid": "TODO",
+				"Purple diagonal": "TODO",
+				"Newspaper": "TODO",
+			"Book frequency arrows": "TODO",				// Display arrows representing move frequency in opening book file
 		"Sizes": "TODO",								// Adjust sizes of displayed things
 			"Infobox font": "TODO",							// Adjust SIZE of font in info pane
 			"Move history font": "TODO",					// Adjust SIZE of font in game tree pane
@@ -127,6 +151,7 @@
 		"Engine": "TODO",								// Top level menu item for engine settings
 			"Choose engine...": "TODO",						// Choose engine via file picker
 			"Choose known engine...": "TODO",				// Choose engine from a list of previously used engines
+			"Install the extra engines...": "TODO",
 			"Weights": "TODO",								// Choose neural net weight file
 				"Lc0 WeightsFile...": "TODO",					// ... For Lc0
 				"Stockfish EvalFile...": "TODO",				// ... For Stockfish
@@ -162,15 +187,53 @@
 			"Soft engine reset": "TODO",					// Tells engine to reset cache etc, without actually restarting
 		"Play": "TODO",									// Top level menu item for playing against the engine
 			"Play this colour": "TODO",						// Engine itself plays current colour from now on
+			"Play against an engine...": "TODO",
+			"Resign": "TODO",
+			"AI game analysis...": "TODO",
+			"Mate puzzles": "TODO",
+				"New puzzle": "TODO",
+				"Show the solution": "TODO",
+				"See the puzzle on Lichess": "TODO",
+				"Mate in 1": "TODO",
+				"Mate in 2": "TODO",
+				"Mate in 3": "TODO",
+				"Mate in 4": "TODO",
+				"Mate in 5 or more": "TODO",
+				"Mystery level": "TODO",
+				"Install the puzzle database...": "TODO",
 			"Start self-play": "TODO",						// Engine plays against itself
 			"Use Polyglot book...": "TODO",
 			"Use PGN book...": "TODO",
+			"Use the bundled book": "TODO",
 			"Unload book / abort load": "TODO",
+			"Reload book at startup": "TODO",
 			"Book depth limit": "TODO",						// What depth to stop using the book
 			"Temperature": "TODO",							// Temperature for Lc0 neural network
 			"Temp Decay Moves": "TODO",						// Technical temperature-related setting (numerical options present, but not in this list)
 				"Infinite": "TODO",								// ...
 			"About play modes": "TODO",						// Displays text
+		"Lichess": "TODO",
+			"Load Lichess game from clipboard": "TODO",
+			"Load my Lichess games": "TODO",
+			"Import this game to Lichess...": "TODO",
+			"Send this game to a private study...": "TODO",
+				"All": "TODO",
+				"Rated": "TODO",
+				"Wins": "TODO",
+				"Losses": "TODO",
+				"Draws": "TODO",
+				"Bookmarked": "TODO",
+				"Imported": "TODO",
+				"Studies": "TODO",
+				"Puzzles": "TODO",
+			"Puzzle of the day": "TODO",
+				"Load the puzzle of the day": "TODO",
+			"Results (masters)": "TODO",
+			"Results (players)": "TODO",
+			"Lichess frequency arrows": "TODO",				// Display arrows representing move frequency in Lichess database
+			"Create or set the API token...": "TODO",
+			"Delete the token from this computer": "TODO",
+			"Revoke the token on Lichess": "TODO",
 		"Dev": "TODO",									// Top level menu for Dev / technical settings
 			"Toggle Developer Tools": "TODO",
 			"Toggle Debug CSS": "TODO",						// Shows red border around HTML elements
@@ -188,7 +251,7 @@
 				"Lazy": "TODO",									// ...
 			"Show engine state": "TODO",					// Shows debug info about engine
 			"List sent options": "TODO",					// Shows a list of all options ever sent to the engine
-			"Show error log": "TODO",						// Shows engine stderr
+			"Show log": "TODO",
 			"Hacks and kludges": "TODO",					// Submenu with specific hacks
 				"Allow arbitrary scripts": "TODO",				// ...
 				"Accept any file size": "TODO",					// ...
@@ -210,6 +273,9 @@
 				"...including useless lines": "TODO",			// ...
 		"Language": "TODO",
 
-		"RESTART_REQUIRED": "TODO"						// Special item - translate from "The GUI must now be restarted."
+		"RESTART_REQUIRED": "TODO",						// Special item - translate from "The GUI must now be restarted."
+
+		"Resign the game?": "TODO",		// Fork: asked by the renderer (95_hub.js)
+		"Leave the game against the engine?": "TODO"		// Fork: asked by the renderer (95_hub.js)
 	}
 }

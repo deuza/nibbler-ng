@@ -27,11 +27,11 @@ function GameNodes(root) {
 	return i === -1 ? nodes : nodes.slice(0, i + 1);
 }
 
-function GameLine(root) {
+function GameLine(root, max_plies = Infinity) {
 
 	// The first position and the moves of the game, in a string: two games are the same if they have the same one.
 
-	let moves = GameNodes(root).slice(1).map(node => node.move);
+	let moves = GameNodes(root).slice(1, max_plies + 1).map(node => node.move);
 
 	return [root.board.fen(false, true), ...moves].join(" ");
 }
@@ -188,8 +188,11 @@ function LichessImportFields(root, record) {
 			}
 			if (strength && strength.kind === "skill") {
 				fields[side] += `, Skill Level ${strength.value}`;
-			} else if (strength) {
+			} else if (strength && !record.then) {
 				fields[`${side}_elo`] = strength.value.toString();
+			}
+			if (record.then) {
+				fields[side] += `, then ${record.then}`;		// Another engine went on with the game, at full strength.
 			}
 		}
 	}
@@ -338,7 +341,7 @@ const lichess_import = {
 
 		let b = {};
 		let url = `https://lichess.org/${id}`;
-		let line = GameLine(root);
+		let line = GameLine(root, LICHESS_IMPORT_MAX_PLIES);			// Lichess has cut a longer game there.
 
 		this.box = b;
 
@@ -366,7 +369,7 @@ const lichess_import = {
 				throw new Error("Lichess sent a reply that Nibbler-NG cannot read.");
 			}
 
-			let same = GameLine(original) === line;
+			let same = GameLine(original, LICHESS_IMPORT_MAX_PLIES) === line;
 			DestroyTree(original);
 			return same;
 

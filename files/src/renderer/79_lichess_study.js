@@ -329,6 +329,9 @@ const lichess_study = {
 
 			if (text === null) {
 				hub.lichess_end();
+				if (b.created) {							// By this click, or an earlier one: say what stays on Lichess.
+					hub.set_special_message("The game was not sent: the box was closed. The new study is empty.", "yellow", 10000);
+				}
 				return;
 			}
 

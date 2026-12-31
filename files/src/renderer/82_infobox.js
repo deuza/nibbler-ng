@@ -4,7 +4,8 @@ let infobox_props = {
 
 	draw_infobox: function(node, mouse_point, active_square, active_colour, hoverdraw_div, allow_inactive_focus, lookup_object, hide_lines) {
 
-		// Fork: hide_lines leaves out every line, as in a terminal position (a game against an engine, see hub.play_game_running()).
+		// Fork: hide_lines leaves out every line, as in a terminal position (a game against an engine, see hub.play_game_running(),
+		// or a puzzle being solved, see hub.lichess_daily_solving()).
 
 		if (this.displaying_error_log()) {
 			infobox.innerHTML = this.error_log;
