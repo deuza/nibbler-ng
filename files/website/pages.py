@@ -36,6 +36,7 @@ parts = [
 		"pages": [
 			({"en": "installation", "fr": "installation"}, None, [
 				"installation",
+				"updating-nibbler-ng",
 				"your-lichess-api-token-optional",
 			]),
 			({"en": "first-steps", "fr": "premiers-pas"}, None, [
