@@ -329,6 +329,7 @@ function Log(s) {
 				Log.logfilename = undefined;
 				config.logfile = null;
 				ipcRenderer.send("ack_logfile", config.logfile);
+				alert(`Could not write the log file: ${err.message}`);			// Fork: its entry in the menu lost its tick without a word.
 			}
   		});
 

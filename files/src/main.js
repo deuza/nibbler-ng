@@ -114,12 +114,23 @@ function startup() {
 		win.focus();
 	});
 
-	win.webContents.once("crashed", () => {
+	win.webContents.once("render-process-gone", () => {	// Fork: "crashed", the name that this event had, no longer comes.
 		alert(win, messages.renderer_crash);
 	});
 
 	win.webContents.once("unresponsive", () => {
 		alert(win, messages.renderer_hang);
+	});
+
+	// Fork: the window keeps its page, which has the rights of the application, and opens no other. Nibbler-NG has no link
+	// that leads to another page: it asks for the browser (see "web_link" below). So this only stops what should never happen.
+
+	win.webContents.on("will-navigate", (event) => {
+		event.preventDefault();
+	});
+
+	win.webContents.setWindowOpenHandler(() => {
+		return {action: "deny"};
 	});
 
 	win.on("close", (event) => {						// We used to use .once() but I suppose there's a race condition if two events happen rapidly.
@@ -205,9 +216,11 @@ function startup() {
 			}
 		}
 
+		shortcuts_at_startup();						// Fork: Windows only. Before the file, which waits for the boxes of the start.
+
 		if (filename !== "") {
 			win.webContents.send("call", {
-				fn: "open",
+				fn: "open_at_startup",
 				args: [filename]
 			});
 		}
@@ -215,8 +228,6 @@ function startup() {
 		if (config.check_new_version) {				// Fork: once per start, never again until the next one.
 			check_new_version();
 		}
-
-		shortcuts_at_startup();						// Fork: Windows only.
 	});
 
 	electron.ipcMain.on("alert", (event, msg) => {
@@ -228,7 +239,9 @@ function startup() {
 	});
 
 	electron.ipcMain.on("web_link", (event, msg) => {
-		electron.shell.openExternal(msg);
+		if (typeof msg === "string" && msg.startsWith("https://")) {		// Fork: a page, not a file nor another program.
+			electron.shell.openExternal(msg);
+		}
 	});
 
 	electron.ipcMain.on("ack_engine", (event, msg) => {

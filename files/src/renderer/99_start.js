@@ -1,7 +1,8 @@
 "use strict";
 
-// Fork: a start without a config.json is a first start. It ends with a box that offers the opening book that comes with
-// Nibbler-NG, after the node limit boxes of the engines that come with it, if any (see show_bundled_book_box()).
+// Fork: a start without a config.json is a first start. A box offers the opening book that comes with Nibbler-NG, after the
+// node limit boxes of the engines that come with it, if any (see show_bundled_book_box()), and before the box of the
+// shortcuts under Windows (see shortcuts_box()).
 
 let first_start = !fs.existsSync(config_io.filepath);
 
@@ -27,16 +28,24 @@ if (!config.path && bundled_engines.list().length > 0) {
 }
 
 if (load_err1) {
-	hub.err_receive(`<span class="blue">While loading config.json: ${load_err1}</span>`);
+	hub.err_receive(`<span class="blue">While loading config.json: ${SafeStringHTML(load_err1)}</span>`);
 	hub.err_receive("");
 } else if (load_err2) {
-	hub.err_receive(`<span class="blue">While loading engines.json: ${load_err2}</span>`);
+	hub.err_receive(`<span class="blue">While loading engines.json: ${SafeStringHTML(load_err2)}</span>`);
 	hub.err_receive("");
 } else if (config.options) {
 	alert(messages.engine_options_reset);
 	config.args_unused = config.args;
 	config.options_unused = config.options;
 	hub.save_config();				// Ensure the options object is deleted from the file.
+}
+
+for (let filepath of [config_io.filepath, engineconfig_io.filepath]) {		// Fork: what is set later would be lost without a word.
+	try {
+		fs.accessSync(filepath, fs.constants.W_OK);
+	} catch (err) {
+		hub.err_receive(`<span class="red">${SafeStringHTML(filepath)} cannot be written: your settings will not be saved there.</span>`);
+	}
 }
 
 hub.reload_book_at_startup();		// After engine_start(), which clears the error log.

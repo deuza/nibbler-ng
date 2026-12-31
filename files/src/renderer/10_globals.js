@@ -51,6 +51,7 @@ const readline = require("readline");
 const stringify = require("./modules/stringify");
 const translate = require("./modules/translate");
 const util = require("util");
+const {pathToFileURL} = require("url");
 
 // Fork: the opening book that comes with Nibbler-NG (see books/gnuchess/README.md). It is inside the folder of the application,
 // so it moves with each new installation: once loaded, it is remembered as the book type "bundled", not by its path.

@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const {pathToFileURL} = require("url");
 
 let sprites = {
 
@@ -53,8 +54,6 @@ let sprites = {
 
 	load_from: function(directory, callback) {
 
-		let urlsafe_directory = directory.replace(/#/g, "%23");		// Looks like replacing # with %23 is the only thing that's needed? Maybe some others??
-
 		let load_id = ++sprites.load_id;
 		let new_sprites = Object.create(null);
 		let loads = 0;
@@ -97,14 +96,13 @@ let sprites = {
 			let file = sprites.piece_file(directory, c);		// Fork: the names of Nibbler, or else those of Lichess.
 
 			if (file) {
-				new_sprites[c].src = path.join(urlsafe_directory, path.basename(file));
+				new_sprites[c].src = pathToFileURL(file).href;		// Fork: with %23 for a # in the path, %3F for a ? and %25 for a %.
 			} else {
 				console.log(`Failed to find image ${name}.svg or ${name}.png`);
 				finish(false);
 			}
 
-			// Note that, after the src is set above, it is automatically changed by the JS engine to be something like
-			// "file:///C:/foo/bar/whatever.png"
+			// Note that the src is something like "file:///C:/foo/bar/whatever.png"
 
 			new_sprites[c].string_for_bg_style = `url("${new_sprites[c].src}")`;		// Since the src path won't contain " this should be safe.
 		}

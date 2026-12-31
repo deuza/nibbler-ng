@@ -3445,7 +3445,10 @@ let hub_props = {
 		}
 	},
 
-	open: function(filename) {
+	open_at_startup: function(filename, root = this.tree.root) {
+
+		// Fork: the file given on the command line, as "Open with" does. What opens closes any box, and a box of the start that is
+		// closed counts as answered: the node limit, the opening book and the shortcuts were never asked. So it waits for them.
 
 		if (filename === __dirname || filename === ".") {		// Can happen when extra args are passed to main process. Silently return.
 			return;
@@ -3453,6 +3456,19 @@ let hub_props = {
 		if (fs.existsSync(filename) === false) {				// Can happen when extra args are passed to main process. Silently return.
 			return;
 		}
+		if (fs.statSync(filename).isDirectory()) {				// The same, when the folder of the application is written in another way.
+			return;
+		}
+
+		if (fullbox.style.display === "block") {
+			setTimeout(() => this.open_at_startup(filename, root), 100);
+		} else if (this.tree.root === root) {					// Not over the game that was opened meanwhile.
+			this.open(filename);
+		}
+	},
+
+	open: function(filename) {
+
 		if (!config.ignore_filesize_limits && FileExceedsGigabyte(filename, 2)) {
 			alert(messages.file_too_big);
 			return;
@@ -3469,7 +3485,7 @@ let hub_props = {
 				pgndata.source = path.basename(filename);
 				guard(() => this.handle_loaded_pgndata(pgndata));
 			} else {
-				console.log(err);
+				alert(`Could not read ${filename}: ${err.message}`);			// Fork
 			}
 		});
 
@@ -3561,7 +3577,9 @@ let hub_props = {
 
 		let loader = NewPolyglotBookLoader(filename, (err, data) => {
 			if (!err) {
-				if (BookSortedTest(data)) {
+				if (data.length < 16) {										// Fork
+					this.forget_book(messages.empty_book);
+				} else if (BookSortedTest(data)) {
 					this.book = data;
 					config.book_path = bundled ? "" : filename;			// Fork: the bundled book is found again by its type, not by its path
 					config.book_type = bundled ? "bundled" : "polyglot";
@@ -3573,14 +3591,20 @@ let hub_props = {
 						this.save_config();								// Fork: written at once, like the answers of the first start
 					}
 				} else {
-					alert(messages.bad_bin_book);
+					this.forget_book(messages.bad_bin_book);
 				}
 			} else {
-				console.log(err);
+				this.forget_book(`Could not read ${filename}: ${err.message}`);
 			}
 		});
 
 		this.loaders.push(loader);
+	},
+
+	forget_book: function(message) {			// Fork: a book could not be loaded. See also reload_book_at_startup().
+		config.book_path = "";
+		config.book_type = "";
+		alert(message);
 	},
 
 	toggle_bundled_book: function() {			// Fork: Play > Use the bundled book. A checkbox can be unticked, so a click while that
@@ -3625,8 +3649,10 @@ let hub_props = {
 
 		console.log(`Loading PGN book: ${filename}`);
 
-		let loader = NewPGNBookLoader(filename, (err, data) => {
-			if (!err) {
+		let loader = NewPGNBookLoader(filename, (err, data, unread) => {
+			if (!err && data.length === 0) {									// Fork
+				this.forget_book(messages.empty_book);
+			} else if (!err) {
 				this.book = data;
 				config.book_path = filename;
 				config.book_type = "pgn";
@@ -3634,8 +3660,11 @@ let hub_props = {
 				this.explorer_objects_cache = null;
 				this.send_ack_book();
 				this.set_special_message(`Finished loading book (moves: ${data.length})`, "green");
+				if (unread) {													// Fork
+					this.set_special_message(`Finished loading book (moves: ${data.length}, games that could not be read: ${unread})`, "yellow", 6000);
+				}
 			} else {
-				console.log(err);
+				this.forget_book(`Could not read ${filename}: ${err.message}`);
 			}
 		});
 
@@ -3673,11 +3702,19 @@ let hub_props = {
 			return;
 		}
 
+		let {book_path, book_type} = config;
+
 		if (config.book_type === "polyglot") {
 			this.load_polyglot_book(config.book_path);
 		} else if (config.book_type === "pgn") {
 			this.load_pgn_book(config.book_path);
 		}
+
+		// Fork: the book is only forgotten if it cannot be loaded (see forget_book()). A big one takes its time: closing
+		// Nibbler-NG before the end used to lose it for good.
+
+		config.book_path = book_path;
+		config.book_type = book_type;
 	},
 
 	send_ack_book: function() {
@@ -5546,7 +5583,13 @@ let hub_props = {
 	change_background: function(file, config_save = true) {
 		if (file && fs.existsSync(file)) {
 			let img = new Image();
-			img.src = file;			// Automagically gets converted to "file:///C:/foo/bar/whatever.png"
+			img.addEventListener("error", () => {				// Fork: the board had no squares any more, and that stayed.
+				if (config.override_board === file) {
+					this.change_background(null);
+					alert(`${messages.bad_background} ${file}`);
+				}
+			});
+			img.src = pathToFileURL(file).href;					// Fork: "file:///C:/foo/bar/whatever.png", with %23 for a # in the path
 			boardsquares.style["background-image"] = `url("${img.src}")`;
 		} else {
 			boardsquares.style["background-image"] = background(config.light_square, config.dark_square, config.square_size);
@@ -5566,7 +5609,7 @@ let hub_props = {
 		}
 		if (board.file) {
 			let img = new Image();
-			img.src = board.file;
+			img.src = pathToFileURL(board.file).href;			// Fork: as in change_background()
 			boardsquares.style["background-image"] = `url("${img.src}")`;
 		} else {
 			boardsquares.style["background-image"] = background(board.light, board.dark, config.square_size);
@@ -6524,7 +6567,7 @@ let hub_props = {
 
 	show_bundled_book_box: function() {
 
-		// Fork: the last box of the first start, after the node limit boxes, if any (see show_next_node_limit_chooser() and
+		// Fork: a box of the first start, after the node limit boxes, if any (see show_next_node_limit_chooser() and
 		// 99_start.js): whether to use the opening book that comes with Nibbler-NG. Yes loads it and checks Play > Reload book
 		// at startup. No, or closing the box (Escape), leaves Nibbler-NG without a book. Play > Use the bundled book loads it
 		// at any time. Short lines: the box does not wrap text (white-space: pre) and hides what overflows.
@@ -6536,8 +6579,9 @@ let hub_props = {
 		divs.push(`<div class="infoline green">Opening book</div>`);
 
 		divs.push(`<div class="infoline">Nibbler-NG comes with the opening book of GNU Chess, in the public domain.<br>` +
-				  `When the engine plays (Play > Play this colour, Play > Start self-play), it plays the moves<br>` +
-				  `of the book first, up to Play > Book depth limit. Display > Book frequency arrows shows them.</div>`);
+				  `When the engine plays (Play > Play against an engine..., Play this colour or Start<br>` +
+				  `self-play), it plays the moves of the book first, up to Play > Book depth limit.<br>` +
+				  `Display > Book frequency arrows shows them.</div>`);
 
 		divs.push(`<div class="infoline">Use it? It will then be loaded at each start (Play > Reload book at startup).<br>` +
 				  `You can change this at any time in the Play menu.</div>`);
