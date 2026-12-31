@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.1] - 2026-12-31
+
 ### Added
 
 - On Linux, `install_linux.sh` now offers to add Lc0, once Nibbler-NG is installed. If you answer yes, it builds Lc0 0.32.1 on your computer, for your account, in a few minutes. If the build needs packages, the script first shows the command that installs them, and runs it with `sudo` after the same yes: it knows Debian, Ubuntu, Fedora, Arch Linux, openSUSE and the distributions based on them. Until now, you had to clone this repository, install these packages as root and run `install_lc0.sh` yourself. A no, an error or Ctrl-C at that point changes nothing in Nibbler-NG, which is already installed. When you update Nibbler-NG, the script asks nothing if your account has this very version of Lc0, and offers to replace any other one. README: "Installation". ENGINES: "Lc0 and Maia on Linux" (in French: "Lc0 et Maia sous Linux"). TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
