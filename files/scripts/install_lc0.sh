@@ -9,17 +9,32 @@ set -e
 # that engines.lock names, fetched by their hash. Lc0 needs a network to play: the one of
 # the official Windows archive of the same Lc0, which engines.lock names with its SHA256.
 #
-# Run it from a clone of the repository, from your own account:
+# It comes with Nibbler-NG for Linux, in its folder engines, next to engines.lock. Run it from
+# your own account, for example after an installation for all the users:
+#     bash /opt/nibbler-ng/engines/install_lc0.sh
+# or from a clone of the repository:
 #     bash files/scripts/install_lc0.sh
-# It installs no package and never calls sudo: it says which packages are missing.
+# If packages are missing, it shows the command that installs them, and only runs it, with
+# sudo, once you have said yes. The rest never needs sudo.
+#
+# install_linux.sh runs it with --offer, once Nibbler-NG is installed: it then asks before it
+# builds anything, and does nothing if this very Lc0 is already there.
 
 # with CDPATH set, cd can write the folder it found, which would end up in the path below
 unset CDPATH
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCK="${SCRIPT_DIR}/engines.lock"
 PACKAGES="git g++ meson ninja-build libopenblas-dev zlib1g-dev curl"
+# the command to give when Lc0 is left for later (%q: with quotes where the path needs them)
+AGAIN="bash $(printf '%q' "${SCRIPT_DIR}/$(basename "${BASH_SOURCE[0]}")")"
 
-echo "You are building Lc0 for Nibbler-NG, on this computer and for this account"
+OFFER="no"
+if [[ "$1" == --offer ]]; then
+    OFFER="yes"
+    echo
+else
+    echo "You are building Lc0 for Nibbler-NG, on this computer and for this account"
+fi
 
 if [[ "$(uname -s)" != Linux ]]; then
     echo "This script is for Linux: on Windows, Lc0 comes with Nibbler-NG, and on macOS,"
@@ -30,6 +45,11 @@ fi
 
 # Lc0 goes to the settings folder of one user, and Nibbler-NG does not run as root
 if [[ "$(id -u)" -eq 0 ]]; then
+    if [[ "${OFFER}" == yes ]]; then
+        echo "Lc0 can be added too, for one account at a time. From yours, not as root, run:"
+        echo "    ${AGAIN}"
+        exit 0
+    fi
     echo "Please run this script from your own account, not as root:"
     echo "Lc0 goes to the settings folder of Nibbler-NG, in your home folder"
     echo "Aborting"
@@ -37,7 +57,8 @@ if [[ "$(id -u)" -eq 0 ]]; then
 fi
 
 if [[ ! -f "${LOCK}" ]]; then
-    echo "${LOCK} is missing: run this script from a clone of the repository"
+    echo "${LOCK} is missing: run this script from the folder engines of Nibbler-NG,"
+    echo "or from a clone of the repository"
     echo "Aborting"
     exit 1
 fi
@@ -83,49 +104,155 @@ trap 'rm -rf "${TEMP_DIR}" "${INSTALL_DIR}.new"' EXIT
 
 # check the tools, then the two libraries with their headers, before anything is downloaded
 # (python3 comes with meson, and unpacks the network)
-MISSING=""
-for TOOL in git g++ meson ninja python3 curl sha256sum; do
-    if ! command -v "${TOOL}" 1>/dev/null 2>&1; then
-        MISSING="${MISSING} ${TOOL}"
+find_missing() {
+    local TOOL
+    MISSING=""
+    for TOOL in git g++ meson ninja python3 curl sha256sum; do
+        if ! command -v "${TOOL}" 1>/dev/null 2>&1; then
+            MISSING="${MISSING} ${TOOL}"
+        fi
+    done
+    if command -v g++ 1>/dev/null 2>&1; then
+        # Fedora and Arch put the headers of OpenBLAS in a folder of their own, where Lc0 looks too
+        # (openblas_include, in its meson_options.txt)
+        if ! printf '#include <cblas.h>\nint main() { return 0; }\n' |
+            g++ -x c++ - -o "${TEMP_DIR}/check-openblas" -I/usr/include/openblas -lopenblas 1>/dev/null 2>&1; then
+            MISSING="${MISSING} OpenBLAS(libopenblas-dev)"
+        fi
+        if ! printf '#include <zlib.h>\nint main() { return 0; }\n' |
+            g++ -x c++ - -o "${TEMP_DIR}/check-zlib" -lz 1>/dev/null 2>&1; then
+            MISSING="${MISSING} zlib(zlib1g-dev)"
+        fi
+    fi
+}
+find_missing
+
+# the commands that install all of it, one per line, on the distributions where this script was
+# tried, and on those that say they derive from them (os-release(5), which a shell can read).
+# Those that derive from Red Hat Enterprise Linux name Fedora too, but most of them keep some of
+# these packages in a repository that is not enabled
+INSTALL=()
+# shellcheck source=/dev/null
+for DISTRIBUTION in $(. /etc/os-release 2>/dev/null && echo "${ID} ${ID_LIKE}"); do
+    case "${DISTRIBUTION}" in
+        debian | ubuntu) INSTALL=("apt update" "apt install ${PACKAGES}") ;;
+        fedora) INSTALL=("dnf install git gcc-c++ meson ninja-build openblas-devel zlib-devel curl") ;;
+        arch) INSTALL=("pacman -S --needed git gcc meson ninja openblas zlib curl") ;;
+        opensuse* | suse) INSTALL=("zypper install git gcc-c++ meson ninja openblas-devel zlib-devel curl") ;;
+        rhel) break ;;
+    esac
+    if [[ ${#INSTALL[@]} -gt 0 ]]; then
+        break
     fi
 done
-if command -v g++ 1>/dev/null 2>&1; then
-    # Fedora and Arch put the headers of OpenBLAS in a folder of their own, where Lc0 looks too
-    # (openblas_include, in its meson_options.txt)
-    if ! printf '#include <cblas.h>\nint main() { return 0; }\n' |
-        g++ -x c++ - -o "${TEMP_DIR}/check-openblas" -I/usr/include/openblas -lopenblas 1>/dev/null 2>&1; then
-        MISSING="${MISSING} OpenBLAS(libopenblas-dev)"
+
+# what to do by hand, when this script cannot install the packages
+say_by_hand() {
+    if [[ ${#INSTALL[@]} -gt 0 ]]; then
+        echo "As root, install the packages that the build needs:"
+        printf '    %s\n' "${INSTALL[@]}"
+    else
+        echo "Missing on this computer:${MISSING}"
+        echo "On Debian or Ubuntu, root installs everything this script needs with:"
+        echo "    apt install ${PACKAGES}"
     fi
-    if ! printf '#include <zlib.h>\nint main() { return 0; }\n' |
-        g++ -x c++ - -o "${TEMP_DIR}/check-zlib" -lz 1>/dev/null 2>&1; then
-        MISSING="${MISSING} zlib(zlib1g-dev)"
+    echo "Then, from your own account, run:"
+    echo "    ${AGAIN}"
+}
+
+# a question with y or n for an answer, where the end of the input is a no. What was typed before
+# the question does not answer it, such as Enter after the y of an earlier question
+ask() {
+    local ANSWER
+    if [[ -t 0 ]]; then
+        while read -r -t 0; do
+            read -r || break
+        done
     fi
-fi
-if [[ -n "${MISSING}" ]]; then
-    echo "Missing on this computer:${MISSING}"
-    echo "On Debian or Ubuntu, root installs everything this script needs with:"
-    echo "    apt install ${PACKAGES}"
-    echo "Then run this script again"
-    echo "Aborting"
-    exit 1
-fi
+    while read -r -p "$1 [y/n] " ANSWER; do
+        case "${ANSWER}" in
+            [Yy]*) return 0 ;;
+            [Nn]*) return 1 ;;
+        esac
+    done
+    echo
+    return 1
+}
 
 # check if already installed: only a folder that holds an Lc0 is replaced
+INTRO="Lc0 can be added now, for this account."
 if [[ -e "${INSTALL_DIR}" ]]; then
     if [[ ! -f "${INSTALL_DIR}/lc0" ]]; then
         echo "${INSTALL_DIR} exists, but it does not hold an Lc0"
         echo "Aborting"
         exit 1
     fi
-    echo "${INSTALL_DIR} already exists!"
-    echo "It looks like Lc0 was already built for Nibbler-NG on this account"
-    if ! read -r -p "Would you like to build it again and replace it? [y/n]" -n 1 CONFIRM_INSTALL; then
-        CONFIRM_INSTALL=""
+    if [[ "${OFFER}" == yes ]]; then
+        # an Lc0 that this script built gives the start of its commit at the end of its name:
+        # "id name Lc0 v0.32.1+git.fd71a2d"
+        THERE=$(printf 'uci\nquit\n' | timeout 20 "${INSTALL_DIR}/lc0" 2>/dev/null | sed -n 's/^id name //p')
+        if [[ "${THERE}" == *+git.?* ]] && [[ "${LC0_COMMIT}" == "${THERE##*+git.}"* ]]; then
+            echo "${THERE}, built for this account in ${INSTALL_DIR}, is left as it is"
+            exit 0
+        fi
+        # the version is in the address of the archive: .../releases/download/v0.32.1/<archive>
+        INTRO="This account has ${THERE:-an Lc0 that does not start}. The one of this Nibbler-NG, $(basename "$(dirname "${ARCHIVE_URL}")"), can replace it now."
+    else
+        echo "${INSTALL_DIR} already exists!"
+        echo "It looks like Lc0 was already built for Nibbler-NG on this account"
+        if ! read -r -p "Would you like to build it again and replace it? [y/n]" -n 1 CONFIRM_INSTALL; then
+            CONFIRM_INSTALL=""
+        fi
+        echo
+        if ! [[ "$CONFIRM_INSTALL" =~ ^[Yy]$ ]]; then
+            echo "Aborting"
+            exit 1
+        fi
     fi
-    echo
-    if ! [[ "$CONFIRM_INSTALL" =~ ^[Yy]$ ]]; then
-        echo "Aborting"
-        exit 1
+fi
+
+# the offer of install_linux.sh, and the packages: nothing is installed or built without a yes
+if [[ "${OFFER}" == yes ]] || [[ -n "${MISSING}" ]]; then
+    NOT_NOW=1
+    if [[ "${OFFER}" == yes ]]; then
+        # a no to install_linux.sh is an answer, not an error
+        NOT_NOW=0
+        echo "${INTRO}"
+        echo "It is built on this computer, in a few minutes."
+    fi
+    QUESTION="Build Lc0?"
+    if [[ -n "${MISSING}" ]]; then
+        if [[ ${#INSTALL[@]} -eq 0 ]] || ! command -v sudo 1>/dev/null 2>&1; then
+            say_by_hand
+            exit "${NOT_NOW}"
+        fi
+        echo "The build needs some packages, which this script installs with:"
+        printf '    sudo %s\n' "${INSTALL[@]}"
+        QUESTION="Install them and build Lc0?"
+    fi
+    if ! ask "${QUESTION}"; then
+        echo "To do it later, run:"
+        echo "    ${AGAIN}"
+        exit "${NOT_NOW}"
+    fi
+    if [[ -n "${MISSING}" ]]; then
+        # true and not -v, which can ask for a password where sudo itself needs none
+        if ! sudo true; then
+            echo "sudo failed"
+            say_by_hand
+            exit 1
+        fi
+        for COMMAND in "${INSTALL[@]}"; do
+            # an error is not the end: what counts is whether something is still missing
+            # shellcheck disable=SC2086 # the words of one of the commands above
+            sudo ${COMMAND} || true
+        done
+        find_missing
+        if [[ -n "${MISSING}" ]]; then
+            echo "Still missing on this computer:${MISSING}"
+            echo "Aborting"
+            exit 1
+        fi
     fi
 fi
 
@@ -255,5 +382,8 @@ mv "${INSTALL_DIR}.new" "${INSTALL_DIR}"
 echo "Lc0 is in ${INSTALL_DIR}"
 echo "In Nibbler-NG, Lc0 is now in Engine > Choose known engine...,"
 echo "and Maia is in the box of Play > Play against an engine..."
-echo "A Nibbler-NG older than this script does not look there:"
-echo "show it this Lc0 with Engine > Choose engine..."
+# next to engines.json, this script is the one of the Nibbler-NG that holds them both
+if [[ ! -f "${SCRIPT_DIR}/engines.json" ]]; then
+    echo "A Nibbler-NG older than this script does not look there:"
+    echo "show it this Lc0 with Engine > Choose engine..."
+fi

@@ -30,7 +30,9 @@
 #      of Electron renamed LICENSE.electron.txt, then puts the engines in an
 #      engines folder next to the executable, with the engines.json of the
 #      platform (files/engines) and, for Lc0, its sources, fetched with git at
-#      the commit given in engines.lock.
+#      the commit given in engines.lock. Lc0 has no official build for Linux:
+#      there, the folder gets the script that builds it on the computer of the
+#      user, files/scripts/install_lc0.sh, with engines.lock, which it reads.
 #   5. Puts the extra engines of each platform in an engines folder of their
 #      own, with their sources where engines.lock gives a commit. Unpacked in
 #      the folder of Nibbler-NG, they join the engines that come with it.
@@ -172,12 +174,14 @@ cd "$repo_dir"
 # engines.lock describe: any file that is not exactly the committed one
 # (modified, untracked or ignored) would end up in the archives without being
 # part of the commit. The two installation scripts go to the release as they
-# are on disk too, and builder.py and this script make all the rest.
+# are on disk too, install_lc0.sh goes to the Linux archive, and builder.py and
+# this script make all the rest.
 # UPDATE_MATE_PUZZLES=1 builds none of the archives, and changes one of these
 # files.
 committed="files/src files/res files/engines files/scripts/engines.lock"
 committed="$committed files/scripts/release.sh files/scripts/builder.py"
 committed="$committed files/scripts/install_linux.sh files/scripts/install_mac.sh"
+committed="$committed files/scripts/install_lc0.sh"
 committed="$committed files/misc/screenshots"
 committed="$committed LICENSE.md README.md README.fr.md CHANGELOG.md"
 committed="$committed ENGINES.md ENGINES.fr.md TECHNICAL.md TECHNICAL.fr.md"
@@ -527,7 +531,8 @@ linux_engines=nibbler-ng-$version-engines-linux
 # which is how Nibbler-NG tells an extra engine from one that comes with it.
 # An entry that says "built": true is the exception: no archive holds its
 # engine, which a script builds on the computer of the user (install_lc0.sh),
-# so it must be in neither folder.
+# so it must be in neither folder. That script is in the engines folder of the
+# Linux build, with engines.lock, where it reads what to build.
 for group in windows-extra linux-extra windows linux; do
 	platform=${group%-extra}
 	if [ "$group" = "$platform" ]; then
@@ -606,6 +611,9 @@ else:
 	done <"$engines_lock"
 	[ "$group" = "$platform" ] || continue
 	cp "files/engines/$platform/engines.json" "$engines_dir/engines.json"
+	if [ "$platform" = linux ]; then
+		cp "$script_dir/install_lc0.sh" "$engines_lock" "$engines_dir/"
+	fi
 	python3 -I -c 'import json, os, sys
 folder, extra = sys.argv[1], sys.argv[2]
 entries = json.load(open(os.path.join(folder, "engines.json")))

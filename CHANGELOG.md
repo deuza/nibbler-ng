@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- On Linux, `install_linux.sh` now offers to add Lc0, once Nibbler-NG is installed. If you answer yes, it builds Lc0 0.32.1 on your computer, for your account, in a few minutes. If the build needs packages, the script first shows the command that installs them, and runs it with `sudo` after the same yes: it knows Debian, Ubuntu, Fedora, Arch Linux, openSUSE and the distributions based on them. Until now, you had to clone this repository, install these packages as root and run `install_lc0.sh` yourself. A no, an error or Ctrl-C at that point changes nothing in Nibbler-NG, which is already installed. When you update Nibbler-NG, the script asks nothing if your account has this very version of Lc0, and offers to replace any other one. README: "Installation". ENGINES: "Lc0 and Maia on Linux" (in French: "Lc0 et Maia sous Linux"). TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
+
 ### Changed
+
+- The Linux archive now comes with `install_lc0.sh`, the script that builds Lc0, in its folder `engines`, with `engines.lock`, which that script reads. To add Lc0 later, for another account, or to an archive that you extracted by hand, no clone of this repository is needed any more: `bash /opt/nibbler-ng/engines/install_lc0.sh`, for instance. The script now installs the packages that it needs, if you answer yes. Until now, it only named those that were missing. ENGINES: "Lc0 and Maia on Linux" (in French: "Lc0 et Maia sous Linux"). TECHNICAL: "Installation scripts" and "Build it yourself" (in French: "Scripts d'installation" and "Construire votre propre version").
 
 - Two of the extra engines have a new version: Arasan 27.0, instead of 26.1, and Gaia 4.5.2, instead of 4.5.1. Both have a new neural network, and accept the same Elo as before (1000 to 3450, and 580 to 2640). On Windows, Arasan no longer needs the POPCNT instruction, which only old processors lack. On Linux, if the extra engines are already installed, Engine > Install the extra engines... now says that other versions are installed: Download and install replaces them, and each engine keeps its settings. On Windows, each version of Nibbler-NG has its own extra engines: install them again from the same menu. The archive of the four engines goes from 185 to 220 MB.
 

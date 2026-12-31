@@ -26,9 +26,9 @@ This document covers the engines of Nibbler-NG: the included engines, the extra 
 
 | Engine | Windows | Linux | macOS |
 | --- | --- | --- | --- |
-| [Lc0](https://lczero.org/) | Included (0.32.1) | Built on your computer by `install_lc0.sh` (0.32.1) | `brew install lc0` |
+| [Lc0](https://lczero.org/) | Included (0.32.1) | Offered by `install_linux.sh`, built on your computer (0.32.1) | `brew install lc0` |
 | [Stockfish](https://stockfishchess.org/) | Included (19) | Included (19) | `brew install stockfish` |
-| [Maia](https://maiachess.com) | With the included Lc0 | With Lc0 built by `install_lc0.sh` | With Lc0 from Homebrew |
+| [Maia](https://maiachess.com) | With the included Lc0 | With Lc0, once it is built | With Lc0 from Homebrew |
 | Extra engines | [Arasan](https://www.arasanchess.org/), [Fairy-Stockfish](https://fairy-stockfish.github.io/), [Gaia](https://github.com/jromang/gaiachess) and [Velvet](https://github.com/mhonert/velvet-chess): Engine > Install the extra engines... | The same four, from the same menu | Fairy-Stockfish only: `brew install fairy-stockfish` |
 
 The engines you can play against at the Elo you choose, in Play > Play against an engine..., sorted by lowest Elo:
@@ -57,7 +57,7 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 * **The boxes of the first launch.** When the box of an engine appears, that engine gets an entry in the settings of Nibbler-NG. The `engines.json` of the settings folder is written each time you click a value, and when Nibbler-NG closes. Each box gives the folder, the file and the name of its engine (`Stockfish 19, bundled with Nibbler-NG`, for instance), then offers 1, 1,000, 10,000, 100,000, 1,000,000 and 10,000,000 nodes, or Unlimited. If you close a box without choosing (Escape), its engine keeps a limit of 1 node, the next boxes wait until you first choose their engines, and the opening book is not offered.
 * **Lc0 on Windows** needs the Microsoft Visual C++ Redistributable (x64). Without it, Nibbler-NG starts Stockfish instead and says which files are missing. Download the Redistributable from the Microsoft [download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), or use the permanent link to the latest x64 version: <https://aka.ms/vc14/vc_redist.x64.exe>. Once it is installed, choose Lc0 in Engine > Choose known engine... A Redistributable that is already installed may be too old for Lc0: if Lc0 still does not start, install the latest one from the same page.
 * **Stockfish on Linux** needs glibc 2.35 or later (`ldd --version` shows yours).
-* **Lc0 on Linux.** The Linux archive does not include Lc0: build it on your computer with `install_lc0.sh` (see [Lc0 and Maia on Linux](#lc0-and-maia-on-linux)).
+* **Lc0 on Linux.** The Linux archive does not include Lc0, but it includes the script that builds it on your computer, `install_lc0.sh` (see [Lc0 and Maia on Linux](#lc0-and-maia-on-linux)).
 * **macOS.** The macOS version includes no engine: Nibbler-NG uses those you install with Homebrew (see [macOS](#macos)).
 * **Your own engines and networks** work too: choose them with Engine > Choose engine... and Engine > Weights.
 * **The list of known engines**, in Engine > Choose known engine..., follows what is on your disk. An engine whose file you delete leaves the list by itself, within a second or so, and comes back with its settings if its file does. A right-click removes an engine from the list, along with its settings, unless it is in use. It deletes no file. If the engine is one that Nibbler-NG finds by itself (an included engine, an [extra engine](#extra-engines), Lc0 built by `install_lc0.sh` or an engine from Homebrew), its name then moves to the last line of the box: click that line to put the engines it names back in the list.
@@ -69,17 +69,19 @@ The Windows and Linux archives come with engines, so that Nibbler-NG can analyse
 
 ## Lc0 and Maia on Linux
 
-The Lc0 project publishes no Linux build, and Debian has no package for it, so the Linux archive does not include Lc0. `bash files/scripts/install_lc0.sh`, from a clone of this repository, builds Lc0 0.32.1 on your computer in a few minutes, and puts it in your settings folder, in `~/.config/Nibbler-NG/lc0`, with network 791556. Maia needs nothing more: its nine networks come with Nibbler-NG.
+The Lc0 project publishes no Linux build, and Debian has no package for it, so the Linux archive does not include Lc0. It includes the script `install_lc0.sh`, which builds Lc0 0.32.1 on your computer in a few minutes, and puts it in your settings folder, in `~/.config/Nibbler-NG/lc0`, with network 791556. Maia needs nothing more: its nine networks come with Nibbler-NG.
 
-1. **As root, install what the build needs.** The script installs no packages: it says which ones are missing. On Debian or Ubuntu, this command installs them all: `apt install git g++ meson ninja-build libopenblas-dev zlib1g-dev curl`.
-2. **Run the script from your own account, not as root.** Clone this repository with `git clone https://github.com/deuza/nibbler-ng.git`, then run `bash nibbler-ng/files/scripts/install_lc0.sh`. The script refuses to run as root.
+1. **Say yes to `install_linux.sh`.** Once Nibbler-NG is installed, it offers to add Lc0. To add it later, or if you extracted the archive by hand, run the script in the `engines` folder of Nibbler-NG, from your own account and not as root: `bash /opt/nibbler-ng/engines/install_lc0.sh` if Nibbler-NG is installed for all users, or `bash ~/.local/share/nibbler-ng/engines/install_lc0.sh` if it is installed for you only.
+2. **Let it install what the build needs.** If packages are missing, the script shows the command that installs them, and only runs it, with `sudo`, if you answer yes. It does this on Debian, Ubuntu, Fedora, Arch Linux, openSUSE, and the distributions based on them, such as Linux Mint or Manjaro. On another distribution, or without `sudo`, it says what is missing, for root to install it. On Debian or Ubuntu, the command is `apt install git g++ meson ninja-build libopenblas-dev zlib1g-dev curl`.
 3. **Let it work.** The script asks for confirmation before replacing an earlier build of Lc0. It then downloads the official Windows archive of Lc0 0.32.1, checks it against its SHA256 and extracts the network. Next, it fetches the sources of Lc0 and builds them for your processor. Finally, it tests the new build by asking it for a move, and only then puts it in place.
 4. **Choose Lc0 or Maia.** Lc0 is now in Engine > Choose known engine..., as `Lc0 0.32.1, built by install_lc0.sh`, and `Maia` is in the box of Play > Play against an engine... (see [Maia networks included](#maia-networks-included)), even if Nibbler-NG was already running. The first time you choose Lc0, Nibbler-NG asks for its node limit, as for any new engine.
 
 Good to know:
 
 * **A stronger network**: see [Networks and builds of Lc0](#networks-and-builds-of-lc0).
-* **Keep OpenBLAS.** Once built, Lc0 needs the OpenBLAS library to run: if you remove the packages of the build, keep `libopenblas0`.
+* **Updating Nibbler-NG** does not remove Lc0, which is in your settings folder. `install_linux.sh` leaves it as it is, unless the new version of Nibbler-NG comes with another version of Lc0: it then offers to build that one.
+* **On a shared computer**, Lc0 is built for one account: each user who wants it runs `install_lc0.sh` from theirs.
+* **Keep OpenBLAS.** Once built, Lc0 needs the OpenBLAS library to run: if you remove the packages of the build, keep that one (`libopenblas0` on Debian and Ubuntu).
 * **To remove Lc0**, choose another engine if it is in use, then delete the folder `~/.config/Nibbler-NG/lc0`: Lc0 leaves the list by itself. Its settings stay, in case you build it again. To remove them too, right-click Lc0 in Engine > Choose known engine... before you delete its folder.
 * **More details** on what the script checks, downloads and builds: see [Installation scripts](TECHNICAL.md#installation-scripts) in TECHNICAL.md.
 

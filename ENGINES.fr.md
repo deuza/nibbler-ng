@@ -26,9 +26,9 @@ Ce document présente les moteurs de Nibbler-NG : les moteurs fournis, les moteu
 
 | Moteur | Windows | Linux | macOS |
 | --- | --- | --- | --- |
-| [Lc0](https://lczero.org/) | Fourni (0.32.1) | Compilé sur votre ordinateur par `install_lc0.sh` (0.32.1) | `brew install lc0` |
+| [Lc0](https://lczero.org/) | Fourni (0.32.1) | Proposé par `install_linux.sh`, compilé sur votre ordinateur (0.32.1) | `brew install lc0` |
 | [Stockfish](https://stockfishchess.org/) | Fourni (19) | Fourni (19) | `brew install stockfish` |
-| [Maia](https://maiachess.com) | Avec le moteur Lc0 fourni | Avec le moteur Lc0 compilé par `install_lc0.sh` | Avec le moteur Lc0 de Homebrew |
+| [Maia](https://maiachess.com) | Avec le moteur Lc0 fourni | Avec le moteur Lc0, une fois compilé | Avec le moteur Lc0 de Homebrew |
 | Moteurs en plus | [Arasan](https://www.arasanchess.org/), [Fairy-Stockfish](https://fairy-stockfish.github.io/), [Gaia](https://github.com/jromang/gaiachess) et [Velvet](https://github.com/mhonert/velvet-chess) : Moteur > Installer les moteurs en plus... | Les quatre mêmes, depuis le même menu | Fairy-Stockfish seulement : `brew install fairy-stockfish` |
 
 Les moteurs contre lesquels jouer à l'Elo de votre choix, dans Jouer > Jouer contre un moteur..., classés selon leur Elo minimal :
@@ -57,7 +57,7 @@ Les archives Windows et Linux contiennent des moteurs, pour que Nibbler-NG puiss
 * **Les boîtes du premier lancement.** Quand la boîte d'un moteur s'affiche, ce moteur reçoit une entrée dans les réglages de Nibbler-NG. L'`engines.json` du dossier de réglages est écrit à chaque valeur cliquée, et à la fermeture de Nibbler-NG. Chaque boîte indique le dossier, le fichier et le nom de son moteur (`Stockfish 19, bundled with Nibbler-NG`, par exemple), puis propose 1, 1 000, 10 000, 100 000, 1 000 000 et 10 000 000 de nœuds, ou Unlimited. Si vous fermez une boîte sans choisir (Échap), son moteur garde une limite de 1 nœud, les boîtes suivantes attendent que vous choisissiez leur moteur, et la bibliothèque d'ouvertures n'est pas proposée.
 * **Lc0 sous Windows** a besoin du Microsoft Visual C++ Redistributable (x64). Sans lui, Nibbler-NG démarre Stockfish à la place et indique les fichiers manquants. Microsoft le propose sur sa [page de téléchargement](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), dont le lien permanent vers la dernière version x64 est <https://aka.ms/vc14/vc_redist.x64.exe>. Une fois qu'il est installé, choisissez Lc0 dans Moteur > Choisir moteur connu... Un Redistributable déjà installé peut être trop ancien pour Lc0 : si Lc0 ne démarre toujours pas, installez le plus récent depuis la même page.
 * **Stockfish sous Linux** a besoin de glibc 2.35 ou plus récente (`ldd --version` affiche la vôtre).
-* **Lc0 sous Linux.** L'archive Linux ne contient pas Lc0 : `install_lc0.sh` le compile sur votre ordinateur (voir [Lc0 et Maia sous Linux](#lc0-et-maia-sous-linux)).
+* **Lc0 sous Linux.** L'archive Linux ne contient pas Lc0, mais le script qui le compile sur votre ordinateur, `install_lc0.sh` (voir [Lc0 et Maia sous Linux](#lc0-et-maia-sous-linux)).
 * **macOS.** Aucun moteur n'est fourni avec la version macOS : Nibbler-NG utilise ceux que vous installez avec Homebrew (voir [macOS](#macos)).
 * **Vos propres moteurs et réseaux** fonctionnent aussi : Moteur > Choisir moteur... et Moteur > Poids.
 * **La liste des moteurs connus**, dans Moteur > Choisir moteur connu..., suit ce qu'il y a sur votre disque. Un moteur dont vous supprimez le fichier la quitte de lui-même, en une seconde environ, et y revient avec ses réglages si son fichier revient. Un clic droit retire un moteur de la liste, avec ses réglages, sauf s'il est en service. Il ne supprime aucun fichier. Si Nibbler-NG trouve ce moteur lui-même (un moteur fourni, un [moteur en plus](#moteurs-en-plus), Lc0 compilé par `install_lc0.sh` ou un moteur de Homebrew), son nom passe alors sur la dernière ligne de la boîte : cliquez sur cette ligne pour remettre dans la liste les moteurs qu'elle nomme.
@@ -69,17 +69,19 @@ Les archives Windows et Linux contiennent des moteurs, pour que Nibbler-NG puiss
 
 ## Lc0 et Maia sous Linux
 
-Le projet Lc0 ne publie aucune version pour Linux, et Debian n'en propose pas de paquet : l'archive Linux ne contient donc pas Lc0. `bash files/scripts/install_lc0.sh`, depuis un clone de ce dépôt, compile Lc0 0.32.1 sur votre ordinateur en quelques minutes, et le range dans votre dossier de réglages, dans `~/.config/Nibbler-NG/lc0`, avec le réseau 791556. Maia n'a besoin de rien de plus : ses neuf réseaux sont fournis avec Nibbler-NG.
+Le projet Lc0 ne publie aucune version pour Linux, et Debian n'en propose pas de paquet : l'archive Linux ne contient donc pas Lc0. Elle contient le script `install_lc0.sh`, qui compile Lc0 0.32.1 sur votre ordinateur en quelques minutes, et le range dans votre dossier de réglages, dans `~/.config/Nibbler-NG/lc0`, avec le réseau 791556. Maia n'a besoin de rien de plus : ses neuf réseaux sont fournis avec Nibbler-NG.
 
-1. **En root, installez les paquets nécessaires à la compilation.** Le script n'en installe aucun : il indique ceux qui manquent. Sous Debian ou Ubuntu, cette commande les installe tous : `apt install git g++ meson ninja-build libopenblas-dev zlib1g-dev curl`.
-2. **Lancez le script depuis votre compte, pas en root.** Clonez ce dépôt avec `git clone https://github.com/deuza/nibbler-ng.git`, puis lancez `bash nibbler-ng/files/scripts/install_lc0.sh`. Le script refuse de s'exécuter en root.
+1. **Répondez oui à `install_linux.sh`.** Une fois Nibbler-NG installé, il propose d'ajouter Lc0. Pour l'ajouter plus tard, ou si vous avez extrait l'archive à la main, lancez le script du dossier `engines` de Nibbler-NG, depuis votre compte et pas en root : `bash /opt/nibbler-ng/engines/install_lc0.sh` si Nibbler-NG est installé pour tous les utilisateurs, ou `bash ~/.local/share/nibbler-ng/engines/install_lc0.sh` s'il est installé pour vous seulement.
+2. **Laissez-le installer les paquets nécessaires.** S'il en manque, le script affiche la commande qui les installe, et ne la lance, avec `sudo`, que si vous répondez oui. Il le fait sous Debian, Ubuntu, Fedora, Arch Linux et openSUSE, et sous les distributions qui en dérivent, comme Linux Mint ou Manjaro. Sous une autre distribution, ou sans `sudo`, il indique ce qui manque, à installer en root. Sous Debian ou Ubuntu, la commande est `apt install git g++ meson ninja-build libopenblas-dev zlib1g-dev curl`.
 3. **Laissez-le travailler.** S'il a déjà compilé Lc0, le script vous demande d'abord confirmation. Il télécharge ensuite l'archive Windows officielle de Lc0 0.32.1, la vérifie avec son SHA256 et en extrait le réseau, puis récupère les sources de Lc0 et les compile pour votre processeur. Enfin, il teste le moteur compilé en lui faisant jouer un coup, et ne le met en place qu'après.
 4. **Choisissez Lc0 ou Maia.** Lc0 est maintenant dans Moteur > Choisir moteur connu..., et `Maia` dans la boîte de Jouer > Jouer contre un moteur... (voir [Réseaux Maia fournis](#réseaux-maia-fournis)), même si Nibbler-NG était déjà ouvert. Le menu affiche Lc0 sous le nom `Lc0 0.32.1, built by install_lc0.sh`. La première fois que vous le choisissez, Nibbler-NG vous demande sa limite de nœuds, comme pour tout nouveau moteur.
 
 À savoir :
 
 * **Un réseau plus fort** : voir [Réseaux et versions de Lc0](#réseaux-et-versions-de-lc0).
-* **Gardez OpenBLAS.** Une fois compilé, Lc0 a besoin de la bibliothèque OpenBLAS pour fonctionner : gardez le paquet `libopenblas0` si vous retirez les autres.
+* **Mettre à jour Nibbler-NG** ne retire pas Lc0, qui est dans votre dossier de réglages. `install_linux.sh` le laisse tel quel, sauf si la nouvelle version de Nibbler-NG vient avec une autre version de Lc0 : il propose alors de la compiler.
+* **Sur un ordinateur partagé**, Lc0 est compilé pour un seul compte : chaque utilisateur qui le veut lance `install_lc0.sh` depuis le sien.
+* **Gardez OpenBLAS.** Une fois compilé, Lc0 a besoin de la bibliothèque OpenBLAS pour fonctionner : gardez son paquet (`libopenblas0` sous Debian et Ubuntu) si vous retirez les autres.
 * **Pour retirer Lc0**, choisissez un autre moteur s'il est en service, puis supprimez le dossier `~/.config/Nibbler-NG/lc0` : Lc0 quitte la liste de lui-même. Ses réglages restent, au cas où vous le compileriez de nouveau. Pour les retirer aussi, faites un clic droit sur Lc0 dans Moteur > Choisir moteur connu... avant de supprimer son dossier.
 * **Plus de détails** sur ce que le script vérifie, télécharge et compile : [Scripts d'installation](TECHNICAL.fr.md#scripts-dinstallation) dans TECHNICAL.fr.md.
 
