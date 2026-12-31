@@ -7,9 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.6.1] - 2026-12-31
+
+### Added
+
+- On Linux, `install_linux.sh` now offers to add Lc0, once Nibbler-NG is installed. If you answer yes, it builds Lc0 0.32.1 on your computer, for your account, in a few minutes. If the build needs packages, the script first shows the command that installs them, and runs it with `sudo` after the same yes: it knows Debian, Ubuntu, Fedora, Arch Linux, openSUSE and the distributions based on them. Until now, you had to clone this repository, install these packages as root and run `install_lc0.sh` yourself. A no, an error or Ctrl-C at that point changes nothing in Nibbler-NG, which is already installed. When you update Nibbler-NG, the script asks nothing if your account has this very version of Lc0, and offers to replace any other one. README: "Installation". ENGINES: "Lc0 and Maia on Linux" (in French: "Lc0 et Maia sous Linux"). TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
+
 ### Changed
 
+- The Linux archive now comes with `install_lc0.sh`, the script that builds Lc0, in its folder `engines`, with `engines.lock`, which that script reads. To add Lc0 later, for another account, or to an archive that you extracted by hand, no clone of this repository is needed any more: `bash /opt/nibbler-ng/engines/install_lc0.sh`, for instance. The script now installs the packages that it needs, if you answer yes. Until now, it only named those that were missing. ENGINES: "Lc0 and Maia on Linux" (in French: "Lc0 et Maia sous Linux"). TECHNICAL: "Installation scripts" and "Build it yourself" (in French: "Scripts d'installation" and "Construire votre propre version").
+
+- On first launch on Linux, Nibbler-NG starts Lc0 if it is already built, as it does on Windows, then asks for its node limit and for that of Stockfish. Until now, it started Stockfish, and only asked for the node limit of Lc0 when you chose it. An engine that you have already chosen stays the one that starts. ENGINES: "Engines included", point "First launch" (in French: "Moteurs fournis", point "Premier lancement"). TECHNICAL: "Engines included", point "Lc0 on Linux" (in French: "Moteurs fournis", point "Lc0 sous Linux").
+
+- Two of the extra engines have a new version: Arasan 27.0, instead of 26.1, and Gaia 4.5.2, instead of 4.5.1. Both have a new neural network, and accept the same Elo as before (1000 to 3450, and 580 to 2640). On Windows, Arasan no longer needs the POPCNT instruction, which only old processors lack. On Linux, if the extra engines are already installed, Engine > Install the extra engines... now says that other versions are installed: Download and install replaces them, and each engine keeps its settings. On Windows, each version of Nibbler-NG has its own extra engines: install them again from the same menu. The archive of the four engines goes from 185 to 220 MB.
+
+- `engines.lock` has a new step, `remove`, which deletes a file from the archive of an engine. The official Windows archive of Arasan 27.0 holds a copy of itself, which would have added 52 MB to the download. It also lacks its licence, which `release.sh` now takes from the repository of Arasan.
+
 - The home pages of the website now name Lc0 for Linux too, not only for Windows, with a link to the page about the script that installs it there.
+
+### Fixed
+
+- `install_linux.sh` no longer refuses an installation for all users on an account whose `sudo` asks for no password, such as that of many cloud images. It checked `sudo` with `sudo -v`, which can ask for a password even then, and stopped if the account had none.
 
 ## [4.6.0] - 2026-12-31
 

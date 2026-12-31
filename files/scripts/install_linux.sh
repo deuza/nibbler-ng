@@ -99,7 +99,8 @@ USE_SUDO="no"
 if [[ "${INSTALL_FOR}" == 1 ]] && [[ "$(id -u)" -ne 0 ]]; then
     USE_SUDO="yes"
     echo "This will require sudo privilege."
-    if ! sudo -v; then
+    # true and not -v, which can ask for a password where sudo itself needs none
+    if ! sudo true; then
         echo "sudo failed: choose 2 to install Nibbler-NG for you only"
         echo "Aborting"
         exit 1
@@ -259,4 +260,17 @@ case ":${PATH}:" in
 esac
 if is_nibbler_ng "${OTHER_DIR}"; then
     echo "Another installation of Nibbler-NG, in ${OTHER_DIR}, is left as it is"
+fi
+
+# Lc0 is not in the archive, since it has no official build for Linux, but the script that builds
+# it on this computer is. It asks first. The temporary folder is often in memory, and the build
+# needs room there: what is left of the download goes first. Ctrl-C only stops the build of Lc0
+LC0_SCRIPT="${INSTALL_DIR}/engines/install_lc0.sh"
+if [[ -f "${LC0_SCRIPT}" ]]; then
+    clean_up
+    trap : INT
+    if ! bash "${LC0_SCRIPT}" --offer; then
+        echo "Nibbler-NG itself is installed. To try again to add Lc0, run:"
+        echo "    bash $(printf '%q' "${LC0_SCRIPT}")"
+    fi
 fi

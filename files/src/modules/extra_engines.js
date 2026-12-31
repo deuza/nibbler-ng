@@ -58,7 +58,7 @@ exports.info = (bundled_dirpath) => {
 
 exports.names = (bundled_dirpath) => {
 
-	// The names of the extra engines of this Nibbler-NG, as its engines.json gives them ("Arasan 26.1, extra engine for
+	// The names of the extra engines of this Nibbler-NG, as its engines.json gives them ("Arasan 27.0, extra engine for
 	// Nibbler-NG"...), in the order of the file. They carry the versions of the engines: install() keeps them next to
 	// the engines, so that a later Nibbler-NG can tell whether the engines installed are the ones it would install.
 

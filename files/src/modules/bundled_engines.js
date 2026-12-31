@@ -23,8 +23,8 @@
 // not asked on the first start: it gets its entry, and its node limit box, the first time it is chosen.
 //
 // A built engine has one place: its key is a path inside the settings folder itself, where the script puts it, since
-// Engine > Install the extra engines... replaces the whole folder "engines" of the settings folder. Like an extra
-// engine, it is never started by itself, and gets its node limit box the first time it is chosen.
+// Engine > Install the extra engines... replaces the whole folder "engines" of the settings folder. Apart from that, it
+// is an engine like those of this folder: if it is there on the first start, it is started or asked about as they are.
 //
 // The folder is next to the executable on Windows and Linux, and in the Resources folder of the application on macOS:
 // main.js passes its path in the query. Only the engines whose executable exists are listed, in the order of the file.

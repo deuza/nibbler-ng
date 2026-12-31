@@ -24,8 +24,11 @@
 #     Unpacks the archive into that folder. A single top folder in the archive
 #     is dropped.
 # file <platform> <file in engines/> <SHA256> <official URL>
-#     Copies an engine that its author publishes as a bare executable, under
-#     that name, and makes it executable.
+#     Copies a file published on its own, under that name, and makes it
+#     executable. This is for an engine without an archive, or for a licence
+#     that the archive of the engine lacks.
+# remove <platform> <file in engines/>
+#     Deletes a file that the archive should not hold.
 # rename <platform> <file in engines/> <new name>
 #     Gives the executable a name that does not change from one version to the
 #     next, so that its path, and its entry in engines.json, survive updates.
@@ -42,17 +45,22 @@ rename windows stockfish/stockfish-windows-x86-64-universal.exe stockfish.exe
 archive linux stockfish 9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz
 rename linux stockfish/stockfish-linux-x86-64-universal stockfish
 
-archive windows-extra arasan 57af9ca4d8a9f57662421c1b54652b246b02cce011f9e2ed26c2252813420690 https://arasanchess.org/arasan26.1.zip
+# The Windows archive of Arasan 27.0 holds a copy of itself and lacks the
+# licence, unlike the Linux one: the copy is removed, and the licence comes from
+# the repository of Arasan, at the commit of its tag v27.0.
+archive windows-extra arasan fa56cd417a5ad353e23fe3c70697618a3de1006de9569c3a774c1a2038a1e194 https://arasanchess.org/arasan27.0.zip
+remove windows-extra arasan/arasan27.0.zip
+file windows-extra arasan/LICENSE 6e7d9a38a45136d28652a2ccc212644cae26ba71e98f5bb3e0b3ccd564db9285 https://raw.githubusercontent.com/jdart1/arasan-chess/11d445b34552436ab8e03db7bdcd8ede901d4da3/LICENSE
 file windows-extra fairy-stockfish/fairy-stockfish.exe 28d5c18fd7352d66800d13e1fdd57ba7d64d95c38d93642fd12cbd89e9d0ed73 https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish_x86-64.exe
 source windows-extra fairy-stockfish/src f3e6969d11d1bec17eba26e7ae0e629ad4af71dd https://github.com/fairy-stockfish/Fairy-Stockfish.git
-file windows-extra gaia/gaiachess.exe 13b35b662ba6a8a102159b4c3a87e21c4fe014a32a962f3a126edf0da88eb132 https://github.com/jromang/gaiachess/releases/download/v4.5.1/gaiachess-windows-compat.exe
-source windows-extra gaia/src 4b32455e4fcd656b46d72781db34e4b8d12b524d https://github.com/jromang/gaiachess.git
+file windows-extra gaia/gaiachess.exe be95b0eb482036e3dc284a02524818ba92dbfb5d879e7e111545849afb584e2b https://github.com/jromang/gaiachess/releases/download/v4.5.2/gaiachess-windows-compat.exe
+source windows-extra gaia/src ef7a57d30c2b88357ee0fe041fa903f62698f65b https://github.com/jromang/gaiachess.git
 file windows-extra velvet/velvet.exe 51a82ca8e980ebb87dcbe4a6b931b1afd473dd0473b7a96caea34ca4d56f58d3 https://github.com/mhonert/velvet-chess/releases/download/v8.1.1/velvet-v8.1.1-x86_64-nopopcnt.exe
 source windows-extra velvet/src 7332f2fed1af2d09cf2a6c2b15f8c3ccacd5a20d https://github.com/mhonert/velvet-chess.git
-archive linux-extra arasan 33c0c4f8f70c3ed5e4aa086b9cffd542ad7af616ab4adc9662e9b56fcff91ac5 https://arasanchess.org/arasan-linux-binaries-26.1.tar.gz
+archive linux-extra arasan 8bee952f1564e28b845fb888890d060e350caf88b033abee1d3f9dd9c7efb2f3 https://arasanchess.org/arasan-linux-binaries-27.0.tar.gz
 file linux-extra fairy-stockfish/fairy-stockfish ab6b85823152e78654092dc2fbb154956a559c6ef0455d728268544390ee150f https://github.com/fairy-stockfish/Fairy-Stockfish/releases/download/fairy_sf_14/fairy-stockfish_x86-64
 source linux-extra fairy-stockfish/src f3e6969d11d1bec17eba26e7ae0e629ad4af71dd https://github.com/fairy-stockfish/Fairy-Stockfish.git
-file linux-extra gaia/gaiachess 936a62045ee527c1c6f618f66b3b73e3bce1b5c8887210d354184d226dc685e9 https://github.com/jromang/gaiachess/releases/download/v4.5.1/gaiachess-linux-compat
-source linux-extra gaia/src 4b32455e4fcd656b46d72781db34e4b8d12b524d https://github.com/jromang/gaiachess.git
+file linux-extra gaia/gaiachess aa23a2546c1286ba2b20a610add38709b0e35e52703db967992f676595b0f8b6 https://github.com/jromang/gaiachess/releases/download/v4.5.2/gaiachess-linux-compat
+source linux-extra gaia/src ef7a57d30c2b88357ee0fe041fa903f62698f65b https://github.com/jromang/gaiachess.git
 file linux-extra velvet/velvet bd4f22869674d945a3646cfe836b050c9dda7169cd6c208f21aa589287004898 https://github.com/mhonert/velvet-chess/releases/download/v8.1.1/velvet-v8.1.1-x86_64-nopopcnt
 source linux-extra velvet/src 7332f2fed1af2d09cf2a6c2b15f8c3ccacd5a20d https://github.com/mhonert/velvet-chess.git
