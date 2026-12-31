@@ -110,13 +110,13 @@ Good to know:
 
 ## Extra engines
 
-On Windows and on Linux, Nibbler-NG can install four more engines. All four are free software and have an Elo setting, so each is one more opponent for Play > Play against an engine... They are the official builds, unchanged, for almost any x64 processor. To keep the archive of Nibbler-NG small, they are provided separately: each release has an archive of these engines for Windows and one for Linux, about 185 MB each.
+On Windows and on Linux, Nibbler-NG can install four more engines. All four are free software and have an Elo setting, so each is one more opponent for Play > Play against an engine... They are the official builds, unchanged, for almost any x64 processor. To keep the archive of Nibbler-NG small, they are provided separately: each release has an archive of these engines for Windows and one for Linux, about 220 MB each.
 
 | Engine | Elo setting | At a chosen Elo | Good to know |
 | --- | --- | --- | --- |
-| [Arasan](https://www.arasanchess.org/) 26.1 | 1000 to 3450 | Thinks for almost one second per move | Nibbler-NG limits it by time: its limit is in milliseconds, not in nodes. Its own opening book is turned off, so that it analyses the openings too |
+| [Arasan](https://www.arasanchess.org/) 27.0 | 1000 to 3450 | Thinks for almost one second per move | Nibbler-NG limits it by time: its limit is in milliseconds, not in nodes. Its own opening book is turned off, so that it analyses the openings too |
 | [Fairy-Stockfish](https://fairy-stockfish.github.io/) 14 | 500 to 2850 | Thinks for one second per move | Derived from Stockfish (2021 version), also plays chess variants, with a lower minimum Elo than Stockfish |
-| [Gaia](https://github.com/jromang/gaiachess) 4.5.1 | 580 to 2640 | Plays instantly | On Linux, needs the ALSA sound library (`libasound.so.2`), present on desktop systems |
+| [Gaia](https://github.com/jromang/gaiachess) 4.5.2 | 580 to 2640 | Plays instantly | On Linux, needs the ALSA sound library (`libasound.so.2`), present on desktop systems |
 | [Velvet](https://github.com/mhonert/velvet-chess) 8.1.1 | 1225 to 3000 | Thinks for almost one second per move, except for its first four moves | |
 
 To install them:
@@ -149,31 +149,31 @@ Good to know:
 
 | Engine | Version | Licence | `UCI_Elo` announced | Official build | Folder |
 | --- | --- | --- | --- | --- | --- |
-| [Arasan](https://github.com/jdart1/arasan-chess) | 26.1 | MIT | 1000 to 3450 | The whole archive, of which Nibbler-NG lists `arasanx-64` | `arasan` |
+| [Arasan](https://github.com/jdart1/arasan-chess) | 27.0 | MIT | 1000 to 3450 | The whole archive, of which Nibbler-NG lists `arasanx-64` | `arasan` |
 | [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish) | 14 | GPL v3 | 500 to 2850 | `x86-64` | `fairy-stockfish` |
-| [Gaia](https://github.com/jromang/gaiachess) | 4.5.1 | GPL v3 | 580 to 2640 | `compat` | `gaia` |
+| [Gaia](https://github.com/jromang/gaiachess) | 4.5.2 | GPL v3 | 580 to 2640 | `compat` | `gaia` |
 | [Velvet](https://github.com/mhonert/velvet-chess) | 8.1.1 | GPL v3 | 1225 to 3000 | `nopopcnt` | `velvet` |
 
 * **First use.** The first time you choose an extra engine, Nibbler-NG adds it to the `engines.json` of the settings folder, and a box asks for its node limit. On first launch, Nibbler-NG neither starts an extra engine nor asks for its node limit, even if you have already extracted the archive by hand. Only the included engines get a box then.
-* **Their settings.** Two entries of the `engines.json` of the `engines` folder carry settings, copied to your own `engines.json` on first use. Arasan has four. Its option `OwnBook` is set to `false`: with its own book, Arasan answers at once in any position of that book, without a search, and the analysis of an opening would show nothing. It is also limited by time, as with Engine > Limit by time instead of nodes (`limit_by_time`): Arasan ignores the `nodes` of a `go` command, and searched about 3,000 nodes whatever the number requested, from 1 to 10,000,000. For Arasan, the numbers in Engine > Limit - normal and in Engine > Limit - auto-eval / play, and those in the box of its first use, are therefore milliseconds: 10,000 is ten seconds per search. This is why its limit for automatic analysis and play (`search_nodes_special`) is set to 10,000, and its MultiPV to 3. Without a MultiPV in its entry, Nibbler-NG would treat Arasan as a new engine and raise that limit to 10,000,000, which would be close to three hours per move. Nibbler-NG starts Gaia with `--no-gui`: the executable of Gaia is also a chess program with a board of its own, and this argument starts the engine alone. When it starts, Gaia writes two `info string` lines to its error output, about the way it shares its network in memory: they are not errors.
+* **Their settings.** Two entries of the `engines.json` of the `engines` folder carry settings, copied to your own `engines.json` on first use. Arasan has four. Its option `OwnBook` is set to `false`: with its own book, Arasan answers at once in any position of that book, without a search, and the analysis of an opening would show nothing. It is also limited by time, as with Engine > Limit by time instead of nodes (`limit_by_time`): Arasan ignores the `nodes` of a `go` command, and searched a few thousand nodes at most, whatever the number requested, from 1 to 10,000,000. For Arasan, the numbers in Engine > Limit - normal and in Engine > Limit - auto-eval / play, and those in the box of its first use, are therefore milliseconds: 10,000 is ten seconds per search. This is why its limit for automatic analysis and play (`search_nodes_special`) is set to 10,000, and its MultiPV to 3. Without a MultiPV in its entry, Nibbler-NG would treat Arasan as a new engine and raise that limit to 10,000,000, which would be close to three hours per move. Nibbler-NG starts Gaia with `--no-gui`: the executable of Gaia is also a chess program with a board of its own, and this argument starts the engine alone. When it starts, Gaia writes two `info string` lines to its error output, about the way it shares its network in memory: they are not errors.
 * **At a chosen Elo.** Each move is requested with `go movetime 1000`, as for Stockfish. Fairy-Stockfish uses the whole second, Velvet about 0.9 seconds and Arasan about 0.85 seconds. Velvet plays its first four moves in a few milliseconds: then its option `SimulateThinkingTime`, which is on by default, makes it use its time. Gaia always answers in a few milliseconds.
 * **Our tests.** This is the rough test of [Play against an engine](TECHNICAL.md#play-against-an-engine) in TECHNICAL.md, on Linux, with the official builds and a single thread per engine: a position where a knight can take a hanging queen, played 12 times per setting at 0.3 seconds per move. The last column gives the result of the same position, searched 6 times after a move at limited strength, with only `UCI_LimitStrength` set back to `false`:
 
 | Engine | Queen taken at its lowest Elo | At a higher Elo | Queen taken once the limit is removed |
 | --- | --- | --- | --- |
-| Arasan 26.1 | 6 times out of 12 at 1000 | 11 out of 12 at 1300 | 6 out of 6 |
+| Arasan 27.0 | 5 times out of 12 at 1000 | 10 out of 12 at 1300 | 6 out of 6 |
 | Fairy-Stockfish 14 | Never at 500 | 12 out of 12 at 1320 | 6 out of 6 |
-| Gaia 4.5.1 | 12 out of 12 at 580 | 12 out of 12 at 1320 | 6 out of 6 |
+| Gaia 4.5.2 | 12 out of 12 at 580 | 12 out of 12 at 1320 | 6 out of 6 |
 | Velvet 8.1.1 | 12 out of 12 at 1225 | 12 out of 12 at 1320 | 6 out of 6 |
 
 * **What this test does not say.** It looks at one blunder, not at a game: we played no match, and it does not rank these engines. It shows that the same Elo does not mean the same thing from one engine to the next, and that each of the four recovers its full strength for analysis.
 * **What they need.** On Linux, Arasan and Gaia need glibc 2.34 or later, and Fairy-Stockfish glibc 2.29 or later. The included version of Stockfish needs a later one than all three. Arasan also needs the C++ library of the system (`libstdc++.so.6`) and Gaia the ALSA sound library (`libasound.so.2`). Velvet needs nothing. On Windows, the four executables only use libraries that come with Windows, so their entries have no `requires`.
-* **Licences and sources.** Arasan is under the MIT licence: its folder holds its licence (`LICENSE`) and the rest of its official archive, and its sources are in its repository. Fairy-Stockfish, Gaia and Velvet are under the GPL v3, like Nibbler-NG: the folder of each holds its sources in `src`, at the commit of the version, with its licence (`src/Copying.txt` for Fairy-Stockfish, `src/LICENSE` for the other two).
+* **Licences and sources.** Arasan is under the MIT licence: its folder holds its licence (`LICENSE`) and the rest of its official archive, and its sources are in its repository. The official Windows archive of Arasan 27.0 lacks this licence and holds a copy of itself: the licence comes from the repository, and the copy is left out. Fairy-Stockfish, Gaia and Velvet are under the GPL v3, like Nibbler-NG: the folder of each holds its sources in `src`, at the commit of the version, with its licence (`src/Copying.txt` for Fairy-Stockfish, `src/LICENSE` for the other two).
 * **What is missing from the sources of Gaia.** Two files are built into the executable of Gaia but are not in its sources: its network, under the GPL v3, and its 3- and 4-piece endgame tablebases, under the MIT licence. Its author publishes them on Hugging Face, and `src/README.md` and `src/build.rs` explain how to build Gaia with them:
 
 | File | Licence | Bytes | SHA256 | Where |
 | --- | --- | --- | --- | --- |
-| `gaianet-t7-t8.bin` | GPL v3 | 113,250,512 | `8f8043fa7b58339b05e69764a529c1a4729d7c5e1a051f43cfa6ad7a3eddc5ea` | [gaiachess-networks](https://huggingface.co/jromanghf/gaiachess-networks) |
+| `gaianet-t9.bin` | GPL v3 | 142,385,488 | `05c50cb6bd5059440965a81b47b8da329114633267bba5fd57dc486a70d7f5a8` | [gaiachess-networks](https://huggingface.co/jromanghf/gaiachess-networks) |
 | `tb34-v3.gtpk` | MIT | 19,825,924 | `f2f19d2ef3024ab96d9c28090f33b81b7866620f97749d866b91bd58d2fbb24e` | [gaiatb-tb34](https://huggingface.co/datasets/jromanghf/gaiatb-tb34) |
 
 * **Provenance.** As for the included engines, `release.sh` downloads the official files from the addresses given in `files/scripts/engines.lock`, and checks them against the SHA256 checksums given there, next to the commits of the sources (see [Build it yourself](TECHNICAL.md#build-it-yourself) in TECHNICAL.md). Nibbler-NG vouches for where the engines come from, not for how they were built.

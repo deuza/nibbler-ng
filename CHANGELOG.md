@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Two of the extra engines have a new version: Arasan 27.0, instead of 26.1, and Gaia 4.5.2, instead of 4.5.1. Both have a new neural network, and accept the same Elo as before (1000 to 3450, and 580 to 2640). On Windows, Arasan no longer needs the POPCNT instruction, which only old processors lack. On Linux, if the extra engines are already installed, Engine > Install the extra engines... now says that other versions are installed: Download and install replaces them, and each engine keeps its settings. On Windows, each version of Nibbler-NG has its own extra engines: install them again from the same menu. The archive of the four engines goes from 185 to 220 MB.
+
+- `engines.lock` has a new step, `remove`, which deletes a file from the archive of an engine. The official Windows archive of Arasan 27.0 holds a copy of itself, which would have added 52 MB to the download. It also lacks its licence, which `release.sh` now takes from the repository of Arasan.
+
 - The home pages of the website now name Lc0 for Linux too, not only for Windows, with a link to the page about the script that installs it there.
 
 ## [4.6.0] - 2026-12-31

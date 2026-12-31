@@ -476,7 +476,7 @@ for platform in win32-x64 linux-x64; do
 done
 
 # Engines that come with Nibbler, and extra engines: their official archives
-# (or their executable, for an engine published as a bare file), downloaded
+# (or a file on its own, the executable of an engine or a licence), downloaded
 # once into engines_zipped (ignored by git) from the addresses of engines.lock,
 # and checked against the SHA256 of engines.lock on every run.
 engines_lock=$script_dir/engines.lock
@@ -582,6 +582,10 @@ else:
 		rename)
 			[ -f "$engines_dir/$target" ] || die "engines.lock: $build/engines/$target does not exist"
 			mv "$engines_dir/$target" "$(dirname "$engines_dir/$target")/$value"
+			;;
+		remove)
+			[ -f "$engines_dir/$target" ] || die "engines.lock: $build/engines/$target does not exist"
+			rm "$engines_dir/$target"
 			;;
 		source)
 			info "Fetching the sources of $build/engines/$target, commit $value"
