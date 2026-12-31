@@ -13,6 +13,8 @@ set -e
 #     bash files/scripts/install_lc0.sh
 # It installs no package and never calls sudo: it says which packages are missing.
 
+# with CDPATH set, cd can write the folder it found, which would end up in the path below
+unset CDPATH
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCK="${SCRIPT_DIR}/engines.lock"
 PACKAGES="git g++ meson ninja-build libopenblas-dev zlib1g-dev curl"
@@ -83,13 +85,15 @@ trap 'rm -rf "${TEMP_DIR}" "${INSTALL_DIR}.new"' EXIT
 # (python3 comes with meson, and unpacks the network)
 MISSING=""
 for TOOL in git g++ meson ninja python3 curl sha256sum; do
-    if ! which "${TOOL}" 1>/dev/null 2>&1; then
+    if ! command -v "${TOOL}" 1>/dev/null 2>&1; then
         MISSING="${MISSING} ${TOOL}"
     fi
 done
-if which g++ 1>/dev/null 2>&1; then
+if command -v g++ 1>/dev/null 2>&1; then
+    # Fedora and Arch put the headers of OpenBLAS in a folder of their own, where Lc0 looks too
+    # (openblas_include, in its meson_options.txt)
     if ! printf '#include <cblas.h>\nint main() { return 0; }\n' |
-        g++ -x c++ - -o "${TEMP_DIR}/check-openblas" -lopenblas 1>/dev/null 2>&1; then
+        g++ -x c++ - -o "${TEMP_DIR}/check-openblas" -I/usr/include/openblas -lopenblas 1>/dev/null 2>&1; then
         MISSING="${MISSING} OpenBLAS(libopenblas-dev)"
     fi
     if ! printf '#include <zlib.h>\nint main() { return 0; }\n' |

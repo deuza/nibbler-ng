@@ -4,14 +4,14 @@ set -e
 BASE_URL="https://github.com/deuza/nibbler-ng"
 
 # check curl
-if ! which curl 1>/dev/null 2>&1 ; then
+if ! command -v curl 1>/dev/null 2>&1 ; then
     echo "Please install curl and make sure it's added to \$PATH"
     echo "Aborting"
     exit 1
 fi
 
 # check sha256sum, used to verify the download
-if ! which sha256sum 1>/dev/null 2>&1 ; then
+if ! command -v sha256sum 1>/dev/null 2>&1 ; then
     echo "Please install sha256sum (coreutils) and make sure it's added to \$PATH"
     echo "Aborting"
     exit 1
@@ -54,6 +54,8 @@ if [[ "${INSTALL_FOR}" == 1 ]]; then
     OTHER_DIR="${USER_DIR}"
     BIN_DIR="/usr/local/bin"
     SHARE_DIR="/usr/local/share"
+    # all the users must be able to read what is installed, whatever the umask of this account
+    umask 022
 else
     INSTALL_DIR="${USER_DIR}"
     OTHER_DIR="${SYSTEM_DIR}"
@@ -75,6 +77,8 @@ esac
 if [[ -e "${INSTALL_DIR}" ]]; then
     if ! is_nibbler_ng "${INSTALL_DIR}"; then
         echo "${INSTALL_DIR} exists, but it is not an installation of Nibbler-NG"
+        echo "If it is what is left of one, or one that this account cannot read, remove it,"
+        echo "then run this script again"
         echo "Aborting"
         exit 1
     fi
@@ -111,8 +115,15 @@ as_installer() {
     fi
 }
 
-# get the latest release version
-VERSION=$(curl -fs -o /dev/null -w "%{redirect_url}" "${BASE_URL}/releases/latest" | xargs basename)
+# get the latest release version: GitHub redirects this address to the page of that release
+LATEST_URL=$(curl -fs -o /dev/null -w "%{redirect_url}" "${BASE_URL}/releases/latest" || true)
+if [[ "${LATEST_URL}" != */releases/tag/v* ]]; then
+    echo "GitHub did not say which release of Nibbler-NG is the latest"
+    echo "Check your connection, then run this script again"
+    echo "Aborting"
+    exit 1
+fi
+VERSION=$(basename "${LATEST_URL}")
 echo "Latest release is ${VERSION}"
 ARCHIVE_NAME="nibbler-ng-${VERSION#v}-linux.tar.gz"
 ARCHIVE_URL="${BASE_URL}/releases/download/${VERSION}/${ARCHIVE_NAME}"
@@ -120,8 +131,21 @@ SUMS_URL="${BASE_URL}/releases/download/${VERSION}/SHA256SUMS"
 
 # create and enter temp dir
 TEMP_DIR=$(mktemp -d)
-# remove it when the script ends, whatever the outcome (error, "n", Ctrl-C)
-trap 'rm -rf "${TEMP_DIR}"' EXIT
+# remove it when the script ends, whatever the outcome (error, "n", Ctrl-C), with the folder
+# that only exists while Nibbler-NG is being put in place (see below). If the script stops
+# between the two moves of the swap, the version that was there comes back first
+STAGING_DIR=""
+clean_up() {
+    cd /
+    rm -rf "${TEMP_DIR}"
+    if [[ -n "${STAGING_DIR}" ]]; then
+        if [[ -e "${STAGING_DIR}/old" ]] && [[ ! -e "${INSTALL_DIR}" ]]; then
+            as_installer mv "${STAGING_DIR}/old" "${INSTALL_DIR}"
+        fi
+        as_installer rm -rf "${STAGING_DIR}"
+    fi
+}
+trap clean_up EXIT
 cd "${TEMP_DIR}"
 
 # download
@@ -163,16 +187,57 @@ echo "Creating binary symlink at ${BIN_SYMLINK_PATH}"
 echo "Installing desktop entry to ${DESKTOP_ENTRY_PATH}"
 echo "Installing icons to ${ICON_PNG_PATH} and ${ICON_SVG_PATH}"
 
+# put the new version in a folder next to the final one. The temporary folder is often on
+# another disk: this is then a copy, which a full disk or Ctrl-C can stop half way. Until it
+# is complete, the version in place is not touched
+STAGING_DIR="${INSTALL_DIR}.installing"
+as_installer rm -rf "${STAGING_DIR}"
+as_installer mkdir -p "${STAGING_DIR}"
+if ! as_installer mv "${EXTRACTED_NAME}" "${STAGING_DIR}/new"; then
+    echo "Failed to copy Nibbler-NG to ${STAGING_DIR}: nothing was installed or replaced"
+    echo "If the disk is full, make room there, then run this script again"
+    echo "Exiting"
+    exit 1
+fi
+if [[ "${INSTALL_FOR}" == 1 ]]; then
+    as_installer chown -R -h root:root "${STAGING_DIR}/new"
+    # Chromium builds its sandbox by itself where the system lets it. Elsewhere, as on Ubuntu
+    # since 24.04, it needs this file with these rights, or the command nibbler-ng does not start
+    if [[ -f "${STAGING_DIR}/new/chrome-sandbox" ]]; then
+        as_installer chmod 4755 "${STAGING_DIR}/new/chrome-sandbox"
+    fi
+fi
+
+# swap the two versions: both moves are immediate
+if [[ -e "${INSTALL_DIR}" ]]; then
+    as_installer mv "${INSTALL_DIR}" "${STAGING_DIR}/old"
+fi
+as_installer mv "${STAGING_DIR}/new" "${INSTALL_DIR}"
+as_installer rm -rf "${STAGING_DIR}"
+STAGING_DIR=""
+
 # remove old and make sure directories are created
-for FILE in "${INSTALL_DIR}" "${BIN_SYMLINK_PATH}" "${DESKTOP_ENTRY_PATH}" \
-    "${ICON_PNG_PATH}" "${ICON_SVG_PATH}"; do
+for FILE in "${BIN_SYMLINK_PATH}" "${DESKTOP_ENTRY_PATH}" "${ICON_PNG_PATH}" "${ICON_SVG_PATH}"; do
     as_installer rm -rf "$FILE"
     as_installer mkdir -p "$(dirname "$FILE")"
 done
 
+# can Chromium build its sandbox by itself, without a file that belongs to root?
+sandbox_works() {
+    ! grep -qsx 1 /proc/sys/kernel/apparmor_restrict_unprivileged_userns &&
+        { ! command -v unshare 1>/dev/null 2>&1 || unshare -Ur true 1>/dev/null 2>&1; }
+}
+
 # install new
-as_installer mv "${EXTRACTED_NAME}" "${INSTALL_DIR}"
-as_installer ln -s "${INSTALL_DIR}/nibbler-ng" "${BIN_SYMLINK_PATH}"
+if [[ "${INSTALL_FOR}" == 1 ]] || sandbox_works; then
+    as_installer ln -s "${INSTALL_DIR}/nibbler-ng" "${BIN_SYMLINK_PATH}"
+else
+    # only root could give chrome-sandbox its rights: the command does as the menu entry
+    echo "This system keeps Chromium from building its sandbox: the command nibbler-ng will"
+    echo "start Nibbler-NG without it, with --no-sandbox, as the menu entry does"
+    printf '#!/bin/sh\nexec "%s/nibbler-ng" --no-sandbox "$@"\n' "${INSTALL_DIR}" >"${BIN_SYMLINK_PATH}"
+    chmod 755 "${BIN_SYMLINK_PATH}"
+fi
 sed -i "s|^Exec=.*|Exec=\"${INSTALL_DIR}/nibbler-ng\" --no-sandbox|" "linux/nibbler.desktop"
 as_installer mv "linux/nibbler.desktop" "${DESKTOP_ENTRY_PATH}"
 as_installer mv "nibbler.png" "${ICON_PNG_PATH}"
@@ -181,7 +246,7 @@ as_installer mv "nibbler.svg" "${ICON_SVG_PATH}"
 # an installation for all the users belongs to root, not to the user who ran this script;
 # -h changes the symbolic links themselves, never the files they point to
 if [[ "${INSTALL_FOR}" == 1 ]]; then
-    as_installer chown -R -h root:root "${INSTALL_DIR}" "${BIN_SYMLINK_PATH}" \
+    as_installer chown -h root:root "${BIN_SYMLINK_PATH}" \
         "${DESKTOP_ENTRY_PATH}" "${ICON_PNG_PATH}" "${ICON_SVG_PATH}"
 fi
 

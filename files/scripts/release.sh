@@ -159,6 +159,8 @@ esac
 	die "zstd is needed for the mate puzzles but was not found (a build with SKIP_MATE_PUZZLES=1 does without it)"
 
 # Locate the repository from the place of this script, wherever it is run from.
+# With CDPATH set, cd can write the folder it found, which would end up here.
+unset CDPATH
 script_dir=$(cd "$(dirname "$0")" && pwd)
 repo_dir=$(cd "$script_dir/../.." && pwd)
 [ -f "$repo_dir/files/src/package.json" ] || die "cannot find files/src/package.json from $script_dir"

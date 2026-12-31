@@ -81,6 +81,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - When the connection is lost in the middle of an answer from Lichess, the message is now `Could not reach Lichess.`, as when there is no answer at all. Until now, it was the raw text of Chromium, such as `Failed to fetch`. TECHNICAL: "Error messages" (in French: "Messages d'erreur").
 
+- On Ubuntu 24.04 and later, the command `nibbler-ng` that `install.sh` creates now starts Nibbler-NG. Until now, it stopped before any window opened, and only the menu entry worked, because Ubuntu restricts what Chromium builds its sandbox with. After an installation for all users, `install.sh` now gives the file `chrome-sandbox` to root, with the mode 4755 that Chromium asks for, so the command starts with its sandbox. After an installation for you only, the command passes `--no-sandbox` on such a system, as the menu entry does. The documentation now says that the archive extracted by hand needs that option there. README: "Installation". TECHNICAL: new point "Ubuntu 24.04 and later" of "Installation scripts", and "Running from the sources" (in French: "Ubuntu 24.04 et plus récent", in "Scripts d'installation", and "Lancer depuis les sources").
+
+- Stopping `install.sh` with Ctrl-C, or running out of disk space, no longer costs you the version already installed. The script now copies the new one next to it first, and only swaps the two once the copy is complete. Until now, it deleted the earlier version before the copy, and then refused to start again because of what was left. `install_mac.sh`, which already kept the earlier application until the new one was in place, now also gives it back its name if it stops in between. TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
+
+- After an installation for all users by `install.sh` or `install_mac.sh`, every account can now start Nibbler-NG, even if the one that ran the script has a strict `umask` (`027` or `077`). Until now, nobody could. TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
+
+- `install.sh` now says so when GitHub cannot be reached or gives no version. Until now, it stopped on `basename: missing operand`. `install.sh` and `install_lc0.sh` also work without the command `which`, which some distributions do not install.
+
+- `install_lc0.sh` now finds the headers of OpenBLAS where Fedora and Arch Linux put them, in `/usr/include/openblas`. Until now, it said that OpenBLAS was missing. `install_lc0.sh` and `release.sh` also work when `CDPATH` is set. TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
+
+- The commands of the documentation that remove an installation for you only now say what to change in them when `XDG_DATA_HOME` or `XDG_CONFIG_HOME` is set. README: "Uninstalling Nibbler-NG" (in French: "Désinstaller Nibbler-NG"). TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
+
+- The README links to a page of free Polyglot books that works: the site of the former one no longer answers. README: "Other opening books" (in French: "D'autres bibliothèques d'ouvertures").
+
 - `install_lc0.sh` and ENGINES no longer ask you to start Nibbler-NG again once Lc0 is built: Lc0 and Maia are there at once. ENGINES: "Lc0 and Maia on Linux" (in French: "Lc0 et Maia sous Linux").
 
 - On macOS, updating Nibbler-NG now updates its icon too. Until now, a Mac that had version 4.4.0 or earlier went on showing the icon of Electron in the Dock and in the Finder after an update to 4.5.0, instead of the Bengal cat. macOS reads an application again only if its date is later than the one on record, and `Nibbler-NG.app` was always dated 1 January 1980, like everything in the archive of Electron. `install_mac.sh` now gives it the date of its installation. If your Mac still shows the icon of Electron, installing this version is enough. TECHNICAL: "The icon" (in French: "L'icône").
