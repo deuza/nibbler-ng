@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `TECHNICAL.md` links to the two standards that it refers to, which `files/misc` holds: PGN (12 March 1994) and UCI (April 2006). Both are old, and still the last official versions.
+
+### Removed
+
+- Five files of `files/misc` that nothing in Nibbler-NG read, and that the archives did not hold: `scraps.js` (an old PGN loader) and `state_logic.txt` (a diagram of 2020), both out of date, `chess960.txt` (the table of the 960 starting positions), and two test games, `pathological.pgn` and `escape_and_missing_quotes.pgn`.
+
 ## [4.6.1] - 2026-12-31
 
 ### Added
