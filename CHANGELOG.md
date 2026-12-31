@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - When the connection is lost in the middle of an answer from Lichess, the message is now `Could not reach Lichess.`, as when there is no answer at all. Until now, it was the raw text of Chromium, such as `Failed to fetch`. TECHNICAL: "Error messages" (in French: "Messages d'erreur").
 
+- `install_lc0.sh` and ENGINES no longer ask you to start Nibbler-NG again once Lc0 is built: Lc0 and Maia are there at once. ENGINES: "Lc0 and Maia on Linux" (in French: "Lc0 et Maia sous Linux").
+
 - On macOS, updating Nibbler-NG now updates its icon too. Until now, a Mac that had version 4.4.0 or earlier went on showing the icon of Electron in the Dock and in the Finder after an update to 4.5.0, instead of the Bengal cat. macOS reads an application again only if its date is later than the one on record, and `Nibbler-NG.app` was always dated 1 January 1980, like everything in the archive of Electron. `install_mac.sh` now gives it the date of its installation. If your Mac still shows the icon of Electron, installing this version is enough. TECHNICAL: "The icon" (in French: "L'icône").
 
 - Closing Nibbler-NG during a game started by Play > Play against an engine... now asks first, like everything else that ends that game: `Leave the game against the engine?`. Until now, the game was lost without a word. On Linux and macOS, a signal (`kill`, or Ctrl+C in the terminal) still closes Nibbler-NG at once. README: point "Leaving the game" ("Quitter la partie" in French). TECHNICAL: new point "Closing Nibbler-NG" ("Fermer Nibbler-NG"), in "Play against an engine".

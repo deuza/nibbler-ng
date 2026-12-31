@@ -11,7 +11,8 @@
 # The same file describes the extra engines: they are not in the archives of
 # Nibbler-NG, but in an engines archive of their own for each platform
 # (nibbler-ng-<version>-engines-<platform>). Engine > Install the extra
-# engines... downloads it and puts them in the settings folder. Unpacked by
+# engines... downloads it and puts them in the settings folder or, on Windows,
+# in engines\extra, next to Nibbler-NG, if it can write there. Unpacked by
 # hand in the folder of Nibbler-NG, it puts them in the same engines folder as
 # the others. Their platform is written windows-extra or linux-extra. The
 # engines.json of the platform already names them, and Nibbler-NG only lists

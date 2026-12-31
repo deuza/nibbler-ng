@@ -249,7 +249,7 @@ rm -rf "${INSTALL_DIR}"
 mv "${INSTALL_DIR}.new" "${INSTALL_DIR}"
 
 echo "Lc0 is in ${INSTALL_DIR}"
-echo "Start Nibbler-NG again: Lc0 is in Engine > Choose known engine...,"
+echo "In Nibbler-NG, Lc0 is now in Engine > Choose known engine...,"
 echo "and Maia is in the box of Play > Play against an engine..."
 echo "A Nibbler-NG older than this script does not look there:"
 echo "show it this Lc0 with Engine > Choose engine..."

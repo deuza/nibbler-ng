@@ -358,7 +358,7 @@ Lichess > Charger mes parties Lichess est un sous-menu de neuf entrées : les se
 Ce que vous obtenez :
 
 * **Parties** : jusqu'au nombre demandé, les plus récentes d'abord, sans les pendules ni l'analyse de Lichess. Nibbler-NG ne garde que les échecs standard, aux cadences habituelles, et le Chess960. Une partie en cours n'est jamais chargée, car Lichess interdit toute aide extérieure pendant une partie.
-* **Études** : chaque chapitre, en échecs standard ou Chess960, de vos études publiques, non listées ou privées, avec ses variantes. La liste affiche l'étude et le chapitre. Un chapitre analysé par l'ordinateur de Lichess garde ses évaluations, affichées sur le graphique si l'option `[%eval]` est activée.
+* **Études** : chaque chapitre, en échecs standard ou Chess960, de vos études publiques, non répertoriées ou privées, avec ses variantes. La liste affiche l'étude et le chapitre. Un chapitre analysé par l'ordinateur de Lichess garde ses évaluations, affichées sur le graphique si l'option `[%eval]` est activée.
 * **Problèmes** : les derniers problèmes que vous avez joués, les plus récents d'abord. Chacun s'ouvre à la position où vous deviez jouer, avec la solution en ligne principale, et la liste affiche son identifiant, sa cote, et si vous l'avez résolu (solved) ou non (failed).
 * **La partie ouverte n'est pas touchée** tant que vous ne cliquez pas sur une ligne de la liste, mais la liste d'un fichier PGN ouvert auparavant est remplacée dès que la nouvelle apparaît. Si la liste n'a qu'une ligne, elle est chargée aussitôt et remplace la partie ouverte, sans confirmation.
 
