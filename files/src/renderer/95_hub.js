@@ -5045,7 +5045,7 @@ let hub_props = {
 						}
 						this.show_fast_engine_chooser();
 					} else {
-						this.show_fast_engine_chooser("The active engine cannot be removed: load another one first.");		// Fork
+						this.show_fast_engine_chooser(true);				// Fork
 					}
 				} else {									// Any other click
 					this.hide_fullbox();					// Fork: first, so that the node limit box of a new engine stays open
@@ -5983,7 +5983,7 @@ let hub_props = {
 		}
 	},
 
-	show_fast_engine_chooser: function(note) {				// Fork: the note, if any, is shown above the engines.
+	show_fast_engine_chooser: function(refused = false) {		// Fork: refused, right after a try to remove the active engine.
 
 		this.engine_choices = [];
 
@@ -5992,6 +5992,10 @@ let hub_props = {
 		for (let filepath of this.known_engine_filepaths()) {		// Fork: not only the engines of engines.json
 
 			let ac = (this.engine.filepath === filepath) ? ` <span class="blue">(active)</span>` : "";
+
+			if (ac && refused) {			// Fork: said there, so that no line moves. A second right-click would remove the engine that has come under the mouse.
+				ac = ` <span class="yellow">(active: load another one before removing it)</span>`;
+			}
 
 			let dirname = SafeStringHTML(path.dirname(filepath));
 			let basename = SafeStringHTML(path.basename(filepath));
@@ -6012,10 +6016,6 @@ let hub_props = {
 		}
 
 		// Fork...
-
-		if (note) {
-			divs.splice(1, 0, `<div class="infoline yellow">${note}</div>`);
-		}
 
 		let removed = this.removed_engines();
 
