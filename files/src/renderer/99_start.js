@@ -140,7 +140,8 @@ let droppables = [							// If the UI is already lagging, dropping one of these 
 // game to Lichess... and Send this game to a private study...), these do nothing, nor do those above. They would act on the
 // game behind the box, and close it: the position, or what was typed, would be lost.
 
-let box_droppables = droppables.concat(["set_behaviour", "play_this_colour", "random_move"]);
+let box_droppables = droppables.concat(["set_behaviour", "play_this_colour", "random_move", "show_lichess_daily_solution",
+	"show_mate_puzzle_solution"]);
 
 function box_open() {
 	return position_editor.showing() || lichess_import.showing() || lichess_study.showing();

@@ -2753,6 +2753,8 @@ let hub_props = {
 
 		let waiting = this.ai_opening && this.ai_opening.root === answers.root ? this.ai_opening.promise : Promise.resolve(null);
 
+		let guard = this.box_guard("the box of the AI analysis, whose prompt is in the clipboard");		// Fork
+
 		if (this.ai_opening && this.ai_opening.root === answers.root) {
 			this.set_special_message("Asking Lichess for the name of the opening...", "blue", Infinity);
 		}
@@ -2835,7 +2837,7 @@ let hub_props = {
 
 			this.ai_last_prompt = result.text;
 			clipboard_write(result.text);
-			this.show_ai_done_box(result.data, opening, run !== null);
+			guard(() => this.show_ai_done_box(result.data, opening, run !== null));
 		});
 	},
 
@@ -3416,10 +3418,12 @@ let hub_props = {
 
 		console.log(`Loading PGN: ${filename}`);
 
+		let guard = this.box_guard(path.basename(filename));				// Fork
+
 		let loader = NewFastPGNLoader(filename, (err, pgndata) => {
 			if (!err) {
 				pgndata.source = path.basename(filename);
-				this.handle_loaded_pgndata(pgndata);
+				guard(() => this.handle_loaded_pgndata(pgndata));
 			} else {
 				console.log(err);
 			}
@@ -3866,6 +3870,8 @@ let hub_props = {
 			return;
 		}
 
+		let guard = this.box_guard("the Lichess game");
+
 		this.lichess_start("Loading game from Lichess...");
 
 		// JSON rather than PGN, because it says whether the game is still being played: Nibbler refuses such a game, since Lichess
@@ -3879,7 +3885,7 @@ let hub_props = {
 				throw new Error("This game is still being played. Nibbler-NG does not load Lichess games in progress.");
 			}
 			this.lichess_end();
-			this.load_pgn_from_string(game.pgn, "Lichess", true);
+			guard(() => this.load_pgn_from_string(game.pgn, "Lichess", true));
 		}).catch(err => {
 			this.lichess_end();
 			alert(err.message);
@@ -3947,6 +3953,8 @@ let hub_props = {
 			return;
 		}
 
+		let guard = this.box_guard("the puzzle of the day");
+
 		this.lichess_start("Loading the puzzle of the day from Lichess...");
 
 		// A public route, so the token is not sent (lila serves it as anonymous). The game opens at the position of the puzzle,
@@ -3964,6 +3972,10 @@ let hub_props = {
 			}
 
 			this.lichess_end();
+
+			return new Promise(resolve => guard(() => resolve([o, made])));
+
+		}).then(([o, made]) => {
 
 			// Loaded at once, not by load_pgn_from_string(), whose loader answers too late to move the cursor. As there, a PGN
 			// that is still loading is stopped, so that it can't replace this game.
@@ -4383,6 +4395,8 @@ let hub_props = {
 			return;
 		}
 
+		let guard = this.box_guard(`your Lichess ${type === "studies" || type === "puzzles" ? type : "games"}`);
+
 		this.lichess_start(`Loading ${type === "studies" || type === "puzzles" ? type : "games"} from Lichess...`);
 
 		let username = "";
@@ -4463,8 +4477,8 @@ let hub_props = {
 			}
 
 			this.lichess_end();
-			this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`, true,
-				type === "studies" || type === "puzzles");
+			guard(() => this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`, true,
+				type === "studies" || type === "puzzles"));
 
 		}).catch(err => {
 			this.lichess_end();
@@ -6581,6 +6595,8 @@ let hub_props = {
 		this.set_behaviour("halt");
 		this.hide_promotiontable();
 		this.play_box_return = false;			// Fork: set again by play_box_switch_engine(), for the box it has just opened
+		fenbox.blur();							// Fork: behind the box, what is typed there would not show, and Enter would load it
+		fenbox.tabIndex = -1;					// Fork: nor does the Tab key go there
 		fullbox.style.display = "block";
 	},
 
@@ -6592,7 +6608,41 @@ let hub_props = {
 		this.shortcuts_question = null;			// Fork: and the box of the shortcuts, which then shows at the next start
 		this.lichess_games_type = null;
 		this.play_box_return = false;			// Fork: the box of Play > Play against an engine... does not come back
+		fenbox.tabIndex = 0;
 		fullbox.style.display = "none";
+	},
+
+	box_guard: function(what) {
+
+		// Fork: for a game, or a list, that Lichess or a file takes some time to give. Called when it is asked for, returns the
+		// function that opens it once it is there, given the function that does so. What opens closes any box. But if the user
+		// has opened since then one where something is set up or typed (see box_open() in 99_start.js), that would be lost: it
+		// waits until this box is closed, and if the game has been replaced by then, it does not open at all, since it would
+		// replace the new one. If the box was there when it was asked for, it does close it. what names it in the message.
+
+		let over_box = box_open();
+
+		return (fn) => {
+
+			if (over_box || !box_open()) {
+				fn();
+				return;
+			}
+
+			let root = this.tree.root;
+
+			let wait = () => {
+				if (fullbox.style.display === "block") {		// That box, or the next one.
+					setTimeout(wait, 100);
+				} else if (this.tree.root === root) {
+					fn();
+				} else {
+					this.set_special_message(`Not opened, since the game on the board has changed meanwhile: ${what}.`, "yellow", 10000);
+				}
+			};
+
+			wait();
+		};
 	},
 
 	escape: function() {					// Set things into a clean state.
