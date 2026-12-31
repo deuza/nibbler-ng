@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The home pages of the website now name Lc0 for Linux too, not only for Windows, with a link to the page about the script that installs it there.
 
+### Fixed
+
+- `install_linux.sh` no longer refuses an installation for all users on an account whose `sudo` asks for no password, such as that of many cloud images. It checked `sudo` with `sudo -v`, which can ask for a password even then, and stopped if the account had none.
+
 ## [4.6.0] - 2026-12-31
 
 ### Added

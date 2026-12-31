@@ -99,7 +99,8 @@ USE_SUDO="no"
 if [[ "${INSTALL_FOR}" == 1 ]] && [[ "$(id -u)" -ne 0 ]]; then
     USE_SUDO="yes"
     echo "This will require sudo privilege."
-    if ! sudo -v; then
+    # true and not -v, which can ask for a password where sudo itself needs none
+    if ! sudo true; then
         echo "sudo failed: choose 2 to install Nibbler-NG for you only"
         echo "Aborting"
         exit 1
