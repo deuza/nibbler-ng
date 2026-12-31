@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A game opened from a PGN without a `Date` tag now has an unknown date, `????.??.??`. Until now, Nibbler-NG gave it today's date, and wrote it when you saved the game. TECHNICAL: "The Site of a game" (in French: "Le Site d'une partie").
 
+- The prompt of Play > AI game analysis... now writes the name of the engine as it is, even with an `&` or an apostrophe in it. Until now, it had HTML codes in their place, such as `&amp;`.
+
 - While a box is open, the Tab key no longer goes to the FEN under the board, which the box hides. Until now, what you typed there did not show, and Enter opened it in place of your game.
 
 - When the connection is lost in the middle of an answer from Lichess, the message is now `Could not reach Lichess.`, as when there is no answer at all. Until now, it was the raw text of Chromium, such as `Failed to fetch`. TECHNICAL: "Error messages" (in French: "Messages d'erreur").

@@ -1175,7 +1175,7 @@ let hub_props = {
 
 		if (s.startsWith("id name")) {
 
-			this.engine.id_name = s.slice("id name".length).trim();		// Fork: named in the prompt of the AI analysis.
+			this.engine.id_name = UnsafeStringHTML(s.slice("id name".length)).trim();		// Fork: named in the prompt of the AI analysis.
 
 			// Note that we do need to set the leelaish flag on the engine here (rather than relying on the
 			// autodetection in info.js) so that correct options can be sent.
