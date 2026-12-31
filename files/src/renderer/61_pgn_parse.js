@@ -20,19 +20,19 @@ function PreParsePGN(buf) {								// buf should be the buffer for a single game
 
 	for (let rawline of lines) {
 
-		if (rawline.length === 0) {
+		if (rawline.every(c => c <= 32)) {				// Fork: or only spaces: it is not movetext, tags may follow.
 			continue;
 		}
 
-		if (rawline[0] === 37) {						// Percent % sign is a special comment type.
-			continue;
+		if (rawline[0] === 37 && game.movebufs.length === 0) {		// Percent % sign is a special comment type.
+			continue;									// Fork: among the moves, LoadPGNRecord() sees to it.
 		}
 
 		let tagline;
 
 		if (game.movebufs.length === 0) {				// If we have movetext then this can't be a tag line.
 			if (rawline[0] === 91) {
-				let s = decoder.decode(rawline).trim();
+				let s = decode_line(rawline).trim();
 				if (s.endsWith(`]`)) {
 					tagline = s;
 				}
@@ -96,6 +96,8 @@ function LoadPGNRecord(o) {				// This can throw!
 	let token = new_byte_pusher();
 
 	let finished = false;
+	let result = null;					// Fork: the result that ends the moves.
+	let to_close = 0;					// Fork: after a null move in a variation, how many ")" to see before the moves are read again.
 
 	for (let rawline of o.movebufs) {
 
@@ -103,9 +105,11 @@ function LoadPGNRecord(o) {				// This can throw!
 			continue;
 		}
 
-		if (rawline[0] === 37) {		// Percent % sign is a special comment type.
-			continue;
+		if (rawline[0] === 37 && !inside_brace) {		// Percent % sign is a special comment type.
+			continue;									// Fork: but not in a comment that began on another line.
 		}
+
+		rawline = plain_movetext(rawline);
 
 		for (let i = 0; i < rawline.length; i++) {
 
@@ -136,13 +140,35 @@ function LoadPGNRecord(o) {				// This can throw!
 				continue;
 			}
 
+			if (c === 59) {										// Fork: a semicolon ; is a comment too, up to the end of the line.
+				break;
+			}
+
+			if (to_close > 0) {									// Fork: see the null moves below.
+				if (c === 40) {
+					to_close++;
+				} else if (c === 41) {
+					to_close--;
+				}
+				if (to_close > 0) {
+					continue;
+				}
+			}
+
 			if (c === 40) {										// The opening parenthesis (
+				if (!node.parent) {
+					DestroyTree(root);
+					throw `"(" -- variation before the first move`;
+				}
 				callstack.push(node);
 				node = node.parent;								// Unplay the last move.
 				continue;
 			}
 
 			if (c === 41) {										// The closing parenthesis )
+				if (callstack.length === 0) {					// Fork: one too many. The moves go on from here.
+					continue;
+				}
 				node = callstack[callstack.length - 1];
 				callstack = callstack.slice(0, -1);
 				continue;
@@ -160,9 +186,12 @@ function LoadPGNRecord(o) {				// This can throw!
 			if (
 			peek === undefined		||			// end of line
 			peek <= 32				||			// whitespace
+			peek === 36				||			// $
 			peek === 40				||			// (
 			peek === 41				||			// )
+			peek === 42				||			// *
 			peek === 46				||			// .
+			peek === 59				||			// ;
 			peek === 123) {						// {
 
 				let s = token.string().trim();
@@ -175,6 +204,19 @@ function LoadPGNRecord(o) {				// This can throw!
 					s = s.slice(1);				// s is now guaranteed not to start with "."
 				}
 
+				// Fork: a null move, which passes the turn, has no place in the tree. A variation stops at the one it has, and
+				// the game goes on after that variation. In the main line, nothing could be read after it.
+
+				if (["--", "Z0", "0000", "@@@@", "<>"].includes(s)) {
+					if (callstack.length === 0) {
+						DestroyTree(root);
+						throw `"${s}" -- null moves are not supported`;
+					}
+					to_close = 1;
+					root.null_move = true;
+					continue;
+				}
+
 				// Parse s.
 
 				if (s === "" || s === "+" || s.startsWith("$") || StringIsNumeric(s)) {
@@ -182,7 +224,11 @@ function LoadPGNRecord(o) {				// This can throw!
 					continue;
 				}
 
-				if (s === "1/2-1/2" || s === "1-0" || s === "0-1" || s === "*") {
+				if ("10*½".includes(s[0]) && standard_result(s)) {
+					if (callstack.length > 0) {				// Fork: that of a variation does not end the game.
+						continue;
+					}
+					result = standard_result(s);
 					finished = true;
 					break;
 				}
@@ -190,6 +236,18 @@ function LoadPGNRecord(o) {				// This can throw!
 				// Probably an actual move...
 
 				let [move, error] = node.board.parse_pgn(s);
+
+				if (error) {
+
+					// Fork: some files have other things there. A sign about the move before it is passed over: "!?" on its own,
+					// "+-", "=", "ep"... So is a number with the ellipsis character: "1… e5", or "1…e5" where the move is read.
+
+					if (/^(?:[-+=\/~!?±–−∓∞⩱⩲]+|ep|\d*…)$/.test(s)) {
+						continue;
+					}
+
+					[move, error] = node.board.parse_pgn(s.replace(/^\d*…/, "").replace(/ep$/, ""));
+				}
 
 				if (error) {
 
@@ -229,6 +287,14 @@ function LoadPGNRecord(o) {				// This can throw!
 	root.tags.Date = "????.??.??";	// Fork: and so is its Date, that of today.
 	for (let key of Object.keys(o.tags)) {
 		root.tags[key] = o.tags[key];
+	}
+
+	// Fork: the result at the end of the moves counts if the Result tag is missing, or gives none.
+
+	let known = [standard_result(root.tags.Result), result].find(z => z && z !== "*");
+
+	if (known) {
+		root.tags.Result = known;
 	}
 
 	return root;

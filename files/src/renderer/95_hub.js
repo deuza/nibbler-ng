@@ -3510,6 +3510,10 @@ let hub_props = {
 		this.tree.replace_tree(root_node);
 		this.position_changed(true, true);
 
+		if (root_node.null_move) {							// Fork: see LoadPGNRecord().
+			this.set_special_message("A variation has a null move: it stops there", "yellow", 5000);
+		}
+
 		return true;
 	},
 
@@ -3702,6 +3706,10 @@ let hub_props = {
 			LoadFEN(s);			// Used as a test. Throws on any error.
 			this.load_fen(s);
 		} catch (err) {
+			if (/^[1-8bknpqr]+(?:\/[1-8bknpqr]+){3,}(?:\s|$)/i.test(s)) {		// Fork: a FEN, which no PGN looks like: say what is wrong in it.
+				alert(err);
+				return;
+			}
 			this.load_pgn_from_string(s);
 		}
 	},

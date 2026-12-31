@@ -31,10 +31,7 @@ function LichessStudyPGN(root, fields) {
 		tags.push([name, LichessImportTag(root, name)]);
 	}
 
-	let result = root.tags.Result;				// make_movetext() ends with it. The game itself does not change.
-	root.tags.Result = fields.result;
-	let movetext = make_movetext(root);
-	root.tags.Result = result;
+	let movetext = make_movetext(root, fields.result);
 
 	// On one line: Lichess would show the line breaks that fall in a comment.
 

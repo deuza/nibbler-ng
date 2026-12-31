@@ -81,6 +81,8 @@ const get_path_for_file = (webUtils && webUtils.getPathForFile) ? webUtils.getPa
 const boardctx = canvas.getContext("2d");
 const graphctx = graph.getContext("2d");
 const decoder = new util.TextDecoder("utf8");	// https://github.com/electron/electron/issues/18733
+const strict_decoder = new util.TextDecoder("utf8", {fatal: true});		// Fork: throws if this is not UTF-8 (see decode_line()).
+const latin1_decoder = new util.TextDecoder("windows-1252");			// Fork: Latin-1, with the characters that Windows adds.
 
 let [load_err1, config]       = config_io.load();
 let [load_err2, engineconfig] = engineconfig_io.load();

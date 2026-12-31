@@ -1160,11 +1160,22 @@ const position_prototype = {
 			if (valid_moves.length > 2) {
 
 				// Full disambiguation.
+				//
+				// Fork: only if neither the file nor the rank is enough, as the PGN standard has it (8.2.3.4).
+
+				let others = valid_moves.map(z => Point(z.slice(0, 2))).filter(z => z !== source);
+				let disambiguator = source.s;
+
+				if (others.every(z => z.x !== source.x)) {
+					disambiguator = source.s[0];
+				} else if (others.every(z => z.y !== source.y)) {
+					disambiguator = source.s[1];
+				}
 
 				if (this.piece(dest) === "") {
-					return piece.toUpperCase() + source.s + dest.s + check;
+					return piece.toUpperCase() + disambiguator + dest.s + check;
 				} else {
-					return piece.toUpperCase() + source.s + "x" + dest.s + check;
+					return piece.toUpperCase() + disambiguator + "x" + dest.s + check;
 				}
 			}
 
