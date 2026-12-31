@@ -1,10 +1,10 @@
 {
-	"stockfish/stockfish": {
-		"name": "Stockfish 19, bundled with Nibbler-NG"
-	},
 	"lc0/lc0": {
 		"name": "Lc0 0.32.1, built by install_lc0.sh",
 		"built": true
+	},
+	"stockfish/stockfish": {
+		"name": "Stockfish 19, bundled with Nibbler-NG"
 	},
 	"arasan/arasanx-64": {
 		"name": "Arasan 27.0, extra engine for Nibbler-NG",
