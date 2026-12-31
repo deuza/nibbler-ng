@@ -18,8 +18,8 @@ const LICHESS_CHAPTER_NAME_LENGTH = 80;			// It keeps no more characters of the 
 
 function LichessStudyPGN(root, fields) {
 
-	// The PGN that is sent: the tags that a chapter keeps, then the moves as File > Save this PGN writes them. fields comes
-	// from LichessImportFields(), which gives their names to the players of a game against an engine.
+	// The PGN that is sent: the tags that a chapter keeps, then the moves as File > Save this game... writes them. fields
+	// comes from LichessImportFields(), which gives their names to the players of a game against an engine.
 
 	let tags = [
 		["Event", fields.event], ["Site", fields.site], ["Date", fields.date], ["Round", fields.round],
@@ -31,11 +31,14 @@ function LichessStudyPGN(root, fields) {
 		tags.push([name, LichessImportTag(root, name)]);
 	}
 
-	root.tags.Result = fields.result;			// make_movetext() ends with it. Saving the game sets it as well.
+	let result = root.tags.Result;				// make_movetext() ends with it. The game itself does not change.
+	root.tags.Result = fields.result;
+	let movetext = make_movetext(root);
+	root.tags.Result = result;
 
 	// On one line: Lichess would show the line breaks that fall in a comment.
 
-	return LichessTagLines(root, tags) + "\n\n" + make_movetext(root).replace(/\n/g, " ") + "\n";
+	return LichessTagLines(root, tags) + "\n\n" + movetext.replace(/\n/g, " ") + "\n";
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -78,10 +81,10 @@ const lichess_study = {
 
 		this.box = b;
 
-		fullbox_content.innerHTML =
+		fullbox_content.innerHTML = `<div class="wrapped">` +
 			`<div class="infoline green">Send this game to a private study</div>` +
 			`<div class="infoline">Asking Lichess for your studies...</div>` +
-			`<div class="infoline"><span id="study_cancel" class="red">Cancel</span></div>`;
+			`<div class="infoline"><span id="study_cancel" class="red">Cancel</span></div></div>`;
 
 		hub.show_fullbox();
 		hub.lichess_start("Asking Lichess for your studies...");
@@ -174,7 +177,7 @@ const lichess_study = {
 
 	draw: function(message = "", colour = "red") {
 
-		// Short lines: the box does not wrap text (white-space: pre) and hides what overflows.
+		// The text wraps, as in the box of Import this game to Lichess...
 
 		let b = this.box;
 
@@ -185,7 +188,7 @@ const lichess_study = {
 		let moves = Math.ceil((b.root.get_end().depth + (b.root.board.active === "b" ? 1 : 0)) / 2);
 		let variations = nodes.filter(o => o === "(").length;
 
-		fullbox_content.innerHTML =
+		fullbox_content.innerHTML = `<div class="wrapped">` +
 			`<div class="infoline green">Send this game to a private study</div>` +
 			`<div class="infoline">The game becomes a chapter of a private study on Lichess, with its variations. Only you, and\n` +
 			`the people you invite there, can open a private study.\n` +
@@ -196,7 +199,7 @@ const lichess_study = {
 			`<div class="infoline">Chapter  ${field("chapter", LICHESS_CHAPTER_NAME_LENGTH)}</div>` +
 			`<div class="infoline">Moves    ${moves}${variations > 0 ? ` <span class="gray">(${variations} variation${variations === 1 ? "" : "s"})</span>` : ""}</div>` +
 			`<div class="infoline"><span id="study_send" class="blue">Send to this study</span> | <span id="study_cancel" class="red">Cancel</span></div>` +
-			`<div id="study_message" class="infoline">${message ? `<span class="${colour}">${SafeStringHTML(message)}</span>` : "&nbsp;"}</div>`;
+			`<div id="study_message" class="infoline">${message ? `<span class="${colour}">${SafeStringHTML(message)}</span>` : "&nbsp;"}</div></div>`;
 
 		let select = document.getElementById("study_id");
 		let show_name = () => document.getElementById("study_new").style.display = select.value === "" ? "block" : "none";		// That of a new study.
@@ -302,7 +305,13 @@ const lichess_study = {
 
 		let study;
 
+		// What Lichess may have done if no clear answer comes back (see LichessMaybeDone()). Nothing, as long as it only checks.
+
+		let unsure = b.id === "" ? "The study may have been created all the same. To find out, close this box, then open it again: it lists your studies." : "";
+
 		(b.id === "" ? this.create(b) : this.check(b.id)).then(id => {
+
+			unsure = "";
 
 			if (this.box !== b || !this.showing()) {		// Closed before the game left.
 				return null;
@@ -315,6 +324,8 @@ const lichess_study = {
 				form.sticky = "true";
 			}
 
+			unsure = "The game may be in this study all the same. Look there before you send it again, or it may be there twice.";
+
 			return hub.lichess_fetch(`https://lichess.org/api/study/${study}/import-pgn`, "application/json", true, {method: "POST", body: new URLSearchParams(form)});
 
 		}).then(text => {
@@ -325,6 +336,8 @@ const lichess_study = {
 			}
 
 			let reply = hub.lichess_parse(text, false, o => Array.isArray(o.chapters) && o.chapters.every(c => c && /^\w{8}$/.test(c.id)))[0];
+
+			unsure = "";
 
 			if (reply.chapters.length === 0) {
 				throw new Error(reply.error ? `Lichess refused the game: ${reply.error}` : "Lichess refused the game.");
@@ -345,10 +358,16 @@ const lichess_study = {
 
 			hub.lichess_end();
 
+			let message = err.message;
+
+			if (unsure && LichessMaybeDone(err)) {
+				message += `\n${unsure}`;
+			}
+
 			if (err.missing_scope && this.box === b && this.showing()) {
 				hub.show_lichess_token_box("study");
-			} else if (!this.update(b, err.message)) {
-				alert(err.message);
+			} else if (!this.update(b, message)) {
+				alert(message);
 			}
 		});
 	},

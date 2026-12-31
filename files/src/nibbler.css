@@ -293,6 +293,12 @@ input[type=text]:focus {
 	width: 5em;
 }
 
+/* The boxes of Lichess > Import this game to Lichess... and Send this game to a private study...: their text wraps. */
+
+.wrapped {
+	white-space: pre-wrap;
+}
+
 /* The box of File > Set up a position... (renderer/78_position_editor.js), which sets the sizes. */
 
 #setup_box {

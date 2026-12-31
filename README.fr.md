@@ -332,7 +332,7 @@ Le menu Lichess, entre Jouer et Dev, regroupe ce qui communique avec Lichess. Se
 | --- | --- | --- | --- |
 | Charger mes parties Lichess | Lichess > Charger mes parties Lichess > Toutes, Évaluées, Victoires, Défaites, Nulles, Favoris, Importées, Études, Problèmes | obligatoire, avec une permission pour Études et une autre pour Problèmes | quand vous lancez la commande |
 | Charger une partie Lichess du presse-papiers | Lichess > Charger une partie Lichess du presse-papiers | inutile | quand vous lancez la commande |
-| Importer cette partie sur Lichess | Lichess > Importer cette partie sur Lichess... | envoyé si vous en avez un, sauf si vous envoyez la partie sans votre compte | à l'ouverture de la boîte, si vous avez un jeton ou si la partie vient de Lichess, puis quand vous envoyez la partie |
+| Importer cette partie sur Lichess | Lichess > Importer cette partie sur Lichess... | envoyé si vous en avez un : à l'ouverture de la boîte, pour obtenir le nom de votre compte, puis avec la partie, sauf si vous l'envoyez sans votre compte | à l'ouverture de la boîte, si vous avez un jeton ou si la partie vient de Lichess, puis quand vous envoyez la partie |
 | Envoyer cette partie vers une étude privée | Lichess > Envoyer cette partie vers une étude privée... | obligatoire, avec deux permissions | à l'ouverture de la boîte, puis quand vous envoyez la partie |
 | Problème du jour | Lichess > Problème du jour > Charger le problème du jour, Afficher la solution | inutile | quand vous chargez le problème |
 | Problèmes de mat (voir "Problèmes de mat") | Jouer > Problèmes de mat | inutile | jamais : les problèmes viennent de la page de votre version de Nibbler-NG, sur GitHub, et Voir le problème sur Lichess ouvre la page dans votre navigateur |
@@ -374,15 +374,15 @@ Lichess > Importer cette partie sur Lichess... donne à la partie ouverte sa pro
 
 ![La boîte qui affiche tout ce qui sera envoyé à Lichess](files/misc/screenshots/fr/lichess-import.png)
 
-1. **Vérifiez ce qui sera envoyé.** La boîte affiche le nom et l'Elo des joueurs, l'événement, la ronde, le lieu, la date et le résultat. Corrigez-les à votre guise, ou videz un champ. Les coups de la ligne principale sont envoyés avec, sans commentaires, variantes ni évaluations.
-2. **Choisissez le compte.** Avec un jeton, la partie va sur votre compte Lichess, et personne d'autre que vous ne pourra la supprimer, depuis sa page. Pour l'envoyer sans votre compte, cliquez sur "without an account" : plus personne ne pourra alors la supprimer, pas même vous.
+1. **Vérifiez ce qui sera envoyé.** La boîte affiche le nom et l'Elo des joueurs, l'événement, la ronde, le lieu, la date et le résultat. Corrigez-les à votre guise, ou videz un champ. La façon dont la partie s'est terminée, si elle est connue, et les coups de la ligne principale sont envoyés avec, sans commentaires, variantes ni évaluations.
+2. **Choisissez le compte.** Avec un jeton, la partie va sur votre compte Lichess : sa page affiche le nom de ce compte, et personne d'autre que vous ne pourra la supprimer, depuis cette page. Pour l'envoyer sans votre compte, cliquez sur "without an account" : plus personne ne pourra alors la supprimer, pas même vous.
 3. **Cliquez sur Make this game public on Lichess.** La partie n'est pas envoyée avant ce clic. Sa page s'ouvre ensuite dans votre navigateur, et la partie ne change pas dans Nibbler-NG.
 
 À savoir :
 
 * **La page est publique.** Tout le monde peut l'ouvrir. Pour garder une partie privée, [envoyez-la plutôt vers une étude privée](#envoyer-cette-partie-vers-une-étude-privée).
 * **Une partie de Lichess n'est pas renvoyée.** La boîte vous donne sa page. Si vous changez ses coups, elle devient une nouvelle partie. Le nom des joueurs est alors retiré, puisqu'ils n'ont pas joué ces coups.
-* **Une étude privée reste privée.** Pour un chapitre d'étude aussi, la boîte vous donne sa page et n'envoie rien. Si vous changez les coups du chapitre, il devient une nouvelle partie, sans le nom de l'étude.
+* **Une étude privée reste privée.** Pour un chapitre d'étude aussi, la boîte vous donne sa page et n'envoie rien. Elle n'envoie pas non plus une partie d'une diffusion Lichess, qui peut elle aussi être privée. Si vous en changez les coups, vous obtenez une nouvelle partie, sans le nom de l'étude ou de la diffusion.
 * **Un problème n'est pas une partie.** Un problème de Lichess n'est jamais importé : la boîte vous donne sa page.
 
 Ce qui est envoyé, et ce que Lichess en fait, sont décrits dans [Importer cette partie sur Lichess](TECHNICAL.fr.md#importer-cette-partie-sur-lichess).
@@ -400,7 +400,7 @@ Lichess > Envoyer cette partie vers une étude privée... copie la partie ouvert
 À savoir :
 
 * **Vos variantes partent avec la partie.** Les statistiques du moteur cochées dans Fichier > Statistiques PGN sauvegardées partent aussi, et deviennent des commentaires. Seule Évaluation est laissée de côté, car Lichess ne la lit pas dans une étude. Les commentaires d'un fichier PGN que vous avez ouvert ne partent pas non plus : Nibbler-NG ne les conserve pas.
-* **Seule une étude privée est acceptée.** Avant d'envoyer la partie, Nibbler-NG vérifie auprès de Lichess que l'étude est bien privée. Si elle ne l'est pas, la partie n'est pas envoyée, et la boîte vous le dit.
+* **Seule une étude privée est acceptée.** Une nouvelle étude est créée privée. Si vous choisissez l'une des vôtres, Nibbler-NG vérifie d'abord auprès de Lichess qu'elle est bien privée. Si elle ne l'est pas, la partie n'est pas envoyée, et la boîte vous le dit.
 * **L'étude est à vous.** Sur Lichess, vous pouvez la partager, la modifier ou la supprimer quand vous voulez.
 * **Protégez ce jeton.** Il permet aussi de modifier et de supprimer toutes vos études.
 

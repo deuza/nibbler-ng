@@ -2101,6 +2101,7 @@ let hub_props = {
 		let result = config.behaviour === "play_black" ? "0-1" : "1-0";		// The engine plays Black: the user, White, loses.
 
 		this.tree.root.tags.Result = result;
+		this.tree.root.resigned_node = this.tree.node;						// The game stops there: see GameNodes().
 		this.play_strength = null;
 		this.play_game = false;
 		this.set_behaviour("halt");
@@ -3766,7 +3767,7 @@ let hub_props = {
 		let pause = this.lichess_pause();			// Fork: a command may send several requests, and an explorer get a 429 between two.
 
 		if (pause) {
-			return Promise.reject(new Error(pause));
+			return Promise.reject(Object.assign(new Error(pause), {status: 429}));
 		}
 
 		// The API token is sent only by the requests that need it, so that a token which Lichess rejects can't break the others.
@@ -3779,10 +3780,13 @@ let hub_props = {
 			headers["Authorization"] = `Bearer ${config.lichess_token}`;
 		}
 
+		let status = 0;								// Fork: the HTTP status, or 0 as long as no answer has come. An error gets it, below.
+
 		return fetch(url, Object.assign({headers}, options)).catch(err => {
 			console.log(err);
 			throw new Error("Could not reach Lichess.");
 		}).then(response => {
+			status = response.status;
 			if (response.status === 401 && send_token) {
 				throw new Error("Lichess rejected the API token.");
 			}
@@ -3797,9 +3801,7 @@ let hub_props = {
 				});
 			}
 			if (response.status === 404) {
-				let err = new Error("Lichess says: not found.");
-				err.status = response.status;								// Fork: see 79_lichess_import.js.
-				throw err;
+				throw new Error("Lichess says: not found.");
 			}
 			if (response.status === 400 && options.body) {					// Fork: {"error": "why"} or {"error": {"pgn": ["why"]}}.
 				return response.text().catch(() => "").then(body => {
@@ -3818,11 +3820,15 @@ let hub_props = {
 				throw new Error("Lichess says: too many requests. Please wait a minute.");
 			}
 			if (!response.ok) {												// ok means status in range 200-299
-				let err = new Error(`Lichess replied with HTTP status ${response.status}.`);
-				err.status = response.status;								// Fork: see 79_lichess_study.js.
-				throw err;
+				throw new Error(`Lichess replied with HTTP status ${response.status}.`);
 			}
-			return response.text();
+			return response.text().catch(err => {							// Fork: the connection was lost in the middle of the answer.
+				console.log(err);
+				throw new Error("Could not reach Lichess.");
+			});
+		}).catch(err => {
+			err.status = status;											// Fork: see 79_lichess_import.js and 79_lichess_study.js.
+			throw err;
 		});
 	},
 
@@ -3938,11 +3944,15 @@ let hub_props = {
 	},
 
 	show_lichess_import_box: function() {			// Fork: called by the menu, Lichess > Import this game to Lichess...
-		lichess_import.open();
+		if (!lichess_import.showing()) {			// Else what is typed in the box would be lost.
+			lichess_import.open();
+		}
 	},
 
 	show_lichess_study_box: function() {			// Fork: called by the menu, Lichess > Send this game to a private study...
-		lichess_study.open();
+		if (!lichess_study.showing()) {				// The same.
+			lichess_study.open();
+		}
 	},
 
 	load_lichess_daily_puzzle: function() {			// Fork: for the menu item. The puzzle of the day, after the moves of its game.
@@ -4462,7 +4472,8 @@ let hub_props = {
 				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant"))).slice(0, n)
 					.map(pgn => `[LichessImportOf "${username}"]\n${pgn}`);			// Fork: Lichess does not say their IDs (see 79_lichess_import.js).
 			} else if (type === "studies") {											// In the order of Lichess.
-				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant")));
+				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant")))
+					.map(pgn => PGNTagValue(pgn, "ChapterURL") ? pgn : `[LichessBroadcastOf "${username}"]\n${pgn}`);	// Fork: a chapter has its address, a game of a broadcast none.
 			} else if (type === "puzzles") {											// Most recently played first.
 				pgns = this.lichess_parse(text, true, o => o.puzzle !== null && typeof o.puzzle === "object")
 					.map(o => this.lichess_puzzle_pgn(o)).filter(pgn => pgn !== null);
@@ -4519,6 +4530,7 @@ let hub_props = {
 
 	send_ack_lichess_token: function() {			// Fork: greys or enables the two entries of the menu Lichess that remove the token.
 		ipcRenderer.send("ack_lichess_token", typeof config.lichess_token === "string" && config.lichess_token.trim() !== "");
+		lichess_import.token_changed();				// Its box may be open, and promise an account.
 	},
 
 	forget_lichess_token: function() {				// Fork: Lichess > Delete the token from this computer.

@@ -332,7 +332,7 @@ The Lichess menu, between Play and Dev, gathers everything that uses Lichess, ex
 | --- | --- | --- | --- |
 | Load my Lichess games | Lichess > Load my Lichess games > All, Rated, Wins, Losses, Draws, Bookmarked, Imported, Studies, Puzzles | required, with one permission for Studies and another for Puzzles | when you run the command |
 | Load Lichess game from clipboard | Lichess > Load Lichess game from clipboard | not needed | when you run the command |
-| Import this game to Lichess | Lichess > Import this game to Lichess... | sent if you have one, unless you send the game without your account | when the box opens, if you have a token or if the game comes from Lichess, then when you send the game |
+| Import this game to Lichess | Lichess > Import this game to Lichess... | sent if you have one: when the box opens, to get the name of your account, then with the game, unless you send it without your account | when the box opens, if you have a token or if the game comes from Lichess, then when you send the game |
 | Send this game to a private study | Lichess > Send this game to a private study... | required, with two permissions | when the box opens, then when you send the game |
 | Puzzle of the day | Lichess > Puzzle of the day > Load the puzzle of the day, Show the solution | not needed | when you load the puzzle |
 | Mate puzzles (see "Mate puzzles") | Play > Mate puzzles | not needed | never: the puzzles come from the GitHub release of Nibbler-NG, and your browser opens the page of a puzzle (See the puzzle on Lichess) |
@@ -374,15 +374,15 @@ Lichess > Import this game to Lichess... gives the open game its own page on Lic
 
 ![The box that shows everything that will be sent to Lichess](files/misc/screenshots/en/lichess-import.png)
 
-1. **Check what will be sent.** The box shows the names and the Elo of the players, the event, the round, the site, the date and the result. Correct them as you like, or empty a field. The moves of the main line are sent with them, without comments, variations or evaluations.
-2. **Choose the account.** With a token, the game goes to your Lichess account: you alone can then delete it, on its page. To send it without your account, click "without an account": nobody will ever be able to delete it, not even you.
+1. **Check what will be sent.** The box shows the names and the Elo of the players, the event, the round, the site, the date and the result. Correct them as you like, or empty a field. How the game ended, if it is known, and the moves of the main line are sent with them, without comments, variations or evaluations.
+2. **Choose the account.** With a token, the game goes to your Lichess account: its page names that account, and you alone can then delete it, from that page. To send it without your account, click "without an account": nobody will ever be able to delete it, not even you.
 3. **Click Make this game public on Lichess.** The game is not sent before this click. Its page then opens in your browser, and the game does not change in Nibbler-NG.
 
 Good to know:
 
 * **The page is public.** Anyone can open it. To keep a game private, [send it to a private study](#send-this-game-to-a-private-study) instead.
 * **A game from Lichess is not sent again.** The box gives you its page. If you change its moves, it becomes a new game. The names of its players are then left out, since they did not play these moves.
-* **A private study stays private.** For a chapter of a study too, the box gives you its page and sends nothing. If you change the moves of the chapter, it becomes a new game, without the name of the study.
+* **A private study stays private.** For a chapter of a study too, the box gives you its page and sends nothing. Nor does it send a game of a Lichess broadcast, which may be private as well. If you change the moves, you get a new game, without the name of the study or broadcast.
 * **A puzzle is not a game.** A Lichess puzzle is never imported: the box gives you its page.
 
 What is sent, and what Lichess does with it, are described in [Import this game to Lichess](TECHNICAL.md#import-this-game-to-lichess).
@@ -400,7 +400,7 @@ Lichess > Send this game to a private study... copies the open game to Lichess, 
 Good to know:
 
 * **Your variations go with the game.** So do the statistics of the engine that you have ticked in File > PGN saved statistics, which become comments. Only Evaluation is left out, because Lichess does not read it in a study. The comments of a PGN file that you opened are not sent either: Nibbler-NG does not keep them.
-* **Only a private study is accepted.** Before it sends the game, Nibbler-NG checks with Lichess that the study is private. If it is not, the game is not sent, and the box says so.
+* **Only a private study is accepted.** A new study is created private. If you choose one of yours, Nibbler-NG first checks with Lichess that it is private. If it is not, the game is not sent, and the box says so.
 * **The study is yours.** On Lichess, you can share it, change it or delete it whenever you like.
 * **Protect this token.** It also allows changing and deleting all your studies.
 
