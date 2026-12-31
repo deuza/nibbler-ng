@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The home pages of the website now name Lc0 for Linux too, not only for Windows, with a link to the page about the script that installs it there.
+
 ## [4.6.0] - 2026-12-31
 
 ### Added
