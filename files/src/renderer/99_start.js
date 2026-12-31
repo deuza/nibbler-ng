@@ -40,6 +40,7 @@ if (load_err1) {
 }
 
 hub.reload_book_at_startup();		// After engine_start(), which clears the error log.
+hub.check_engine_files();			// Fork: so that the first list of engines is right at once.
 
 if (hub.bundled_book_question && fullbox.style.display !== "block") {		// Fork: no node limit box shows, so the book box now
 	hub.show_bundled_book_box();

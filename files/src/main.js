@@ -573,7 +573,8 @@ function install_extra_engines() {
 		version: state.version,
 		dirpath: state.dirpath,
 		// The network stack of Chromium, system proxy included. Without credentials: no cookie is sent, none is kept.
-		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit"}, options)),
+		// Nor is the file kept in the cache of Chromium, which has no use for a second copy of it.
+		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit", cache: "no-store"}, options)),
 		signal: controller.signal,
 		progress: (o) => {
 			let now = Date.now();
@@ -588,7 +589,7 @@ function install_extra_engines() {
 	}).catch(err => {
 		extra_engines_abort = null;
 		console.log(`Extra engines: ${err}`);
-		extra_engines_send({stage: "failed", message: (err && err.message) ? err.message : String(err)});
+		extra_engines_send({stage: "failed", message: (err && err.message) ? err.message : String(err), lost: Boolean(err && err.lost)});
 	});
 }
 
@@ -650,7 +651,8 @@ function install_mate_puzzles() {
 		version: state.version,
 		user_data_path: electron.app.getPath("userData"),
 		// The network stack of Chromium, system proxy included. Without credentials: no cookie is sent, none is kept.
-		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit"}, options)),
+		// Nor is the file kept in the cache of Chromium, which has no use for a second copy of it.
+		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit", cache: "no-store"}, options)),
 		signal: controller.signal,
 		progress: (o) => {
 			let now = Date.now();
@@ -668,7 +670,7 @@ function install_mate_puzzles() {
 	}).catch(err => {
 		mate_puzzles_abort = null;
 		console.log(`Mate puzzles: ${err}`);
-		mate_puzzles_send({stage: "failed", message: (err && err.message) ? err.message : String(err)});
+		mate_puzzles_send({stage: "failed", message: (err && err.message) ? err.message : String(err), lost: Boolean(err && err.lost)});
 	});
 }
 

@@ -47,6 +47,10 @@ function NewStatusHandler() {
 
 			statusbox.innerHTML = `<span class="${this.special_message_class}">${SafeStringHTML(this.special_message)}</span>`;
 
+		} else if (engine.gone && !engine.ever_received_readyok) {				// Fork
+
+			statusbox.innerHTML = `<span class="yellow">The engine has quit (Engine > Restart engine)</span>`;
+
 		} else if (!engine.ever_received_uciok) {
 
 			statusbox.innerHTML = `<span class="yellow">Awaiting uciok from engine</span>`;
@@ -77,7 +81,9 @@ function NewStatusHandler() {
 
 			let status_string = "";
 
-			if (config.behaviour === "halt" && !engine.search_running.node) {
+			if (config.behaviour === "halt" && engine.gone) {				// Fork
+				status_string += `<span class="yellow">The engine has quit (Engine > Restart engine) </span>`;
+			} else if (config.behaviour === "halt" && !engine.search_running.node) {
 				status_string += `<span id="gobutton_clicker" class="yellow">HALTED (go?) </span>`;
 			} else if (config.behaviour === "halt" && engine.search_running.node) {
 				status_string += `<span class="yellow">HALTING... </span>`;

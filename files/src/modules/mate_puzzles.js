@@ -21,6 +21,7 @@ const fs = require("fs");
 const path = require("path");
 
 const unpack = require("./unpack");
+const work_folder = require("./work_folder");
 
 exports.filename = "mate_puzzles.json";				// In the folder of the application, next to main.js
 exports.stamp_filename = "installed.json";
@@ -28,7 +29,6 @@ exports.release_url = "https://github.com/deuza/nibbler-ng/releases/download";
 exports.levels = ["1", "2", "3", "4", "5"];			// "5" is mate in 5 or more
 
 const top_dirname = "puzzles";						// The folder at the top of the package, and its name in the settings folder
-const work_dirname = "puzzles.download";			// In the settings folder, next to the folder of the puzzles, for the time of an installation
 
 exports.info = () => {
 
@@ -93,24 +93,11 @@ exports.installed = (user_data_path) => {
 	return null;
 };
 
-function remove(target) {
-	return fs.promises.rm(target, {recursive: true, force: true, maxRetries: 3, retryDelay: 200});
-}
+function ours(dirpath) {
 
-async function rename(from, to) {
+	// The names of what install() put in this folder. The rest was added by the user (see work_folder.js).
 
-	// Windows can refuse for a moment to move a folder whose files were just written (an antivirus reading them).
-
-	for (let n = 0; ; n++) {
-		try {
-			return await fs.promises.rename(from, to);
-		} catch (err) {
-			if (n >= 4 || ["EPERM", "EBUSY", "EACCES"].includes(err.code) === false) {
-				throw err;
-			}
-			await new Promise(resolve => setTimeout(resolve, 300));
-		}
-	}
+	return exports.levels.map(level => `mate${level}.csv`).concat(["README.txt", exports.stamp_filename]);
 }
 
 exports.foreign = (user_data_path) => {
@@ -130,11 +117,9 @@ exports.foreign = (user_data_path) => {
 exports.remove_leftovers = (user_data_path) => {
 
 	// The work folder of an installation that did not reach its end (Nibbler-NG closed or stopped meanwhile). Called once,
-	// when Nibbler-NG starts: no installation of this Nibbler-NG runs yet.
+	// when Nibbler-NG starts: no installation of this Nibbler-NG runs yet, but one of another window can.
 
-	remove(path.join(user_data_path, work_dirname)).catch(err => {
-		console.log(`Mate puzzles: ${err}`);
-	});
+	work_folder.finish_all(exports.dirpath(user_data_path), ours);
 };
 
 exports.install = async (o) => {
@@ -143,15 +128,11 @@ exports.install = async (o) => {
 	//
 	// As install() of extra_engines.js: downloads the package to a work folder next to the folder of the puzzles, checks
 	// it, unpacks it there, then puts the folder unpacked in place of the folder of the puzzles, with one rename, so that
-	// the puzzles are either the old ones or the new ones, never a mix. The work folder is removed whatever happens.
-	// progress() is called with {stage: "download", done, total}, then {stage: "check"}, then {stage: "unpack", files}.
-	// Throws on any failure, and on o.signal being aborted, with a message for the user.
+	// the puzzles are either the old ones or the new ones, never a mix. The work folder is removed whatever happens (see
+	// work_folder.js). progress() is called with {stage: "download", done, total}, then {stage: "check"}, then
+	// {stage: "unpack", files}. Throws on any failure, and on o.signal being aborted, with a message for the user.
 
 	let dest = exports.dirpath(o.user_data_path);
-	let work = path.join(o.user_data_path, work_dirname);
-	let archive = path.join(work, o.file);
-	let unpacked = path.join(work, top_dirname);
-	let previous = path.join(work, "previous");
 
 	let stop_if_cancelled = () => {
 		if (o.signal && o.signal.aborted) {
@@ -163,8 +144,9 @@ exports.install = async (o) => {
 		throw new Error("The folder above holds files that this menu did not put there. Move it away first.");
 	}
 
-	await remove(work);
-	await fs.promises.mkdir(work, {recursive: true});
+	let work = await work_folder.make(dest, ours);
+	let archive = path.join(work, o.file);
+	let unpacked = path.join(work, top_dirname);
 
 	try {
 
@@ -247,30 +229,13 @@ exports.install = async (o) => {
 
 		// Put in place...
 
-		let had_previous = fs.existsSync(dest);
-
-		if (had_previous) {
-			try {
-				await rename(dest, previous);
-			} catch (err) {
-				throw new Error(`The puzzles installed earlier could not be replaced (${err.code || err.message}).`);
-			}
-		}
-
-		try {
-			await rename(unpacked, dest);
-		} catch (err) {
-			if (had_previous) {
-				await rename(previous, dest);
-			}
-			throw new Error(`The puzzles could not be put in ${dest} (${err.code || err.message}).`);
-		}
+		await work_folder.replace(work, unpacked, dest, ours, "puzzles");
 
 		return {files: files, dirpath: dest};
 
 	} finally {
 		try {
-			await remove(work);
+			await work_folder.finish(work, dest, ours);
 		} catch (err) {
 			console.log(`Mate puzzles: ${work} could not be removed: ${err}`);
 		}

@@ -47,6 +47,8 @@ function NewHub() {
 	hub.play_from_board = false;						// Fork: whether the game of that box starts from the position on the board. See show_play_box().
 	hub.play_box_maia = false;							// Fork: whether that box is for Maia, which an engine of the Lc0 family plays, and not for the engine itself.
 	hub.play_engine_choices = [];						// Fork: the other engines listed in that box, made by draw_play_box().
+	hub.engine_files = Object.create(null);				// Fork: filepath --> whether the file of a known engine exists. See check_engine_files().
+	hub.engine_files_checking = false;
 	hub.play_strength = null;							// Fork: strength of the engine in the game that box started: {filepath, kind, value}.
 	hub.play_strength_sent = null;						// Fork: what the engine was last sent of it: {engine, kind, value}.
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
@@ -248,6 +250,11 @@ let hub_props = {
 		}
 
 		if (!this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
+			s = "halt";
+		}
+
+		if (s !== "halt" && this.engine.gone) {					// Fork
+			this.set_special_message("The engine has quit. Start it again with Engine > Restart engine.", "yellow", 5000);
 			s = "halt";
 		}
 
@@ -1469,6 +1476,7 @@ let hub_props = {
 		// What the engine that runs can be asked for a game against it:
 		//
 		//		{kind: "noengine"}						there is no engine
+		//		{kind: "gone"}							it has quit by itself
 		//		{kind: "wait"}							it has not answered yet (uciok, readyok)
 		//		{kind: "elo", min, max}					it announces UCI_LimitStrength and UCI_Elo
 		//		{kind: "maia3", min, max}				it announces Elo, SelfElo and OppoElo, as Maia-3 does, and not the above
@@ -1479,6 +1487,10 @@ let hub_props = {
 
 		if (!this.engine.filepath) {
 			return {kind: "noengine"};
+		}
+
+		if (this.engine.gone) {
+			return {kind: "gone"};
 		}
 
 		if (!this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
@@ -1583,10 +1595,11 @@ let hub_props = {
 
 		// The list of Engine > Choose known engine... and of the box of Play > Play against an engine...: the engines of
 		// engines.json, then those that come with Nibbler-NG and are not in it yet, even before their first use, except those
-		// that a right-click removed (see below). An engine whose file does not exist is not listed. Its entry stays in
-		// engines.json, so that the engine is back, with its settings, as soon as its file is.
+		// that a right-click removed (see below). An engine whose file does not exist is not listed, as far as is known (see
+		// check_engine_files()). Its entry stays in engines.json, so that the engine is back, with its settings, as soon as
+		// its file is.
 
-		let filepaths = Object.keys(engineconfig).filter(filepath => filepath !== "" && fs.existsSync(filepath));
+		let filepaths = Object.keys(engineconfig).filter(filepath => filepath !== "" && this.engine_files[filepath] !== false);
 		let removed = this.removed_engines().map(o => o.filepath);
 
 		for (let o of bundled_engines.list()) {
@@ -1596,6 +1609,30 @@ let hub_props = {
 		}
 
 		return filepaths;
+	},
+
+	check_engine_files: async function() {
+
+		// Whether the file of each engine of engines.json exists, for the list above: called at startup, then when a list of
+		// engines opens, and about once a second while the one of Engine > Choose known engine... shows. A network drive that
+		// no longer answers can take many seconds to say so. So the window does not wait for it, and the files are asked
+		// about one at a time: until its answer comes, an engine stays in the list, or out of it, as it was. One that was
+		// never asked about is in it.
+
+		if (this.engine_files_checking) {
+			return;
+		}
+
+		this.engine_files_checking = true;
+
+		for (let filepath of Object.keys(engineconfig)) {
+			if (filepath !== "") {
+				this.engine_files[filepath] = await fs.promises.access(filepath).then(() => true, () => false);
+			}
+		}
+
+		this.engine_files_checking = false;
+		this.redraw_engine_chooser();
 	},
 
 	removed_engines: function() {
@@ -1635,6 +1672,8 @@ let hub_props = {
 	},
 
 	show_play_box: function(from_board) {				// Called by the menu, or with true by the box of File > Set up a position...
+
+		this.check_engine_files();						// For the next time: what is typed in this box would be lost if it was drawn again.
 
 		// The box comes back for Maia if it was left so, as long as the engine that runs is still the one that plays Maia.
 
@@ -1720,6 +1759,10 @@ let hub_props = {
 
 			divs.push(`<div class="infoline yellow">Waiting for the engine...</div>`);
 
+		} else if (offer.kind === "gone") {
+
+			divs.push(`<div class="infoline yellow">This engine has quit. Start it again with Engine > Restart engine${others.length > 0 ? ",<br>or click another one below" : ""}.</div>`);
+
 		} else if (offer.kind === "elo" || offer.kind === "maia3") {
 
 			divs.push(`<div class="infoline">Its Elo, from ${offer.min} to ${offer.max}.<br>` +
@@ -1751,7 +1794,7 @@ let hub_props = {
 
 		}
 
-		if (offer.kind === "wait" || offer.kind === "noengine" || offer.kind === "nomaia") {
+		if (["wait", "gone", "noengine", "nomaia"].includes(offer.kind)) {
 			divs.push(`<div class="infoline"><span id="play_cancel" class="red">Cancel</span></div>`);
 		} else {
 			divs.push(`<div class="infoline">You play: <span id="play_colour_w" class="blue">White</span> | ` +
@@ -1847,7 +1890,7 @@ let hub_props = {
 
 		let typed = null;
 
-		if (offer.kind === "noengine" || offer.kind === "wait") {
+		if (offer.kind === "noengine" || offer.kind === "gone" || offer.kind === "wait") {
 			this.play_box_message("The engine is not ready.", "red");
 			return;
 		}
@@ -2564,7 +2607,7 @@ let hub_props = {
 				return;
 			}
 
-			if (!this.engine.filepath || !this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
+			if (!this.engine.filepath || this.engine.gone || !this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
 				this.draw_ai_box("No engine is ready. Choose one with Engine > Choose engine..., or answer No.", "red");
 				return;
 			}
@@ -6012,7 +6055,7 @@ let hub_props = {
 		if (divs.length === 0) {
 			divs.push(`<div class="infoline" id="known_engines">No engines known yet.</div>`);
 		} else {
-			divs.unshift(`<div class="infoline green" id="known_engines">Click to load.<br>Right-click to remove from ${engineconfig_io.filename}.</div>`);
+			divs.unshift(`<div class="infoline green" id="known_engines">Click to load.<br>Right-click to remove from this list.</div>`);
 		}
 
 		// Fork...
@@ -6029,6 +6072,7 @@ let hub_props = {
 
 		fullbox_content.innerHTML = divs.join("");
 		this.show_fullbox();
+		this.check_engine_files();
 	},
 
 	maybe_redraw_engine_chooser: function() {
@@ -6036,7 +6080,17 @@ let hub_props = {
 		// Fork: as long as the box above is open, about once a second, an engine whose file is gone leaves its list, and an
 		// engine whose file is there again, or was just installed, joins it.
 
-		if (this.tick % 5 !== 0 || fullbox.style.display !== "block" || document.getElementById("known_engines") === null) {
+		if (this.tick % 5 === 0 && document.getElementById("known_engines") !== null) {
+			this.redraw_engine_chooser();
+			if (fullbox.style.display === "block") {
+				this.check_engine_files();
+			}
+		}
+	},
+
+	redraw_engine_chooser: function() {							// Only if the box shows, and if what it lists has changed.
+
+		if (fullbox.style.display !== "block" || document.getElementById("known_engines") === null) {
 			return;
 		}
 
@@ -6102,7 +6156,7 @@ let hub_props = {
 				   `The engines are now in Engine > Choose known engine...<br>` +
 				   `and in the box of Play > Play against an engine...${this.extra_engines_earlier_html()}`;
 		case "failed":
-			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span><br>Nothing was changed.`;
+			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span>${o.lost ? "" : "<br>Nothing was changed."}`;
 		case "engine_running":
 			return `<span class="red">The engine running now is one of the extra engines installed.<br>` +
 				   `Choose another one first (Engine > Choose known engine...).</span>`;
@@ -6211,7 +6265,7 @@ let hub_props = {
 	extra_engines_event: function(msg) {
 
 		// From the main process: {stage: "download", done, total}, {stage: "check"}, {stage: "unpack", files},
-		// {stage: "done", files} or {stage: "failed", message}.
+		// {stage: "done", files} or {stage: "failed", message, lost} (see replace() in work_folder.js for lost).
 
 		let o = this.extra_engines;
 
@@ -6289,7 +6343,7 @@ let hub_props = {
 			return `<span class="green">Done: ${o.files} files unpacked.</span><br>` +
 				   `Choose a level in Play > Mate puzzles, then New puzzle.`;
 		case "failed":
-			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span><br>Nothing was changed.`;
+			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span>${o.lost ? "" : "<br>Nothing was changed."}`;
 		default:
 			if (!o.state.installed) {
 				return "They are not installed yet.";
@@ -6370,7 +6424,7 @@ let hub_props = {
 	mate_puzzles_event: function(msg) {
 
 		// From the main process: {stage: "download", done, total}, {stage: "check"}, {stage: "unpack", files},
-		// {stage: "done", files} or {stage: "failed", message}.
+		// {stage: "done", files} or {stage: "failed", message, lost} (see replace() in work_folder.js for lost).
 
 		let o = this.mate_puzzles;
 

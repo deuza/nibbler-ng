@@ -14,6 +14,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const stream = require("stream");
 const zlib = require("zlib");
 
 function target(dest, top, name) {
@@ -132,11 +133,18 @@ function tar_header(block) {
 
 exports.untar_gz = async (archive, dest, top, tick) => {
 
-	let stream = fs.createReadStream(archive).pipe(zlib.createGunzip());
+	// pipeline(), and not pipe(), so that an error while reading the file reaches the iterator below, and that the file is
+	// closed with the rest. It is waited for at the end, as a file that is still open keeps its space on the disk.
+
+	let file = fs.createReadStream(archive);
+	let file_closed = new Promise(resolve => file.once("close", resolve));
+	let gunzip = zlib.createGunzip();
+
+	stream.pipeline(file, gunzip, () => {});
 
 	let pending = [];			// Buffers read and not used yet
 	let pending_length = 0;
-	let iterator = stream[Symbol.asyncIterator]();
+	let iterator = gunzip[Symbol.asyncIterator]();
 
 	// take(n): the next n bytes of the tar, as a list of buffers, or null if the tar ends before.
 
@@ -238,7 +246,8 @@ exports.untar_gz = async (archive, dest, top, tick) => {
 			}
 		}
 	} finally {
-		stream.destroy();
+		gunzip.destroy();
+		await file_closed;
 	}
 
 	return count;
