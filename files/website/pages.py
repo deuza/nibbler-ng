@@ -36,6 +36,7 @@ parts = [
 		"pages": [
 			({"en": "installation", "fr": "installation"}, None, [
 				"installation",
+				"updating-nibbler-ng",
 				"your-lichess-api-token-optional",
 			]),
 			({"en": "first-steps", "fr": "premiers-pas"}, None, [
@@ -238,7 +239,7 @@ wording = {
 		(r"\b([Ll]e) \[README\]", r"\1 [manuel de l'utilisateur]"),
 		(r"\b([Ll]e|[Dd]u) README\b(?! et ENGINES)", r"\1 manuel de l'utilisateur"),
 		(r"\bde ce dépôt\b", "du dépôt"),
-		(r"\b([Dd]ans|vers) ce dépôt\b", r"\1 le dépôt"),
+		(r"\bce dépôt\b", "le dépôt"),
 	],
 }
 
@@ -263,8 +264,8 @@ cuts = {
 
 presentation = {"en": "This README explains", "fr": "Ce README explique"}
 
-# What the home page says and the documentation too. If README.md changes on one of these points, build.py stops until
-# home.en.html, home.fr.html and this list follow.
+# What the home page says and the documentation too. If README.md changes on one of these points, build.py stops until this
+# list follows. Change home.en.html and home.fr.html with it: build.py looks for these commands there, not for these sentences.
 
 facts = {
 	"en": [
@@ -277,7 +278,7 @@ facts = {
 		"the nearest of the nine networks plays",
 		"`brew install stockfish lc0 fairy-stockfish`",
 		"149,694 positions and 180,358 moves",
-		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, then `bash install.sh`",
+		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_linux.sh`, then `bash install_linux.sh`",
 		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_mac.sh`, then `bash install_mac.sh`",
 	],
 	"fr": [
@@ -290,7 +291,7 @@ facts = {
 		"c'est le plus proche des neuf réseaux qui joue",
 		"`brew install stockfish lc0 fairy-stockfish`",
 		"149 694 positions et 180 358 coups",
-		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install.sh`, puis `bash install.sh`",
+		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_linux.sh`, puis `bash install_linux.sh`",
 		"`curl -fLO https://github.com/deuza/nibbler-ng/releases/latest/download/install_mac.sh`, puis `bash install_mac.sh`",
 	],
 }
@@ -320,6 +321,7 @@ words = {
 		"entry": "Menu entry",
 		"all_menus": "All the menus",
 		"windows_only": "Windows only",
+		"not_macos": "Windows and Linux",
 		"elo_from_to": "{} to {}",
 		"questions": "Questions, bug reports and suggestions:",
 		"licence": "Nibbler-NG is free software, under the GPL-3.0 licence.",
@@ -351,6 +353,7 @@ words = {
 		"entry": "Entrée de menu",
 		"all_menus": "Tous les menus",
 		"windows_only": "Windows seulement",
+		"not_macos": "Windows et Linux",
 		"elo_from_to": "{} à {}",
 		"questions": "Questions, signalements de bogues et suggestions :",
 		"licence": "Nibbler-NG est un logiciel libre, sous licence GPL-3.0.",

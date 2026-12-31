@@ -87,6 +87,7 @@ function NewEngine(hub) {
 	eng.ever_received_uciok = false;
 	eng.ever_received_readyok = false;
 	eng.have_quit = false;
+	eng.gone = false;					// Fork: it has quit by itself, so that nothing it is sent gets an answer. See "exit" below.
 	eng.suppress_cycle_info = null;		// Stupid hack to allow "forget all analysis" to work; info lines from this cycle are ignored.
 
 	eng.known_options = Object.create(null);		// Keys are always lowercase.
@@ -449,6 +450,7 @@ function NewEngine(hub) {
 			this.search_running = NoSearch;
 			this.search_desired = NoSearch;
 			this.unresolved_stop_time = null;
+			this.gone = true;
 			if (this.hub.engine === this) {
 				this.hub.set_behaviour("halt");
 				setTimeout(() => {							// Fork: its last line, which says why, may arrive after this event.

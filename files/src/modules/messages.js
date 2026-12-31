@@ -75,7 +75,8 @@ exports.adding_scripts = `Nibbler-NG has a scripts folder, inside which you can 
 place scripts of raw input to send to the engine. A small example file is \
 provided. This is for advanced users and devs who understand the UCI protocol.
 
-Note that this is for configuration only.`;
+Note that this is for configuration only. A script can still make the engine \
+write files: only run one that you have read.`;
 
 
 exports.invalid_script = `Bad script; scripts are for configuration only.`;
@@ -112,9 +113,14 @@ exports.bad_bin_book = `This book contained unsorted keys and is therefore not a
 valid Polyglot book.`;
 
 
-exports.file_too_big = `Sorry, this file is probably too large to be safely \
-loaded in Nibbler-NG. If you want, you can suppress this warning in the Dev menu, \
-and try to load the file anyway.`;
+exports.file_too_big = `Sorry, this file is too large: Nibbler-NG cannot open a \
+file of 2 GB or more.`;
+
+
+exports.empty_book = `No move was found in this book.`;
+
+
+exports.bad_background = `This image could not be loaded:`;
 
 
 exports.pgn_book_too_big = `This file is impractically large for a PGN book - \

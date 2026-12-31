@@ -148,7 +148,7 @@ function CastlingRights(board, s) {						// s is the castling string from a FEN
 				if (board.state[0][7] === "R") {		// Compatibility with regular Chess FEN.
 					dict.A = true;
 				} else {
-					let left_rooks = board.find("R", 0, 7, wk_location.x, 7);
+					let left_rooks = board.find("R", 0, 7, wk_location.x, 7).slice(0, 1);		// Fork: the outermost only.
 					for (let rook of left_rooks) {
 						dict[rook.s[0].toUpperCase()] = true;
 					}
@@ -158,7 +158,7 @@ function CastlingRights(board, s) {						// s is the castling string from a FEN
 				if (board.state[7][7] === "R") {		// Compatibility with regular Chess FEN.
 					dict.H = true;
 				} else {
-					let right_rooks = board.find("R", wk_location.x, 7, 7, 7);
+					let right_rooks = board.find("R", wk_location.x, 7, 7, 7).slice(-1);		// Fork: the outermost only.
 					for (let rook of right_rooks) {
 						dict[rook.s[0].toUpperCase()] = true;
 					}
@@ -184,7 +184,7 @@ function CastlingRights(board, s) {						// s is the castling string from a FEN
 				if (board.state[0][0] === "r") {		// Compatibility with regular Chess FEN.
 					dict.a = true;
 				} else {
-					let left_rooks = board.find("r", 0, 0, bk_location.x, 0);
+					let left_rooks = board.find("r", 0, 0, bk_location.x, 0).slice(0, 1);
 					for (let rook of left_rooks) {
 						dict[rook.s[0]] = true;
 					}
@@ -194,7 +194,7 @@ function CastlingRights(board, s) {						// s is the castling string from a FEN
 				if (board.state[7][0] === "r") {		// Compatibility with regular Chess FEN.
 					dict.h = true;
 				} else {
-					let right_rooks = board.find("r", bk_location.x, 0, 7, 0);
+					let right_rooks = board.find("r", bk_location.x, 0, 7, 0).slice(-1);
 					for (let rook of right_rooks) {
 						dict[rook.s[0]] = true;
 					}

@@ -6,6 +6,7 @@ const path = require("path");
 const querystring = require("querystring");
 
 const debork_json = require("./debork_json");
+const merge_settings = require("./merge_settings");
 
 exports.filename = "engines.json";
 
@@ -60,6 +61,8 @@ exports.newentry = () => {
 	};
 };
 
+let settings = merge_settings(true);		// Fork: what the file had, for save().
+
 exports.load = () => {
 
 	let cfg = new EngineConfig();
@@ -81,7 +84,10 @@ exports.load = () => {
 		err_to_return = err.toString();
 	}
 
+	let in_file = Object.assign({}, cfg);						// Fork
+
 	fix(cfg);
+	settings.remember(in_file, Object.assign({}, cfg, {"": undefined}));		// Fork
 	return [err_to_return, cfg];
 };
 
@@ -95,7 +101,9 @@ exports.save = (cfg) => {
 	delete cfg[""];
 
 	try {
-		fs.writeFileSync(exports.filepath, JSON.stringify(cfg, null, "\t"));
+		let out = settings.merge(exports.filepath, cfg);						// Fork: see merge_settings.js.
+		fs.writeFileSync(exports.filepath, JSON.stringify(out, null, "\t"));
+		settings.remember(out, cfg);
 	} catch (err) {
 		console.log(err.toString());							// alert() might not be available.
 	}

@@ -8,6 +8,7 @@
 const boardfriends = document.getElementById("boardfriends");
 const boardsquares = document.getElementById("boardsquares");
 const canvas = document.getElementById("canvas");
+const evalbar = document.getElementById("evalbar");
 const fenbox = document.getElementById("fenbox");
 const graph = document.getElementById("graph");
 const rightgridder = document.getElementById("rightgridder");
@@ -51,6 +52,7 @@ const readline = require("readline");
 const stringify = require("./modules/stringify");
 const translate = require("./modules/translate");
 const util = require("util");
+const {pathToFileURL} = require("url");
 
 // Fork: the opening book that comes with Nibbler-NG (see books/gnuchess/README.md). It is inside the folder of the application,
 // so it moves with each new installation: once loaded, it is remembered as the book type "bundled", not by its path.
@@ -81,6 +83,8 @@ const get_path_for_file = (webUtils && webUtils.getPathForFile) ? webUtils.getPa
 const boardctx = canvas.getContext("2d");
 const graphctx = graph.getContext("2d");
 const decoder = new util.TextDecoder("utf8");	// https://github.com/electron/electron/issues/18733
+const strict_decoder = new util.TextDecoder("utf8", {fatal: true});		// Fork: throws if this is not UTF-8 (see decode_line()).
+const latin1_decoder = new util.TextDecoder("windows-1252");			// Fork: Latin-1, with the characters that Windows adds.
 
 let [load_err1, config]       = config_io.load();
 let [load_err2, engineconfig] = engineconfig_io.load();

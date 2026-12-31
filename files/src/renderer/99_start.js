@@ -1,7 +1,8 @@
 "use strict";
 
-// Fork: a start without a config.json is a first start. It ends with a box that offers the opening book that comes with
-// Nibbler-NG, after the node limit boxes of the engines that come with it, if any (see show_bundled_book_box()).
+// Fork: a start without a config.json is a first start. A box offers the opening book that comes with Nibbler-NG, after the
+// node limit boxes of the engines that come with it, if any (see show_bundled_book_box()), and before the box of the
+// shortcuts under Windows (see shortcuts_box()).
 
 let first_start = !fs.existsSync(config_io.filepath);
 
@@ -27,10 +28,10 @@ if (!config.path && bundled_engines.list().length > 0) {
 }
 
 if (load_err1) {
-	hub.err_receive(`<span class="blue">While loading config.json: ${load_err1}</span>`);
+	hub.err_receive(`<span class="blue">While loading config.json: ${SafeStringHTML(load_err1)}</span>`);
 	hub.err_receive("");
 } else if (load_err2) {
-	hub.err_receive(`<span class="blue">While loading engines.json: ${load_err2}</span>`);
+	hub.err_receive(`<span class="blue">While loading engines.json: ${SafeStringHTML(load_err2)}</span>`);
 	hub.err_receive("");
 } else if (config.options) {
 	alert(messages.engine_options_reset);
@@ -39,7 +40,16 @@ if (load_err1) {
 	hub.save_config();				// Ensure the options object is deleted from the file.
 }
 
+for (let filepath of [config_io.filepath, engineconfig_io.filepath]) {		// Fork: what is set later would be lost without a word.
+	try {
+		fs.accessSync(filepath, fs.constants.W_OK);
+	} catch (err) {
+		hub.err_receive(`<span class="red">${SafeStringHTML(filepath)} cannot be written: your settings will not be saved there.</span>`);
+	}
+}
+
 hub.reload_book_at_startup();		// After engine_start(), which clears the error log.
+hub.check_engine_files();			// Fork: so that the first list of engines is right at once.
 
 if (hub.bundled_book_question && fullbox.style.display !== "block") {		// Fork: no node limit box shows, so the book box now
 	hub.show_bundled_book_box();
@@ -136,14 +146,15 @@ let droppables = [							// If the UI is already lagging, dropping one of these 
 	"clear_searchmoves", "invert_searchmoves",
 ];
 
-// Fork: while a position is set up (File > Set up a position...) or a game is about to go to Lichess (Lichess > Import this
-// game to Lichess... and Send this game to a private study...), these do nothing, nor do those above. They would act on the
-// game behind the box, and close it: the position, or what was typed, would be lost.
+// Fork: while a box with a field shows (File > Set up a position..., Play > Play against an engine... and AI game analysis...,
+// Lichess > Import this game to Lichess..., the token, the number of games...), these do nothing, nor do those above. They
+// would act on the game behind the box, and close it: the position, or what was typed, would be lost.
 
-let box_droppables = droppables.concat(["set_behaviour", "play_this_colour", "random_move"]);
+let box_droppables = droppables.concat(["set_behaviour", "play_this_colour", "random_move", "show_lichess_daily_solution",
+	"show_mate_puzzle_solution"]);
 
 function box_open() {
-	return position_editor.showing() || lichess_import.showing() || lichess_study.showing();
+	return fullbox.style.display === "block" && fullbox_content.querySelector("input, select, textarea") !== null;
 }
 
 ipcRenderer.on("call", (event, msg) => {	// Adds stuff to the queue, or drops some stuff.

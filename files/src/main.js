@@ -114,12 +114,23 @@ function startup() {
 		win.focus();
 	});
 
-	win.webContents.once("crashed", () => {
+	win.webContents.once("render-process-gone", () => {	// Fork: "crashed", the name that this event had, no longer comes.
 		alert(win, messages.renderer_crash);
 	});
 
 	win.webContents.once("unresponsive", () => {
 		alert(win, messages.renderer_hang);
+	});
+
+	// Fork: the window keeps its page, which has the rights of the application, and opens no other. Nibbler-NG has no link
+	// that leads to another page: it asks for the browser (see "web_link" below). So this only stops what should never happen.
+
+	win.webContents.on("will-navigate", (event) => {
+		event.preventDefault();
+	});
+
+	win.webContents.setWindowOpenHandler(() => {
+		return {action: "deny"};
 	});
 
 	win.on("close", (event) => {						// We used to use .once() but I suppose there's a race condition if two events happen rapidly.
@@ -205,9 +216,11 @@ function startup() {
 			}
 		}
 
+		shortcuts_at_startup();						// Fork: Windows only. Before the file, which waits for the boxes of the start.
+
 		if (filename !== "") {
 			win.webContents.send("call", {
-				fn: "open",
+				fn: "open_at_startup",
 				args: [filename]
 			});
 		}
@@ -215,8 +228,6 @@ function startup() {
 		if (config.check_new_version) {				// Fork: once per start, never again until the next one.
 			check_new_version();
 		}
-
-		shortcuts_at_startup();						// Fork: Windows only.
 	});
 
 	electron.ipcMain.on("alert", (event, msg) => {
@@ -228,7 +239,9 @@ function startup() {
 	});
 
 	electron.ipcMain.on("web_link", (event, msg) => {
-		electron.shell.openExternal(msg);
+		if (typeof msg === "string" && msg.startsWith("https://")) {		// Fork: a page, not a file nor another program.
+			electron.shell.openExternal(msg);
+		}
 	});
 
 	electron.ipcMain.on("ack_engine", (event, msg) => {
@@ -573,7 +586,8 @@ function install_extra_engines() {
 		version: state.version,
 		dirpath: state.dirpath,
 		// The network stack of Chromium, system proxy included. Without credentials: no cookie is sent, none is kept.
-		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit"}, options)),
+		// Nor is the file kept in the cache of Chromium, which has no use for a second copy of it.
+		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit", cache: "no-store"}, options)),
 		signal: controller.signal,
 		progress: (o) => {
 			let now = Date.now();
@@ -588,7 +602,7 @@ function install_extra_engines() {
 	}).catch(err => {
 		extra_engines_abort = null;
 		console.log(`Extra engines: ${err}`);
-		extra_engines_send({stage: "failed", message: (err && err.message) ? err.message : String(err)});
+		extra_engines_send({stage: "failed", message: (err && err.message) ? err.message : String(err), lost: Boolean(err && err.lost)});
 	});
 }
 
@@ -650,7 +664,8 @@ function install_mate_puzzles() {
 		version: state.version,
 		user_data_path: electron.app.getPath("userData"),
 		// The network stack of Chromium, system proxy included. Without credentials: no cookie is sent, none is kept.
-		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit"}, options)),
+		// Nor is the file kept in the cache of Chromium, which has no use for a second copy of it.
+		fetch: (address, options) => electron.net.fetch(address, Object.assign({credentials: "omit", cache: "no-store"}, options)),
 		signal: controller.signal,
 		progress: (o) => {
 			let now = Date.now();
@@ -668,7 +683,7 @@ function install_mate_puzzles() {
 	}).catch(err => {
 		mate_puzzles_abort = null;
 		console.log(`Mate puzzles: ${err}`);
-		mate_puzzles_send({stage: "failed", message: (err && err.message) ? err.message : String(err)});
+		mate_puzzles_send({stage: "failed", message: (err && err.message) ? err.message : String(err), lost: Boolean(err && err.lost)});
 	});
 }
 

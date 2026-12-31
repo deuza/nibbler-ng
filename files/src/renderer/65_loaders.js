@@ -30,6 +30,8 @@ function NewFastPGNLoader(foo, callback) {
 	loader.phase = 1;
 	loader.search = Buffer.from("\n\n[");
 	loader.fix = 2;										// Where the [ char will be
+	loader.seen = 0;									// Fork: how many Event tags phase 3 has seen, and where the last one was
+	loader.last_seen = 0;
 
 	loader.shutdown = function() {
 		this.callback = null;
@@ -41,7 +43,7 @@ function NewFastPGNLoader(foo, callback) {
 	loader.load = function(foo) {
 		if (this.callback) {
 			if (foo instanceof Buffer) {
-				this.buf = foo;
+				this.buf = readable_buffer(foo);
 				this.continue();
 			} else {
 				fs.readFile(foo, (err, data) => {
@@ -50,13 +52,38 @@ function NewFastPGNLoader(foo, callback) {
 							let cb = this.callback; cb(err, null);
 							this.shutdown();
 						} else {
-							this.buf = data;
+							this.buf = readable_buffer(data);
 							this.continue();
 						}
 					}
 				});
 			}
 		}
+	};
+
+	loader.starts_game = function(index) {
+
+		// Fork: whether the Event tag of the line after this line break opens a game. It is the first tag of a game, so it does
+		// after the moves of another one, even if the line between them is missing, or has spaces in it: the second game was
+		// ignored without a word. It does not among the tags of a game, where some files have it, nor in a comment.
+
+		let game = this.buf.subarray(this.last_seen, index);
+		let line_breaks = 0;
+
+		this.last_seen = index;
+
+		while (index >= 0 && this.buf[index] <= 32) {
+			if (this.buf[index] === 10) {
+				line_breaks++;
+			}
+			index--;
+		}
+
+		if (index < 0 || (line_breaks < 2 && this.buf[index] === 93)) {			// 93 is ]
+			return false;
+		}
+
+		return game.lastIndexOf(123) <= game.lastIndexOf(125);					// { and }
 	};
 
 	loader.continue = function() {
@@ -82,15 +109,23 @@ function NewFastPGNLoader(foo, callback) {
 					this.fix = 3;
 					this.off = 0;
 					continue;
+				} else if (this.phase === 2) {			// Fork: the games that no empty line sets apart (see starts_game()).
+					this.phase = 3;
+					this.search = Buffer.from("\n[Event ");
+					this.fix = 1;
+					this.off = 0;
+					continue;
 				} else {
 					break;
 				}
 			}
 
-			this.indices.push(index + this.fix);
+			if (this.phase < 3 || this.starts_game(index)) {
+				this.indices.push(index + this.fix);
+			}
 			this.off = index + 1;
 
-			if (this.indices.length % 100 === 0) {
+			if (this.indices.length % 100 === 0 || (this.phase === 3 && ++this.seen % 100 === 0)) {
 				if (performance.now() - continuetime > 10) {
 					this.msg = `Loading PGN... ${this.indices.length} games`;
 					setTimeout(() => {this.continue();}, 10);
@@ -102,6 +137,11 @@ function NewFastPGNLoader(foo, callback) {
 		// Once, after the while loop is broken...
 
 		this.indices.sort((a, b) => a - b);
+		this.indices = this.indices.filter((n, i) => i === 0 || n !== this.indices[i - 1]);			// Fork: phase 3 finds most of them again.
+
+		if (this.indices.length > 1 && this.buf.subarray(this.indices[0], this.indices[1]).every(c => c <= 32)) {
+			this.indices.shift();											// Fork: empty lines at the top of the file are not a game.
+		}
 
 		let ret = new_pgndata(this.buf, this.indices);
 		let cb = this.callback; cb(null, ret);
@@ -164,6 +204,7 @@ function NewPGNBookLoader(filename, callback) {
 	loader.fastloader = null;
 
 	loader.n = 0;
+	loader.unread = 0;									// Fork: how many games could not be read
 
 	loader.shutdown = function() {
 		this.callback = null;
@@ -215,7 +256,7 @@ function NewPGNBookLoader(filename, callback) {
 				this.book = AddTreeToBook(root, this.book);
 				DestroyTree(root);
 			} catch (err) {
-				//
+				this.unread++;
 			}
 
 			if (performance.now() - continuetime > 10) {
@@ -229,7 +270,7 @@ function NewPGNBookLoader(filename, callback) {
 
 		SortAndDeclutterPGNBook(this.book);
 		let ret = this.book;						// Just in case I ever replace the direct cb() with a setTimeout (shutdown would cause this.book to be null).
-		let cb = this.callback; cb(null, ret);
+		let cb = this.callback; cb(null, ret, this.unread);
 		this.shutdown();
 	};
 

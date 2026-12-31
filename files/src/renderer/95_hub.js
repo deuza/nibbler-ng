@@ -39,6 +39,7 @@ function NewHub() {
 	hub.leela_lock_node = null;							// Non-null only when in "analysis_locked" mode.
 	hub.eval_bar_key = null;							// What the eval bar shows. Used to skip redraws.
 	hub.lichess_busy = false;							// True while a Lichess command waits for Lichess.
+	hub.lichess_waiting = "";							// Fork: what the status line says meanwhile, see lichess_start().
 	hub.lichess_ban_time = null;						// When Lichess last answered 429, to a Lichess command or to an explorer. See lichess_pause().
 	hub.lichess_games_type = null;						// Type of games for which the Lichess count box is shown.
 	hub.lichess_daily_solution = null;					// Fork: solution of the last puzzle of the day loaded, kept apart. Or of the last mate puzzle.
@@ -47,6 +48,8 @@ function NewHub() {
 	hub.play_from_board = false;						// Fork: whether the game of that box starts from the position on the board. See show_play_box().
 	hub.play_box_maia = false;							// Fork: whether that box is for Maia, which an engine of the Lc0 family plays, and not for the engine itself.
 	hub.play_engine_choices = [];						// Fork: the other engines listed in that box, made by draw_play_box().
+	hub.engine_files = Object.create(null);				// Fork: filepath --> whether the file of a known engine exists. See check_engine_files().
+	hub.engine_files_checking = false;
 	hub.play_strength = null;							// Fork: strength of the engine in the game that box started: {filepath, kind, value}.
 	hub.play_strength_sent = null;						// Fork: what the engine was last sent of it: {engine, kind, value}.
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
@@ -251,6 +254,11 @@ let hub_props = {
 			s = "halt";
 		}
 
+		if (s !== "halt" && this.engine.gone) {					// Fork
+			this.set_special_message("The engine has quit. Start it again with Engine > Restart engine.", "yellow", 5000);
+			s = "halt";
+		}
+
 		// Don't do anything if behaviour is already correct. But
 		// "halt" always triggers a behave() call for safety reasons.
 
@@ -310,6 +318,9 @@ let hub_props = {
 
 		if (record && record.root === this.tree.root && this.play_game_running()) {
 			record.colour = config.behaviour === "play_white" ? "b" : "w";
+			if (this.engine.filepath !== record.filepath) {			// Another engine, chosen since: it plays at full strength.
+				record.then = this.engine.id_name || path.basename(this.engine.filepath);
+			}
 		}
 	},
 
@@ -536,8 +547,18 @@ let hub_props = {
 		this.purge_finished_loaders();
 		this.maybe_save_window_size();
 		this.maybe_send_ack_play_game();				// Fork
+		this.maybe_drop_lock();							// Fork
 		this.maybe_redraw_engine_chooser();				// Fork
 		setTimeout(this.spin.bind(this), config.update_delay);
+	},
+
+	maybe_drop_lock: function() {
+
+		// The position that the engine is locked to (Analysis > Go and lock engine) was deleted: nothing can show what it finds.
+
+		if (config.behaviour === "analysis_locked" && this.leela_lock_node && this.leela_lock_node.destroyed) {
+			this.set_behaviour("halt");
+		}
 	},
 
 	purge_finished_loaders: function() {
@@ -1040,7 +1061,8 @@ let hub_props = {
 			this.hoverdraw_div,
 			config.behaviour === "halt" || config.never_suppress_searchmoves,
 			config.looker_api ? this.looker.lookup(config.looker_api, this.tree.node.board) : null,
-			this.play_game_running());					// Fork: no line of the engine during a game against it.
+			this.play_game_running() ||					// Fork: no line of the engine during a game against it, nor any move while solving
+			this.lichess_daily_solving());				// a puzzle: they are the legal moves, where a "#" would give the mate away.
 	},
 
 	draw_eval_bar: function() {
@@ -1095,6 +1117,10 @@ let hub_props = {
 	receive_bestmove: function(s, relevant_node, waited) {		// Fork: waited, see below.
 
 		let ok;		// Could be used by 2 different parts of the switch (but not at time of writing...)
+
+		if (!waited && this.play_strength_sent && ["elo", "skill"].includes(this.play_strength_sent.kind)) {
+			this.info_handler.drop_weakened_line(relevant_node, s.split(" ").filter(z => z !== "")[1]);		// Fork
+		}
 
 		switch (config.behaviour) {
 
@@ -1175,7 +1201,7 @@ let hub_props = {
 
 		if (s.startsWith("id name")) {
 
-			this.engine.id_name = s.slice("id name".length).trim();		// Fork: named in the prompt of the AI analysis.
+			this.engine.id_name = UnsafeStringHTML(s.slice("id name".length)).trim();		// Fork: named in the prompt of the AI analysis.
 
 			// Note that we do need to set the leelaish flag on the engine here (rather than relying on the
 			// autodetection in info.js) so that correct options can be sent.
@@ -1469,6 +1495,7 @@ let hub_props = {
 		// What the engine that runs can be asked for a game against it:
 		//
 		//		{kind: "noengine"}						there is no engine
+		//		{kind: "gone"}							it has quit by itself
 		//		{kind: "wait"}							it has not answered yet (uciok, readyok)
 		//		{kind: "elo", min, max}					it announces UCI_LimitStrength and UCI_Elo
 		//		{kind: "maia3", min, max}				it announces Elo, SelfElo and OppoElo, as Maia-3 does, and not the above
@@ -1479,6 +1506,10 @@ let hub_props = {
 
 		if (!this.engine.filepath) {
 			return {kind: "noengine"};
+		}
+
+		if (this.engine.gone) {
+			return {kind: "gone"};
 		}
 
 		if (!this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
@@ -1583,10 +1614,11 @@ let hub_props = {
 
 		// The list of Engine > Choose known engine... and of the box of Play > Play against an engine...: the engines of
 		// engines.json, then those that come with Nibbler-NG and are not in it yet, even before their first use, except those
-		// that a right-click removed (see below). An engine whose file does not exist is not listed. Its entry stays in
-		// engines.json, so that the engine is back, with its settings, as soon as its file is.
+		// that a right-click removed (see below). An engine whose file does not exist is not listed, as far as is known (see
+		// check_engine_files()). Its entry stays in engines.json, so that the engine is back, with its settings, as soon as
+		// its file is.
 
-		let filepaths = Object.keys(engineconfig).filter(filepath => filepath !== "" && fs.existsSync(filepath));
+		let filepaths = Object.keys(engineconfig).filter(filepath => filepath !== "" && this.engine_files[filepath] !== false);
 		let removed = this.removed_engines().map(o => o.filepath);
 
 		for (let o of bundled_engines.list()) {
@@ -1596,6 +1628,30 @@ let hub_props = {
 		}
 
 		return filepaths;
+	},
+
+	check_engine_files: async function() {
+
+		// Whether the file of each engine of engines.json exists, for the list above: called at startup, then when a list of
+		// engines opens, and about once a second while the one of Engine > Choose known engine... shows. A network drive that
+		// no longer answers can take many seconds to say so. So the window does not wait for it, and the files are asked
+		// about one at a time: until its answer comes, an engine stays in the list, or out of it, as it was. One that was
+		// never asked about is in it.
+
+		if (this.engine_files_checking) {
+			return;
+		}
+
+		this.engine_files_checking = true;
+
+		for (let filepath of Object.keys(engineconfig)) {
+			if (filepath !== "") {
+				this.engine_files[filepath] = await fs.promises.access(filepath).then(() => true, () => false);
+			}
+		}
+
+		this.engine_files_checking = false;
+		this.redraw_engine_chooser();
 	},
 
 	removed_engines: function() {
@@ -1635,6 +1691,8 @@ let hub_props = {
 	},
 
 	show_play_box: function(from_board) {				// Called by the menu, or with true by the box of File > Set up a position...
+
+		this.check_engine_files();						// For the next time: what is typed in this box would be lost if it was drawn again.
 
 		// The box comes back for Maia if it was left so, as long as the engine that runs is still the one that plays Maia.
 
@@ -1697,6 +1755,10 @@ let hub_props = {
 
 		divs.push(`<div class="infoline green">Play against an engine</div>`);
 
+		if (this.play_from_board) {
+			divs.push(`<div class="infoline">The game starts from the position that you have set up.</div>`);
+		}
+
 		if (offer.kind === "noengine") {
 
 			divs.push(`<div class="infoline">No engine is running. ${others.length > 0 ? "Click one below, or use" : "Choose one with"} Engine > Choose engine...</div>`);
@@ -1719,6 +1781,10 @@ let hub_props = {
 		if (offer.kind === "wait") {
 
 			divs.push(`<div class="infoline yellow">Waiting for the engine...</div>`);
+
+		} else if (offer.kind === "gone") {
+
+			divs.push(`<div class="infoline yellow">This engine has quit. Start it again with Engine > Restart engine${others.length > 0 ? ",<br>or click another one below" : ""}.</div>`);
 
 		} else if (offer.kind === "elo" || offer.kind === "maia3") {
 
@@ -1751,7 +1817,7 @@ let hub_props = {
 
 		}
 
-		if (offer.kind === "wait" || offer.kind === "noengine" || offer.kind === "nomaia") {
+		if (["wait", "gone", "noengine", "nomaia"].includes(offer.kind)) {
 			divs.push(`<div class="infoline"><span id="play_cancel" class="red">Cancel</span></div>`);
 		} else {
 			divs.push(`<div class="infoline">You play: <span id="play_colour_w" class="blue">White</span> | ` +
@@ -1847,7 +1913,7 @@ let hub_props = {
 
 		let typed = null;
 
-		if (offer.kind === "noengine" || offer.kind === "wait") {
+		if (offer.kind === "noengine" || offer.kind === "gone" || offer.kind === "wait") {
 			this.play_box_message("The engine is not ready.", "red");
 			return;
 		}
@@ -1911,6 +1977,8 @@ let hub_props = {
 			colour: colour,
 			opponent: this.engine.id_name || path.basename(this.engine.filepath),
 			strength: strength,
+			filepath: this.engine.filepath,
+			then: "",									// Another engine that went on with the game: see play_this_colour().
 		};
 
 		this.set_behaviour(colour === "w" ? "play_black" : "play_white");
@@ -1969,6 +2037,10 @@ let hub_props = {
 		// screen tells what the engine thinks: no arrow, no line in the infobox, no evaluation in the bar or the graph (see
 		// draw()). Nor is the online API asked about the positions of the game (see NewHub()). A setting of the engine does
 		// not end the game (see set_uci_option()), and what does asks first (see play_game_leave_ok()).
+		//
+		// Once the game is over, on the board (see move()) or resigned, the moves that were played become the main line, if a
+		// move was taken back: the PGN saved, the AI analysis and the import to Lichess take that line for the game. What was
+		// taken back stays as a variation.
 
 		return this.play_game &&
 			   (config.behaviour === "play_white" || config.behaviour === "play_black") &&
@@ -2084,8 +2156,8 @@ let hub_props = {
 		// standard has it, the result alone says so: the Result tag of the root, which make_pgn_string() keeps when the main
 		// line does not end in checkmate or a draw, and which ends the moves of the PGN. The game then ends for good, as when
 		// another one is opened (see position_changed()): the engine stops, its analysis shows again, and the strength of the
-		// game is forgotten, so that Play > Play this colour plays at full strength. Nothing else changes: the tree and the
-		// position on the board stay as they are, as after a checkmate.
+		// game is forgotten, so that Play > Play this colour plays at full strength. The moves that were played become the main
+		// line, as after a checkmate (see play_game_running()), and the position on the board stays as it is.
 
 		if (!this.play_game_running()) {				// The menu item is disabled then (see maybe_send_ack_play_game()), but be safe.
 			return;
@@ -2100,7 +2172,9 @@ let hub_props = {
 
 		let result = config.behaviour === "play_black" ? "0-1" : "1-0";		// The engine plays Black: the user, White, loses.
 
+		this.tree.promote_to_main_line();
 		this.tree.root.tags.Result = result;
+		this.tree.root.resigned_node = this.tree.node;						// The game stops there: see AiAnalysisMainLine().
 		this.play_strength = null;
 		this.play_game = false;
 		this.set_behaviour("halt");
@@ -2332,11 +2406,19 @@ let hub_props = {
 
 	show_ai_box: function() {							// Called by the menu.
 
+		if (this.ai_box && this.ai_box_showing()) {		// What was typed there would be lost.
+			return;
+		}
+
 		let root = this.tree.root;
 		let refusal = AiAnalysisRefusal(root);
 
 		if (refusal) {
 			alert(refusal);
+			return;
+		}
+
+		if (!this.play_game_leave_ok()) {					// A game started again from a move of one that is over.
 			return;
 		}
 
@@ -2563,7 +2645,7 @@ let hub_props = {
 				return;
 			}
 
-			if (!this.engine.filepath || !this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
+			if (!this.engine.filepath || this.engine.gone || !this.engine.ever_received_uciok || !this.engine.ever_received_readyok) {
 				this.draw_ai_box("No engine is ready. Choose one with Engine > Choose engine..., or answer No.", "red");
 				return;
 			}
@@ -2668,6 +2750,7 @@ let hub_props = {
 		if (run.done && this.tree.root === run.root) {
 			this.ai_finish(run);
 		} else {
+			this.ai_opening = null;						// Lichess is asked nothing more: see ai_start_opening().
 			this.set_special_message("AI analysis stopped: no prompt was copied.", "yellow", 5000);
 		}
 	},
@@ -2700,8 +2783,11 @@ let hub_props = {
 		this.lichess_busy = true;
 
 		let found = null;
+		let asked = {root, promise: null};
 
-		let promise = (async () => {
+		this.ai_opening = asked;
+
+		asked.promise = (async () => {
 
 			for (let i = 1; i < nodes.length && i <= 40; i++) {
 
@@ -2709,7 +2795,7 @@ let hub_props = {
 					await pause(1000);
 				}
 
-				if (this.tree.root !== root) {
+				if (this.tree.root !== root || this.ai_opening !== asked) {			// The evaluation was stopped: see ai_run_end().
 					break;
 				}
 
@@ -2737,8 +2823,6 @@ let hub_props = {
 		}).finally(() => {
 			this.lichess_busy = false;
 		});
-
-		this.ai_opening = {root, promise};
 	},
 
 	ai_finish: function(run) {
@@ -2752,6 +2836,8 @@ let hub_props = {
 		}
 
 		let waiting = this.ai_opening && this.ai_opening.root === answers.root ? this.ai_opening.promise : Promise.resolve(null);
+
+		let guard = this.box_guard("the box of the AI analysis, whose prompt is in the clipboard");		// Fork
 
 		if (this.ai_opening && this.ai_opening.root === answers.root) {
 			this.set_special_message("Asking Lichess for the name of the opening...", "blue", Infinity);
@@ -2801,6 +2887,10 @@ let hub_props = {
 				} else {
 					opponent = `the engine ${record.opponent}, at full strength`;
 				}
+				if (record.then) {
+					opponent += `; the player then chose another engine, ${record.then}, which went on with the game at full strength`;
+					opponent_engine += `, then ${record.then}`;
+				}
 			}
 
 			let engine_name = "";
@@ -2824,6 +2914,7 @@ let hub_props = {
 				question: answers.question,
 				opponent: opponent,
 				opponent_engine: opponent_engine,
+				opponent_limited: Boolean(opponent_engine && record.strength),
 				opponent_elo: opponent_elo,
 				played_here: record !== null,
 				engine_name: engine_name,
@@ -2835,7 +2926,12 @@ let hub_props = {
 
 			this.ai_last_prompt = result.text;
 			clipboard_write(result.text);
-			this.show_ai_done_box(result.data, opening, run !== null);
+
+			if (this.play_game_running()) {				// Taken up again meanwhile: the box would end it, for nothing that matters more.
+				this.set_special_message("The prompt of the AI analysis is in the clipboard.", "blue", 10000);
+			} else {
+				guard(() => this.show_ai_done_box(result.data, opening, run !== null));
+			}
 		});
 	},
 
@@ -3242,7 +3338,14 @@ let hub_props = {
 			this.set_behaviour("halt");
 		}
 
+		let in_play_game = this.play_game_running();	// Fork
+
 		this.tree.make_move(s);
+
+		if (in_play_game && this.tree.node.terminal_reason()) {
+			this.tree.promote_to_main_line();			// Fork: the end of the game. See play_game_running().
+		}
+
 		this.position_changed();
 		this.lichess_daily_judge();						// Fork: says whether a move of the puzzle of the day is right.
 		return true;
@@ -3399,7 +3502,10 @@ let hub_props = {
 		}
 	},
 
-	open: function(filename) {
+	open_at_startup: function(filename, root = this.tree.root) {
+
+		// Fork: the file given on the command line, as "Open with" does. What opens closes any box, and a box of the start that is
+		// closed counts as answered: the node limit, the opening book and the shortcuts were never asked. So it waits for them.
 
 		if (filename === __dirname || filename === ".") {		// Can happen when extra args are passed to main process. Silently return.
 			return;
@@ -3407,6 +3513,19 @@ let hub_props = {
 		if (fs.existsSync(filename) === false) {				// Can happen when extra args are passed to main process. Silently return.
 			return;
 		}
+		if (fs.statSync(filename).isDirectory()) {				// The same, when the folder of the application is written in another way.
+			return;
+		}
+
+		if (fullbox.style.display === "block") {
+			setTimeout(() => this.open_at_startup(filename, root), 100);
+		} else if (this.tree.root === root) {					// Not over the game that was opened meanwhile.
+			this.open(filename);
+		}
+	},
+
+	open: function(filename) {
+
 		if (!config.ignore_filesize_limits && FileExceedsGigabyte(filename, 2)) {
 			alert(messages.file_too_big);
 			return;
@@ -3416,12 +3535,14 @@ let hub_props = {
 
 		console.log(`Loading PGN: ${filename}`);
 
+		let guard = this.box_guard(path.basename(filename));				// Fork
+
 		let loader = NewFastPGNLoader(filename, (err, pgndata) => {
 			if (!err) {
 				pgndata.source = path.basename(filename);
-				this.handle_loaded_pgndata(pgndata);
+				guard(() => this.handle_loaded_pgndata(pgndata));
 			} else {
-				console.log(err);
+				alert(`Could not read ${filename}: ${err.message}`);			// Fork
 			}
 		});
 
@@ -3461,6 +3582,10 @@ let hub_props = {
 
 		this.tree.replace_tree(root_node);
 		this.position_changed(true, true);
+
+		if (root_node.null_move) {							// Fork: see LoadPGNRecord().
+			this.set_special_message("A variation has a null move: it stops there", "yellow", 5000);
+		}
 
 		return true;
 	},
@@ -3509,7 +3634,9 @@ let hub_props = {
 
 		let loader = NewPolyglotBookLoader(filename, (err, data) => {
 			if (!err) {
-				if (BookSortedTest(data)) {
+				if (data.length < 16) {										// Fork
+					this.forget_book(messages.empty_book);
+				} else if (BookSortedTest(data)) {
 					this.book = data;
 					config.book_path = bundled ? "" : filename;			// Fork: the bundled book is found again by its type, not by its path
 					config.book_type = bundled ? "bundled" : "polyglot";
@@ -3521,14 +3648,20 @@ let hub_props = {
 						this.save_config();								// Fork: written at once, like the answers of the first start
 					}
 				} else {
-					alert(messages.bad_bin_book);
+					this.forget_book(messages.bad_bin_book);
 				}
 			} else {
-				console.log(err);
+				this.forget_book(`Could not read ${filename}: ${err.message}`);
 			}
 		});
 
 		this.loaders.push(loader);
+	},
+
+	forget_book: function(message) {			// Fork: a book could not be loaded. See also reload_book_at_startup().
+		config.book_path = "";
+		config.book_type = "";
+		alert(message);
 	},
 
 	toggle_bundled_book: function() {			// Fork: Play > Use the bundled book. A checkbox can be unticked, so a click while that
@@ -3573,8 +3706,10 @@ let hub_props = {
 
 		console.log(`Loading PGN book: ${filename}`);
 
-		let loader = NewPGNBookLoader(filename, (err, data) => {
-			if (!err) {
+		let loader = NewPGNBookLoader(filename, (err, data, unread) => {
+			if (!err && data.length === 0) {									// Fork
+				this.forget_book(messages.empty_book);
+			} else if (!err) {
 				this.book = data;
 				config.book_path = filename;
 				config.book_type = "pgn";
@@ -3582,8 +3717,11 @@ let hub_props = {
 				this.explorer_objects_cache = null;
 				this.send_ack_book();
 				this.set_special_message(`Finished loading book (moves: ${data.length})`, "green");
+				if (unread) {													// Fork
+					this.set_special_message(`Finished loading book (moves: ${data.length}, games that could not be read: ${unread})`, "yellow", 6000);
+				}
 			} else {
-				console.log(err);
+				this.forget_book(`Could not read ${filename}: ${err.message}`);
 			}
 		});
 
@@ -3621,11 +3759,19 @@ let hub_props = {
 			return;
 		}
 
+		let {book_path, book_type} = config;
+
 		if (config.book_type === "polyglot") {
 			this.load_polyglot_book(config.book_path);
 		} else if (config.book_type === "pgn") {
 			this.load_pgn_book(config.book_path);
 		}
+
+		// Fork: the book is only forgotten if it cannot be loaded (see forget_book()). A big one takes its time: closing
+		// Nibbler-NG before the end used to lose it for good.
+
+		config.book_path = book_path;
+		config.book_type = book_type;
 	},
 
 	send_ack_book: function() {
@@ -3654,6 +3800,10 @@ let hub_props = {
 			LoadFEN(s);			// Used as a test. Throws on any error.
 			this.load_fen(s);
 		} catch (err) {
+			if (/^[1-8bknpqr]+(?:\/[1-8bknpqr]+){3,}(?:\s|$)/i.test(s)) {		// Fork: a FEN, which no PGN looks like: say what is wrong in it.
+				alert(err);
+				return;
+			}
 			this.load_pgn_from_string(s);
 		}
 	},
@@ -3762,7 +3912,7 @@ let hub_props = {
 		let pause = this.lichess_pause();			// Fork: a command may send several requests, and an explorer get a 429 between two.
 
 		if (pause) {
-			return Promise.reject(new Error(pause));
+			return Promise.reject(Object.assign(new Error(pause), {status: 429}));
 		}
 
 		// The API token is sent only by the requests that need it, so that a token which Lichess rejects can't break the others.
@@ -3775,10 +3925,13 @@ let hub_props = {
 			headers["Authorization"] = `Bearer ${config.lichess_token}`;
 		}
 
+		let status = 0;								// Fork: the HTTP status, or 0 as long as no answer has come. An error gets it, below.
+
 		return fetch(url, Object.assign({headers}, options)).catch(err => {
 			console.log(err);
 			throw new Error("Could not reach Lichess.");
 		}).then(response => {
+			status = response.status;
 			if (response.status === 401 && send_token) {
 				throw new Error("Lichess rejected the API token.");
 			}
@@ -3793,9 +3946,7 @@ let hub_props = {
 				});
 			}
 			if (response.status === 404) {
-				let err = new Error("Lichess says: not found.");
-				err.status = response.status;								// Fork: see 79_lichess_import.js.
-				throw err;
+				throw new Error("Lichess says: not found.");
 			}
 			if (response.status === 400 && options.body) {					// Fork: {"error": "why"} or {"error": {"pgn": ["why"]}}.
 				return response.text().catch(() => "").then(body => {
@@ -3814,11 +3965,15 @@ let hub_props = {
 				throw new Error("Lichess says: too many requests. Please wait a minute.");
 			}
 			if (!response.ok) {												// ok means status in range 200-299
-				let err = new Error(`Lichess replied with HTTP status ${response.status}.`);
-				err.status = response.status;								// Fork: see 79_lichess_study.js.
-				throw err;
+				throw new Error(`Lichess replied with HTTP status ${response.status}.`);
 			}
-			return response.text();
+			return response.text().catch(err => {							// Fork: the connection was lost in the middle of the answer.
+				console.log(err);
+				throw new Error("Could not reach Lichess.");
+			});
+		}).catch(err => {
+			err.status = status;											// Fork: see 79_lichess_import.js and 79_lichess_study.js.
+			throw err;
 		});
 	},
 
@@ -3850,11 +4005,13 @@ let hub_props = {
 
 	lichess_start: function(message) {				// Call when a Lichess command starts...
 		this.lichess_busy = true;
+		this.lichess_waiting = message;
 		this.set_special_message(message, "blue", Infinity);		// Shown until lichess_end() clears it.
 	},
 
 	lichess_end: function() {						// ...and when it ends, whether it succeeded or not.
 		this.lichess_busy = false;
+		this.lichess_waiting = "";
 		this.set_special_message("");				// An empty message is never shown, so this clears the one above.
 	},
 
@@ -3865,6 +4022,8 @@ let hub_props = {
 			alert(refusal);
 			return;
 		}
+
+		let guard = this.box_guard("the Lichess game");
 
 		this.lichess_start("Loading game from Lichess...");
 
@@ -3879,7 +4038,7 @@ let hub_props = {
 				throw new Error("This game is still being played. Nibbler-NG does not load Lichess games in progress.");
 			}
 			this.lichess_end();
-			this.load_pgn_from_string(game.pgn, "Lichess", true);
+			guard(() => this.load_pgn_from_string(game.pgn, "Lichess", true));
 		}).catch(err => {
 			this.lichess_end();
 			alert(err.message);
@@ -3932,11 +4091,15 @@ let hub_props = {
 	},
 
 	show_lichess_import_box: function() {			// Fork: called by the menu, Lichess > Import this game to Lichess...
-		lichess_import.open();
+		if (!lichess_import.showing()) {			// Else what is typed in the box would be lost.
+			lichess_import.open();
+		}
 	},
 
 	show_lichess_study_box: function() {			// Fork: called by the menu, Lichess > Send this game to a private study...
-		lichess_study.open();
+		if (!lichess_study.showing()) {				// The same.
+			lichess_study.open();
+		}
 	},
 
 	load_lichess_daily_puzzle: function() {			// Fork: for the menu item. The puzzle of the day, after the moves of its game.
@@ -3946,6 +4109,8 @@ let hub_props = {
 			alert(refusal);
 			return;
 		}
+
+		let guard = this.box_guard("the puzzle of the day");
 
 		this.lichess_start("Loading the puzzle of the day from Lichess...");
 
@@ -3964,6 +4129,10 @@ let hub_props = {
 			}
 
 			this.lichess_end();
+
+			return new Promise(resolve => guard(() => resolve([o, made])));
+
+		}).then(([o, made]) => {
 
 			// Loaded at once, not by load_pgn_from_string(), whose loader answers too late to move the cursor. As there, a PGN
 			// that is still loading is stopped, so that it can't replace this game.
@@ -4036,10 +4205,17 @@ let hub_props = {
 			return solution.node;
 		}
 
+		let searched = `${this.tree.root.id} ${next_node_id}`;		// Asked at every draw: once a tree is found without the puzzle, only a
+		if (solution.absent === searched) {							// new node can change that.
+			return undefined;
+		}
+
 		let is_puzzle = n => typeof n !== "string" && n.board.fen(false, true) === solution.key;
 		let main = this.tree.root.future_node_history().filter(is_puzzle);
+		let node = main.length > 0 ? main[main.length - 1] : get_ordered_nodes(this.tree.root).find(is_puzzle);
 
-		return main.length > 0 ? main[main.length - 1] : get_ordered_nodes(this.tree.root).find(is_puzzle);
+		solution.absent = node ? null : searched;
+		return node;
 	},
 
 	lichess_daily_solving: function() {			// Fork: true while the puzzle of the day is open, neither solved nor given up.
@@ -4383,6 +4559,8 @@ let hub_props = {
 			return;
 		}
 
+		let guard = this.box_guard(`your Lichess ${type === "studies" || type === "puzzles" ? type : "games"}`);
+
 		this.lichess_start(`Loading ${type === "studies" || type === "puzzles" ? type : "games"} from Lichess...`);
 
 		let username = "";
@@ -4448,7 +4626,8 @@ let hub_props = {
 				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant"))).slice(0, n)
 					.map(pgn => `[LichessImportOf "${username}"]\n${pgn}`);			// Fork: Lichess does not say their IDs (see 79_lichess_import.js).
 			} else if (type === "studies") {											// In the order of Lichess.
-				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant")));
+				pgns = SplitPGNGames(text).filter(pgn => !LichessUnplayableVariant(PGNTagValue(pgn, "Variant")))
+					.map(pgn => PGNTagValue(pgn, "ChapterURL") ? pgn : `[LichessBroadcastOf "${username}"]\n${pgn}`);	// Fork: a chapter has its address, a game of a broadcast none.
 			} else if (type === "puzzles") {											// Most recently played first.
 				pgns = this.lichess_parse(text, true, o => o.puzzle !== null && typeof o.puzzle === "object")
 					.map(o => this.lichess_puzzle_pgn(o)).filter(pgn => pgn !== null);
@@ -4463,13 +4642,13 @@ let hub_props = {
 			}
 
 			this.lichess_end();
-			this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`, true,
-				type === "studies" || type === "puzzles");
+			guard(() => this.load_pgn_from_string(pgns.map(s => s.trim()).join("\n\n\n"), `Lichess: ${username} (${this.lichess_type_label(type)})`, true,
+				type === "studies" || type === "puzzles"));
 
 		}).catch(err => {
 			this.lichess_end();
 			if (err.missing_scope) {
-				this.show_lichess_token_box(type);
+				guard(() => this.show_lichess_token_box(type));
 			} else {
 				alert(err.message);
 			}
@@ -4505,6 +4684,7 @@ let hub_props = {
 
 	send_ack_lichess_token: function() {			// Fork: greys or enables the two entries of the menu Lichess that remove the token.
 		ipcRenderer.send("ack_lichess_token", typeof config.lichess_token === "string" && config.lichess_token.trim() !== "");
+		lichess_import.token_changed();				// Its box may be open, and promise an account.
 	},
 
 	forget_lichess_token: function() {				// Fork: Lichess > Delete the token from this computer.
@@ -5019,7 +5199,7 @@ let hub_props = {
 						}
 						this.show_fast_engine_chooser();
 					} else {
-						this.show_fast_engine_chooser("The active engine cannot be removed: load another one first.");		// Fork
+						this.show_fast_engine_chooser(true);				// Fork
 					}
 				} else {									// Any other click
 					this.hide_fullbox();					// Fork: first, so that the node limit box of a new engine stays open
@@ -5469,7 +5649,13 @@ let hub_props = {
 	change_background: function(file, config_save = true) {
 		if (file && fs.existsSync(file)) {
 			let img = new Image();
-			img.src = file;			// Automagically gets converted to "file:///C:/foo/bar/whatever.png"
+			img.addEventListener("error", () => {				// Fork: the board had no squares any more, and that stayed.
+				if (config.override_board === file) {
+					this.change_background(null);
+					alert(`${messages.bad_background} ${file}`);
+				}
+			});
+			img.src = pathToFileURL(file).href;					// Fork: "file:///C:/foo/bar/whatever.png", with %23 for a # in the path
 			boardsquares.style["background-image"] = `url("${img.src}")`;
 		} else {
 			boardsquares.style["background-image"] = background(config.light_square, config.dark_square, config.square_size);
@@ -5489,7 +5675,7 @@ let hub_props = {
 		}
 		if (board.file) {
 			let img = new Image();
-			img.src = board.file;
+			img.src = pathToFileURL(board.file).href;			// Fork: as in change_background()
 			boardsquares.style["background-image"] = `url("${img.src}")`;
 		} else {
 			boardsquares.style["background-image"] = background(board.light, board.dark, config.square_size);
@@ -5869,6 +6055,10 @@ let hub_props = {
 		return [raw, null];
 	},
 
+	bad_lichess_token: function(value) {			// Fork: why this cannot be a token of Lichess, or null. fetch() refuses to send such a one.
+		return /^\w*$/.test(value) ? null : "This is not a token of Lichess: it has a space, a line break or a character that none has. Copy it again.";
+	},
+
 	apply_fullbox_config_item_edit: function() {
 
 		if (typeof this.fullbox_config_item !== "string") {
@@ -5881,6 +6071,10 @@ let hub_props = {
 		}
 
 		let [value, err] = this.parse_fullbox_config_item_value(this.fullbox_config_item, textarea.value);
+
+		if (this.fullbox_config_item === "lichess_token" && !err) {			// Fork
+			err = this.bad_lichess_token(value);
+		}
 
 		if (err) {
 			let errdiv = document.getElementById("config_item_error");
@@ -5939,7 +6133,7 @@ let hub_props = {
 		lines.push(`<div class="infoline">Editing: <span class="green">config.${SafeStringHTML(item_name)}</span></div>`);
 		lines.push(`<div class="infoline">Current: <span class="green">${current_text}</span></div>`);
 		if (web_link) {
-			lines.push(`<div>${SafeStringHTML(web_text)}:</div>`);
+			lines.push(`<div class="wrapped">${SafeStringHTML(web_text)}:</div>`);
 			lines.push(`<div class="infoline"><span id="config_item_web_link" class="blue">${SafeStringHTML(web_link)}</span></div>`);
 		}
 		lines.push(`<textarea id="config_item_input" placeholder="Set the value here, then click 'Save'" rows="6"></textarea>`);
@@ -5957,7 +6151,7 @@ let hub_props = {
 		}
 	},
 
-	show_fast_engine_chooser: function(note) {				// Fork: the note, if any, is shown above the engines.
+	show_fast_engine_chooser: function(refused = false) {		// Fork: refused, right after a try to remove the active engine.
 
 		this.engine_choices = [];
 
@@ -5966,6 +6160,10 @@ let hub_props = {
 		for (let filepath of this.known_engine_filepaths()) {		// Fork: not only the engines of engines.json
 
 			let ac = (this.engine.filepath === filepath) ? ` <span class="blue">(active)</span>` : "";
+
+			if (ac && refused) {			// Fork: said there, so that no line moves. A second right-click would remove the engine that has come under the mouse.
+				ac = ` <span class="yellow">(active: load another one before removing it)</span>`;
+			}
 
 			let dirname = SafeStringHTML(path.dirname(filepath));
 			let basename = SafeStringHTML(path.basename(filepath));
@@ -5982,14 +6180,10 @@ let hub_props = {
 		if (divs.length === 0) {
 			divs.push(`<div class="infoline" id="known_engines">No engines known yet.</div>`);
 		} else {
-			divs.unshift(`<div class="infoline green" id="known_engines">Click to load.<br>Right-click to remove from ${engineconfig_io.filename}.</div>`);
+			divs.unshift(`<div class="infoline green" id="known_engines">Click to load.<br>Right-click to remove from this list.</div>`);
 		}
 
 		// Fork...
-
-		if (note) {
-			divs.splice(1, 0, `<div class="infoline yellow">${note}</div>`);
-		}
 
 		let removed = this.removed_engines();
 
@@ -6003,6 +6197,7 @@ let hub_props = {
 
 		fullbox_content.innerHTML = divs.join("");
 		this.show_fullbox();
+		this.check_engine_files();
 	},
 
 	maybe_redraw_engine_chooser: function() {
@@ -6010,7 +6205,17 @@ let hub_props = {
 		// Fork: as long as the box above is open, about once a second, an engine whose file is gone leaves its list, and an
 		// engine whose file is there again, or was just installed, joins it.
 
-		if (this.tick % 5 !== 0 || fullbox.style.display !== "block" || document.getElementById("known_engines") === null) {
+		if (this.tick % 5 === 0 && document.getElementById("known_engines") !== null) {
+			this.redraw_engine_chooser();
+			if (fullbox.style.display === "block") {
+				this.check_engine_files();
+			}
+		}
+	},
+
+	redraw_engine_chooser: function() {							// Only if the box shows, and if what it lists has changed.
+
+		if (fullbox.style.display !== "block" || document.getElementById("known_engines") === null) {
 			return;
 		}
 
@@ -6076,7 +6281,7 @@ let hub_props = {
 				   `The engines are now in Engine > Choose known engine...<br>` +
 				   `and in the box of Play > Play against an engine...${this.extra_engines_earlier_html()}`;
 		case "failed":
-			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span><br>Nothing was changed.`;
+			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span>${o.lost ? "" : "<br>Nothing was changed."}`;
 		case "engine_running":
 			return `<span class="red">The engine running now is one of the extra engines installed.<br>` +
 				   `Choose another one first (Engine > Choose known engine...).</span>`;
@@ -6185,7 +6390,7 @@ let hub_props = {
 	extra_engines_event: function(msg) {
 
 		// From the main process: {stage: "download", done, total}, {stage: "check"}, {stage: "unpack", files},
-		// {stage: "done", files} or {stage: "failed", message}.
+		// {stage: "done", files} or {stage: "failed", message, lost} (see replace() in work_folder.js for lost).
 
 		let o = this.extra_engines;
 
@@ -6263,7 +6468,7 @@ let hub_props = {
 			return `<span class="green">Done: ${o.files} files unpacked.</span><br>` +
 				   `Choose a level in Play > Mate puzzles, then New puzzle.`;
 		case "failed":
-			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span><br>Nothing was changed.`;
+			return `<span class="red">${SafeStringHTML(o.message).replace(/\. /g, ".<br>")}</span>${o.lost ? "" : "<br>Nothing was changed."}`;
 		default:
 			if (!o.state.installed) {
 				return "They are not installed yet.";
@@ -6344,7 +6549,7 @@ let hub_props = {
 	mate_puzzles_event: function(msg) {
 
 		// From the main process: {stage: "download", done, total}, {stage: "check"}, {stage: "unpack", files},
-		// {stage: "done", files} or {stage: "failed", message}.
+		// {stage: "done", files} or {stage: "failed", message, lost} (see replace() in work_folder.js for lost).
 
 		let o = this.mate_puzzles;
 
@@ -6436,7 +6641,7 @@ let hub_props = {
 
 	show_bundled_book_box: function() {
 
-		// Fork: the last box of the first start, after the node limit boxes, if any (see show_next_node_limit_chooser() and
+		// Fork: a box of the first start, after the node limit boxes, if any (see show_next_node_limit_chooser() and
 		// 99_start.js): whether to use the opening book that comes with Nibbler-NG. Yes loads it and checks Play > Reload book
 		// at startup. No, or closing the box (Escape), leaves Nibbler-NG without a book. Play > Use the bundled book loads it
 		// at any time. Short lines: the box does not wrap text (white-space: pre) and hides what overflows.
@@ -6448,8 +6653,9 @@ let hub_props = {
 		divs.push(`<div class="infoline green">Opening book</div>`);
 
 		divs.push(`<div class="infoline">Nibbler-NG comes with the opening book of GNU Chess, in the public domain.<br>` +
-				  `When the engine plays (Play > Play this colour, Play > Start self-play), it plays the moves<br>` +
-				  `of the book first, up to Play > Book depth limit. Display > Book frequency arrows shows them.</div>`);
+				  `When the engine plays (Play > Play against an engine..., Play this colour or Start<br>` +
+				  `self-play), it plays the moves of the book first, up to Play > Book depth limit.<br>` +
+				  `Display > Book frequency arrows shows them.</div>`);
 
 		divs.push(`<div class="infoline">Use it? It will then be loaded at each start (Play > Reload book at startup).<br>` +
 				  `You can change this at any time in the Play menu.</div>`);
@@ -6581,6 +6787,8 @@ let hub_props = {
 		this.set_behaviour("halt");
 		this.hide_promotiontable();
 		this.play_box_return = false;			// Fork: set again by play_box_switch_engine(), for the box it has just opened
+		fenbox.blur();							// Fork: behind the box, what is typed there would not show, and Enter would load it
+		fenbox.tabIndex = -1;					// Fork: nor does the Tab key go there
 		fullbox.style.display = "block";
 	},
 
@@ -6592,7 +6800,50 @@ let hub_props = {
 		this.shortcuts_question = null;			// Fork: and the box of the shortcuts, which then shows at the next start
 		this.lichess_games_type = null;
 		this.play_box_return = false;			// Fork: the box of Play > Play against an engine... does not come back
+		fenbox.tabIndex = 0;
 		fullbox.style.display = "none";
+	},
+
+	box_guard: function(what) {
+
+		// Fork: for a game, or a list, that Lichess or a file takes some time to give. Called when it is asked for, returns the
+		// function that opens it once it is there, given the function that does so. What opens closes any box. But if the user
+		// has opened since then one where something is set up or typed (see box_open() in 99_start.js), that would be lost: it
+		// waits until this box is closed, and if the game has been replaced by then, it does not open at all, since it would
+		// replace the new one. If the box was there when it was asked for, it does close it. what names it in the message.
+		// And it would end a game against an engine started since then, so the question is asked, as in play_game_guard().
+
+		let over_box = box_open();
+
+		return (fn) => {
+
+			let open = () => {
+				if (this.play_game_leave_ok()) {
+					fn();
+				} else {
+					this.set_special_message(`Not opened, since the game against the engine goes on: ${what}.`, "yellow", 10000);
+				}
+			};
+
+			if (over_box || !box_open()) {
+				open();
+				return;
+			}
+
+			let root = this.tree.root;
+
+			let wait = () => {
+				if (fullbox.style.display === "block") {		// That box, or the next one.
+					setTimeout(wait, 100);
+				} else if (this.tree.root === root) {
+					open();
+				} else {
+					this.set_special_message(`Not opened, since the game on the board has changed meanwhile: ${what}.`, "yellow", 10000);
+				}
+			};
+
+			wait();
+		};
 	},
 
 	escape: function() {					// Set things into a clean state.

@@ -13,14 +13,38 @@
 // The first functions know nothing of the box: they read the game and return text.
 
 const LICHESS_IMPORT_MAX_PLIES = 600;			// Lichess keeps no more of an imported game (Analysis.MAX_PLIES in lila).
+const LICHESS_IMPORT_UNSURE = "This game may be public already. Send it again, unchanged, to find out: " +
+	"Lichess makes no second page for a game that it has.";
 
-function GameLine(root) {
+function GameNodes(root) {
 
-	// The first position and the moves of the main line, in a string: two games are the same if they have the same one.
+	// The nodes of the game, root first: the main line, up to the position where the user resigned, if it goes on after it.
+	// Moves tried there since are not those of the game (see hub.resign_play_game()).
 
-	let moves = AiAnalysisMainLine(root).slice(1).map(node => node.move);
+	let nodes = AiAnalysisMainLine(root);
+	let i = nodes.indexOf(root.resigned_node);
+
+	return i === -1 ? nodes : nodes.slice(0, i + 1);
+}
+
+function GameLine(root, max_plies = Infinity) {
+
+	// The first position and the moves of the game, in a string: two games are the same if they have the same one.
+
+	let moves = GameNodes(root).slice(1, max_plies + 1).map(node => node.move);
 
 	return [root.board.fen(false, true), ...moves].join(" ");
+}
+
+function GameOver(root) {
+
+	// How the last position of the game ends it, or "": a checkmate, a stalemate, or too few pieces left to give mate. Not a
+	// third repetition nor the 50-move rule, which give a draw only if a player claims it: a game that stops there may have
+	// been won on time, and then its Result tag says so.
+
+	let reason = GameNodes(root).pop().terminal_reason();
+
+	return ["Checkmate", "Stalemate", "Insufficient Material"].includes(reason) ? reason : "";
 }
 
 function GameHasSetup(root) {					// Whether the game starts from another position than the usual one.
@@ -33,12 +57,13 @@ function LichessImportTag(root, name) {			// What the PGN says there, or "". The
 
 function LichessImportChapter(root) {
 
-	// The page of the chapter of a Lichess study that the game comes from, or null. It has a tag of its own in what Lichess
-	// exports now, and was in the Site before.
+	// The page of the chapter of a Lichess study, or of the game of a broadcast, that the game comes from, or null. It has a
+	// tag of its own in what Lichess exports now, one for each. That of a chapter was in the Site before, and that of the game
+	// of a broadcast is there as well.
 
-	for (let name of ["ChapterURL", "Site"]) {
+	for (let name of ["ChapterURL", "GameURL", "Site"]) {
 		let s = LichessImportTag(root, name);
-		if (/^https:\/\/lichess\.org\/study\/\w{8}\/\w{8}$/.test(s)) {
+		if (/^https:\/\/lichess\.org\/(study\/\w{8}\/\w{8}|broadcast\/[\w\/-]+)$/.test(s)) {
 			return s;
 		}
 	}
@@ -49,12 +74,14 @@ function LichessImportChapter(root) {
 function LichessImportPage(root) {
 
 	// What Lichess has already, if it needs no request to be known, as {title, text, url, note}, or null. That is a puzzle,
-	// a chapter of a study, or a game of the list of those that a user has imported, which Lichess gives without their IDs
-	// (see download_lichess_games() for the tag that names the user).
+	// a chapter of a study, a game of a broadcast, or a game of the list of those that a user has imported, which Lichess gives
+	// without their IDs. It gives no address either for the games of the user's own broadcasts, which come with their studies
+	// (see download_lichess_games() for the tags that name the user).
 
 	let site = LichessImportTag(root, "Site");
 	let chapter = LichessImportChapter(root);
 	let username = LichessImportTag(root, "LichessImportOf");
+	let broadcaster = LichessImportTag(root, "LichessBroadcastOf");
 
 	if (/^https:\/\/lichess\.org\/training\/\w+$/.test(site)) {
 		return {
@@ -69,12 +96,21 @@ function LichessImportPage(root) {
 		return null;
 	}
 
-	if (chapter) {
+	if (chapter && chapter.includes("/study/")) {
 		return {
 			title: "This is a chapter of a Lichess study",
 			text: "Its page:",
 			url: chapter,
 			note: "It is not imported: an imported game is public, and this study may be private.\nIf you change its moves, it becomes a new game.",
+		};
+	}
+
+	if (chapter || /^[\w-]+$/.test(broadcaster)) {
+		return {
+			title: "This is a game of a Lichess broadcast",
+			text: chapter ? "Its page:" : "It is in one of the broadcasts of this account:",
+			url: chapter || `https://lichess.org/broadcast/by/${broadcaster}`,
+			note: "It is not imported: an imported game is public, and this broadcast may be private.\nIf you change its moves, it becomes a new game.",
 		};
 	}
 
@@ -108,6 +144,16 @@ function LichessImportID(root) {
 	return id;
 }
 
+function LichessImportResult(root) {
+
+	// The result of the game, as AiAnalysisResult() gives it, unless the Result tag names a winner and the last position does
+	// not end the game by itself (see GameOver()).
+
+	let tag = root.tags.Result;
+
+	return (tag === "1-0" || tag === "0-1") && !GameOver(root) ? tag : AiAnalysisResult(root);
+}
+
 function LichessImportFields(root, record) {
 
 	// What the box shows when it opens, from the tags of the game. record is hub.ai_play_record if the game was played
@@ -127,7 +173,7 @@ function LichessImportFields(root, record) {
 		site: tag("Site"),
 		round: tag("Round"),
 		date: tag("Date"),
-		result: AiAnalysisResult(root),
+		result: LichessImportResult(root),
 	};
 
 	if (record) {
@@ -142,8 +188,11 @@ function LichessImportFields(root, record) {
 			}
 			if (strength && strength.kind === "skill") {
 				fields[side] += `, Skill Level ${strength.value}`;
-			} else if (strength) {
+			} else if (strength && !record.then) {
 				fields[`${side}_elo`] = strength.value.toString();
+			}
+			if (record.then) {
+				fields[side] += `, then ${record.then}`;		// Another engine went on with the game, at full strength.
 			}
 		}
 	}
@@ -174,7 +223,7 @@ function LichessImportTermination(root, b) {
 	// How the game ended, in the words that Lichess knows, or "" if nothing says so: Lichess then only gives the winner.
 	// "Normal" is for a checkmate or a draw on the board and, with a winner, for a resignation.
 
-	if (root.get_end().terminal_reason()) {
+	if (GameOver(root) || (b.result === "1/2-1/2" && GameNodes(root).pop().terminal_reason())) {
 		return "Normal";
 	}
 
@@ -209,6 +258,14 @@ function LichessTagLines(root, tags) {
 	return tags.filter(([name, value]) => value).map(([name, value]) => `[${name} "${SafeStringPGN(value)}"]`).join("\n");
 }
 
+function LichessMaybeDone(err) {
+
+	// Whether Lichess may have done what it was asked, though hub.lichess_fetch() failed with this error: no answer came, or it
+	// was that of a server in trouble, or it cannot be read. A 4xx is a refusal: nothing was done.
+
+	return !(err.status >= 400 && err.status < 500);
+}
+
 function LichessUsername() {					// A promise for the name of the account that the API token belongs to.
 	return hub.lichess_fetch("https://lichess.org/api/account", "application/json", true).then(text => {
 		return hub.lichess_parse(text, false, o => typeof o.username === "string")[0].username;
@@ -217,8 +274,8 @@ function LichessUsername() {					// A promise for the name of the account that t
 
 function LichessImportPGN(root, b) {
 
-	// The PGN that is sent, from the fields of the box: the seven usual tags, those that Lichess reads as well, and the main
-	// line alone, on one line, as Lichess writes it. The same game always gives the same text, which Lichess recognises: it
+	// The PGN that is sent, from the fields of the box: the seven usual tags, those that Lichess reads as well, and the moves of
+	// the game alone, on one line, as Lichess writes it. The same game always gives the same text, which Lichess recognises: it
 	// then answers with the game it has, instead of making another one.
 
 	let tags = [
@@ -228,7 +285,7 @@ function LichessImportPGN(root, b) {
 	];
 
 	let tokens = [];
-	let nodes = AiAnalysisMainLine(root);
+	let nodes = GameNodes(root);
 
 	for (let i = 0; i < nodes.length - 1; i++) {
 		let board = nodes[i].board;
@@ -284,14 +341,14 @@ const lichess_import = {
 
 		let b = {};
 		let url = `https://lichess.org/${id}`;
-		let line = GameLine(root);
+		let line = GameLine(root, LICHESS_IMPORT_MAX_PLIES);			// Lichess has cut a longer game there.
 
 		this.box = b;
 
-		fullbox_content.innerHTML =
+		fullbox_content.innerHTML = `<div class="wrapped">` +
 			`<div class="infoline green">Import this game to Lichess</div>` +
 			`<div class="infoline">Asking Lichess for the moves of ${url}...</div>` +
-			`<div class="infoline"><span id="import_cancel" class="red">Cancel</span></div>`;
+			`<div class="infoline"><span id="import_cancel" class="red">Cancel</span></div></div>`;
 
 		hub.show_fullbox();
 		hub.lichess_start("Asking Lichess for the moves of the game...");
@@ -312,7 +369,7 @@ const lichess_import = {
 				throw new Error("Lichess sent a reply that Nibbler-NG cannot read.");
 			}
 
-			let same = GameLine(original) === line;
+			let same = GameLine(original, LICHESS_IMPORT_MAX_PLIES) === line;
 			DestroyTree(original);
 			return same;
 
@@ -362,6 +419,7 @@ const lichess_import = {
 		let record = hub.ai_play_record && hub.ai_play_record.root === root ? hub.ai_play_record : null;
 		let loaded = typeof root.loaded_line === "string";
 		let changed = loaded && (origin !== null || root.loaded_line !== GameLine(root));
+		let sent = root.lichess_import_sent;											// What left, if no clear answer came back (see send()).
 
 		this.box = Object.assign({
 			root: root,
@@ -371,7 +429,8 @@ const lichess_import = {
 			user_side: record ? (record.colour === "w" ? "white" : "black") : null,
 			account: config.lichess_token ? true : false,
 			username: "",
-		}, changed ? LichessImportNewFields(root) : LichessImportFields(root, record));
+			unsure: false,
+		}, changed ? LichessImportNewFields(root) : LichessImportFields(root, record), sent && sent.line === GameLine(root) ? sent : {});
 
 		if (!config.lichess_token) {
 			this.name_user("");
@@ -427,6 +486,20 @@ const lichess_import = {
 		});
 	},
 
+	token_changed: function() {
+
+		// Called by hub.send_ack_lichess_token(). Without a token, the game would belong to nobody, while the box says that the
+		// user will be able to delete it: the box changes at once, and nothing leaves before another click.
+
+		let b = this.box;
+
+		if (b && b.account && !config.lichess_token) {
+			this.update(b, () => {
+				b.account = false;
+			}, "The API token is gone: this game can only be sent without an account.", "yellow");
+		}
+	},
+
 	username_text: function() {
 		return this.box.username ? `, ${this.box.username}` : "";
 	},
@@ -458,7 +531,7 @@ const lichess_import = {
 
 	draw: function(message = "", colour = "red") {
 
-		// Short lines: the box does not wrap text (white-space: pre) and hides what overflows.
+		// The text wraps, unlike that of the other boxes (see .wrapped in nibbler.css): the warnings must be read whole.
 
 		let b = this.box;
 		let root = b.root;
@@ -478,22 +551,28 @@ const lichess_import = {
 		divs.push(`<div class="infoline">Lichess gives it a page that anyone can open. Everything that is sent is shown below,\n` +
 			`with the moves of the main line: no comment, no variation, no evaluation.</div>`);
 
-		divs.push(`<div class="infoline">White   ${field("white", "import_long")}  Elo ${field("white_elo", "import_short")}</div>`);
-		divs.push(`<div class="infoline">Black   ${field("black", "import_long")}  Elo ${field("black_elo", "import_short")}</div>`);
-		divs.push(`<div class="infoline">Event   ${field("event", "import_long")}  Round ${field("round", "import_short")}</div>`);
+		divs.push(`<div class="infoline">White   ${field("white", "import_long")}  <span class="nobr">Elo ${field("white_elo", "import_short")}</span></div>`);
+		divs.push(`<div class="infoline">Black   ${field("black", "import_long")}  <span class="nobr">Elo ${field("black_elo", "import_short")}</span></div>`);
+		divs.push(`<div class="infoline">Event   ${field("event", "import_long")}  <span class="nobr">Round ${field("round", "import_short")}</span></div>`);
 		divs.push(`<div class="infoline">Site    ${field("site", "import_long")}</div>`);
 		divs.push(`<div class="infoline">Date    ${field("date", "import_long")}</div>`);
 
-		let reason = root.get_end().terminal_reason();
+		let reason = GameOver(root);
+		let termination = LichessImportTermination(root, b);
 
-		if (reason) {
-			divs.push(`<div class="infoline">Result  ${b.result} <span class="gray">(${reason})</span></div>`);
-		} else {
-			let results = [["w", "1-0", "1-0"], ["b", "0-1", "0-1"], ["d", "1/2-1/2", "1/2-1/2"], ["n", "*", "not finished"]];
-			divs.push(`<div class="infoline">Result  ${results.map(([id, s, label]) => choice(`import_result_${id}`, label, b.result === s)).join(" | ")}</div>`);
+		if (termination) {
+			termination = `  <span class="nobr">Termination <span class="gray">${termination}</span></span>`;
 		}
 
-		let plies = root.get_end().depth;
+		if (reason) {
+			divs.push(`<div class="infoline">Result  ${b.result} <span class="gray">(${reason})</span>${termination}</div>`);
+		} else {
+			let results = [["w", "1-0", "1-0"], ["b", "0-1", "0-1"], ["d", "1/2-1/2", "1/2-1/2"], ["n", "*", "not finished"]];
+			divs.push(`<div class="infoline">Result  ${results.map(([id, s, label]) => choice(`import_result_${id}`, label, b.result === s)).join(" | ")}${termination}</div>`);
+		}
+
+		let end = GameNodes(root).pop();
+		let plies = end.depth;
 		let moves = Math.ceil((plies + (root.board.active === "b" ? 1 : 0)) / 2);
 		let notes = [];
 
@@ -502,6 +581,9 @@ const lichess_import = {
 		}
 		if (!hub.tree.node.is_main_line()) {
 			notes.push("the variation on the board is not sent");
+		}
+		if (end.children.length > 0) {
+			notes.push("those played since you resigned are not sent");
 		}
 
 		divs.push(`<div class="infoline">Moves   ${moves}${notes.length > 0 ? ` <span class="gray">(${notes.join(", ")})</span>` : ""}</div>`);
@@ -515,14 +597,19 @@ const lichess_import = {
 				`${choice("import_account_n", "without an account", !b.account)}</div>`);
 		}
 
-		divs.push(`<div class="infoline"><span class="yellow">The game will be public. ${b.account ? "You alone will be able to delete it, on its page." :
-			"Without an account, nobody will ever be able to delete it, not even you."}</span>\n` +
+		divs.push(`<div class="infoline"><span class="yellow">The game will be public${b.account ?
+			", and its page will name your account. You alone will be able to delete it, there." :
+			". Without an account, nobody will ever be able to delete it, not even you."}</span>\n` +
 			`<span class="gray">To keep it private, use Lichess > Send this game to a private study... instead.</span></div>`);
+
+		if (b.unsure) {
+			divs.push(`<div class="infoline yellow">${LICHESS_IMPORT_UNSURE}</div>`);
+		}
 
 		divs.push(`<div class="infoline"><span id="import_send" class="blue">Make this game public on Lichess</span> | <span id="import_cancel" class="red">Cancel</span></div>`);
 		divs.push(`<div id="import_message" class="infoline">${this.message_html(message, colour)}</div>`);
 
-		fullbox_content.innerHTML = divs.join("");
+		fullbox_content.innerHTML = `<div class="wrapped">${divs.join("")}</div>`;
 		hub.show_fullbox();
 	},
 
@@ -530,12 +617,12 @@ const lichess_import = {
 
 		this.box = page;
 
-		fullbox_content.innerHTML =
+		fullbox_content.innerHTML = `<div class="wrapped">` +
 			`<div class="infoline green">${page.title}</div>` +
 			`<div class="infoline">${page.text} <span id="import_page" class="blue">${SafeStringHTML(page.url)}</span></div>` +
 			`<div class="infoline gray">${page.note}</div>` +
 			`<div class="infoline"><span id="import_page_2" class="blue">Open the page</span> | <span id="import_copy" class="blue">Copy its address</span> | ` +
-			`<span id="import_cancel" class="red">Close</span></div>`;
+			`<span id="import_cancel" class="red">Close</span></div></div>`;
 
 		hub.show_fullbox();
 	},
@@ -604,10 +691,21 @@ const lichess_import = {
 			return;
 		}
 
+		if (b.account && !config.lichess_token) {			// Never without the account that the box promises.
+			this.token_changed();
+			return;
+		}
+
 		this.read();
 
+		let sent = {line: GameLine(b.root), result: b.result, unsure: true};		// Kept if no clear answer comes back.
+
+		if (!b.account) {
+			sent.account = false;
+		}
+
 		for (let key of ["white", "black", "white_elo", "black_elo", "event", "site", "round", "date"]) {
-			b[key] = b[key].trim();
+			sent[key] = b[key] = b[key].trim();
 		}
 
 		if (!/^\d*$/.test(b.white_elo) || !/^\d*$/.test(b.black_elo)) {
@@ -641,8 +739,16 @@ const lichess_import = {
 
 			hub.lichess_end();
 
+			let message = err.message;
+
+			if (LichessMaybeDone(err)) {				// The box says so, and does again if it is closed, then opened on the same game.
+				b.unsure = true;
+				b.root.lichess_import_sent = sent;
+				message += `\n${LICHESS_IMPORT_UNSURE}`;
+			}
+
 			if (!this.update(b, () => {}, err.message)) {
-				alert(err.message);
+				alert(message);
 			}
 		});
 	},

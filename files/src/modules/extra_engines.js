@@ -17,12 +17,11 @@ const fs = require("fs");
 const path = require("path");
 
 const unpack = require("./unpack");
+const work_folder = require("./work_folder");
 
 exports.filename = "extra.json";
 exports.stamp_filename = "installed.json";
 exports.release_url = "https://github.com/deuza/nibbler-ng/releases/download";
-
-const work_suffix = ".download";		// The work folder of an installation is next to the folder of the engines, with this after its name
 
 exports.info = (bundled_dirpath) => {
 
@@ -135,7 +134,7 @@ exports.dirpath = (dirpaths) => {
 
 exports.installed = (dirpath) => {
 
-	// What install() wrote in this folder after its last success, {file, sha256, version, names}, or null.
+	// What install() wrote in this folder after its last success, {file, sha256, version, names, folders}, or null.
 
 	try {
 		let o = JSON.parse(fs.readFileSync(path.join(dirpath, exports.stamp_filename), "utf8"));
@@ -148,24 +147,15 @@ exports.installed = (dirpath) => {
 	return null;
 };
 
-function remove(target) {
-	return fs.promises.rm(target, {recursive: true, force: true, maxRetries: 3, retryDelay: 200});
-}
+function ours(dirpath) {
 
-async function rename(from, to) {
+	// The names of what install() put in this folder: the folders of the archive, as installed.json gives them, or the
+	// four that every archive had when it did not yet (before 4.6.0). The rest was added by the user (see work_folder.js).
 
-	// Windows can refuse for a moment to move a folder whose files were just written (an antivirus reading them).
+	let o = exports.installed(dirpath);
+	let folders = o && Array.isArray(o.folders) ? o.folders : ["arasan", "fairy-stockfish", "gaia", "velvet"];
 
-	for (let n = 0; ; n++) {
-		try {
-			return await fs.promises.rename(from, to);
-		} catch (err) {
-			if (n >= 4 || ["EPERM", "EBUSY", "EACCES"].includes(err.code) === false) {
-				throw err;
-			}
-			await new Promise(resolve => setTimeout(resolve, 300));
-		}
-	}
+	return folders.concat([exports.stamp_filename]);
 }
 
 exports.foreign = (dirpath) => {
@@ -183,12 +173,10 @@ exports.foreign = (dirpath) => {
 exports.remove_leftovers = (dirpaths) => {
 
 	// The work folder of an installation that did not reach its end (Nibbler-NG closed or stopped meanwhile). Called
-	// once, when Nibbler-NG starts: no installation of this Nibbler-NG runs yet.
+	// once, when Nibbler-NG starts: no installation of this Nibbler-NG runs yet, but one of another window can.
 
 	for (let dirpath of dirpaths) {
-		remove(dirpath + work_suffix).catch(err => {
-			console.log(`Extra engines: ${err}`);
-		});
+		work_folder.finish_all(dirpath, ours);
 	}
 };
 
@@ -198,15 +186,12 @@ exports.install = async (o) => {
 	//
 	// Downloads the archive to a work folder next to the folder of the engines, checks it, unpacks it there, then puts
 	// the folder unpacked in place of the folder of the engines, with one rename, so that the engines are either the
-	// old ones or the new ones, never a mix. The work folder is removed whatever happens. progress() is called with
-	// {stage: "download", done, total}, then {stage: "check"}, then {stage: "unpack", files}. Throws on any failure,
-	// and on o.signal being aborted, with a message for the user.
+	// old ones or the new ones, never a mix. What the user has added to that folder stays in it. The work folder is
+	// removed whatever happens (see work_folder.js). progress() is called with {stage: "download", done, total}, then
+	// {stage: "check"}, then {stage: "unpack", files}. Throws on any failure, and on o.signal being aborted, with a
+	// message for the user.
 
 	let dest = o.dirpath;
-	let work = dest + work_suffix;
-	let archive = path.join(work, o.info.file);
-	let unpacked = path.join(work, "engines");
-	let previous = path.join(work, "previous");
 
 	let stop_if_cancelled = () => {
 		if (o.signal && o.signal.aborted) {
@@ -218,12 +203,9 @@ exports.install = async (o) => {
 		throw new Error("The folder above holds files that this menu did not put there. Move it away first.");
 	}
 
-	try {
-		await remove(work);
-		await fs.promises.mkdir(work, {recursive: true});
-	} catch (err) {
-		throw new Error(`Nibbler-NG cannot write to ${path.dirname(dest)} (${err.code || err.message}).`);
-	}
+	let work = await work_folder.make(dest, ours);
+	let archive = path.join(work, o.info.file);
+	let unpacked = path.join(work, "engines");
 
 	try {
 
@@ -299,38 +281,22 @@ exports.install = async (o) => {
 			throw new Error("The archive holds no file.");
 		}
 
+		let folders = await fs.promises.readdir(unpacked);
+
 		await fs.promises.writeFile(path.join(unpacked, exports.stamp_filename),
-			JSON.stringify({file: o.info.file, sha256: o.info.sha256, version: o.version, names: o.names}, null, "\t") + "\n");
+			JSON.stringify({file: o.info.file, sha256: o.info.sha256, version: o.version, names: o.names, folders: folders}, null, "\t") + "\n");
 
 		stop_if_cancelled();
 
 		// Put in place...
 
-		let had_previous = fs.existsSync(dest);
-
-		if (had_previous) {
-			try {
-				await rename(dest, previous);
-			} catch (err) {
-				throw new Error(`The engines installed earlier could not be replaced (${err.code || err.message}). ` +
-								"If one of them is running, choose another engine first.");
-			}
-		}
-
-		try {
-			await rename(unpacked, dest);
-		} catch (err) {
-			if (had_previous) {
-				await rename(previous, dest);
-			}
-			throw new Error(`The engines could not be put in ${dest} (${err.code || err.message}).`);
-		}
+		await work_folder.replace(work, unpacked, dest, ours, "engines", "If one of them is running, choose another engine first.");
 
 		return {files: files, dirpath: dest};
 
 	} finally {
 		try {
-			await remove(work);
+			await work_folder.finish(work, dest, ours);
 		} catch (err) {
 			console.log(`Extra engines: ${work} could not be removed: ${err}`);
 		}

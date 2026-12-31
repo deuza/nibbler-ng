@@ -20,7 +20,7 @@ const folder_name = "Nibbler-NG";
 const link_name = "Nibbler-NG website.url";
 const link_text = "[InternetShortcut]\r\nURL=https://www.nibbler-ng.net/\r\n";
 
-// The tooltip of the shortcuts, the comment of the menu entry that install.sh makes on Linux (files/res/linux).
+// The tooltip of the shortcuts, the comment of the menu entry that install_linux.sh makes on Linux (files/res/linux).
 
 const description = "Nibbler-NG is a real-time analysis GUI for Leela Chess Zero (Lc0).";
 

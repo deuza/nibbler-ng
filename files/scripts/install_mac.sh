@@ -14,13 +14,25 @@ ok() {
 # account (TMPDIR, set by macOS in a Terminal) or else in /tmp: no other account of the Mac can
 # plant a folder of that name beforehand, nor change what the script builds in it.
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/nibbler-ng-install.XXXXXXXX")"
-VERSION="4.5.0"
+VERSION="4.6.0"
 ELECTRON_VERSION="45.8.3"
 
-# Remove the work folder whenever the script ends, as install.sh does: after an error, a refusal
-# or Ctrl-C, and after a success, which removes it below once the application is installed.
-# Whatever the exit code, which Ctrl-C can leave at 0.
-trap 'rm -rf "$WORKDIR"' EXIT
+# Remove the work folder whenever the script ends, as install_linux.sh does: after an error, a
+# refusal or Ctrl-C, and after a success, which removes it below once the application is installed.
+# Whatever the exit code, which Ctrl-C can leave at 0. If the script stops while the new copy
+# takes the place of the old one, the old one comes back.
+INSTALLING="no"
+clean_up() {
+	rm -rf "$WORKDIR"
+	if [[ "$INSTALLING" == yes && ! -e "$DEST_APP" ]]; then
+		if [[ -e "$DEST_APP.old" ]]; then
+			as_installer mv "$DEST_APP.old" "$DEST_APP"
+		else
+			as_installer rmdir "$DEST_DIR" 2>/dev/null || true
+		fi
+	fi
+}
+trap clean_up EXIT
 
 ARCH="$(uname -m)"
 case "$ARCH" in
@@ -62,6 +74,8 @@ case "$INSTALL_FOR" in
 	1)
 		DEST_DIR="$SYSTEM_DIR"
 		OTHER_DIR="$USER_DIR"
+		# All the users must be able to read the application, whatever the umask of this account.
+		umask 022
 		;;
 	2)
 		DEST_DIR="$USER_DIR"
@@ -76,6 +90,7 @@ check_replaced() {
 	if [[ -e "$1" ]]; then
 		if ! is_nibbler_ng "$1"; then
 			msg "$1 exists, but it is not an installation of Nibbler-NG"
+			msg "If this account cannot read it, remove it, then run this script again"
 			exit 1
 		fi
 		printf "%s already exists!\n" "$1"
@@ -83,7 +98,9 @@ check_replaced() {
 	fi
 }
 # The folder itself is reused only when it holds Nibbler-NG: anything else there is left alone.
-if [[ -e "$DEST_DIR" && ! -e "$DEST_DIR/Nibbler-NG.app" ]]; then
+# A Mac that went off while this script put the application in place may only have the old copy.
+if [[ -e "$DEST_DIR" && ! -e "$DEST_DIR/Nibbler-NG.app" ]] &&
+	! is_nibbler_ng "$DEST_DIR/Nibbler-NG.app.old"; then
 	msg "$DEST_DIR exists, but it is not an installation of Nibbler-NG"
 	exit 1
 fi
@@ -205,6 +222,7 @@ EOF
 msg "Nice, here you go!"
 DEST_APP="$DEST_DIR/Nibbler-NG.app"
 msg "Installing Nibbler-NG.app to ${DEST_DIR}..."
+INSTALLING="yes"
 as_installer mkdir -p "$DEST_DIR"
 # The old copy is renamed first, and removed once the new one is in place: should macOS
 # refuse to remove it, Nibbler-NG is installed all the same.
@@ -212,6 +230,7 @@ if [[ -e "$DEST_APP" ]]; then
 	as_installer mv "$DEST_APP" "$DEST_APP.old"
 fi
 as_installer mv -f "$APP" "$WEBLOC" "$DEST_DIR/"
+INSTALLING="no"
 as_installer rm -rf "$DEST_APP.old"
 # Up to 4.5.0, the link opened the repository, under this name: the new one replaces it.
 as_installer rm -f "$DEST_DIR/Nibbler-NG on GitHub.webloc"

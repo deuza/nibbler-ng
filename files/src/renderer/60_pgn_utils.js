@@ -38,6 +38,68 @@ function split_buffer(buf) {
 	return lines;
 }
 
+function readable_buffer(buf) {
+
+	// Fork: the same text in the form that split_buffer() reads. A file in UTF-16, which Windows calls Unicode, says so in its
+	// first two bytes. The line ends of the old Macs are a \r alone.
+
+	if (buf.length > 1 && ((buf[0] === 255 && buf[1] === 254) || (buf[0] === 254 && buf[1] === 255))) {
+		buf = Buffer.from(new util.TextDecoder(buf[0] === 255 ? "utf-16le" : "utf-16be").decode(buf));
+	}
+
+	if (!buf.includes(10) && buf.includes(13)) {
+		buf = Buffer.from(buf.toString("latin1").replace(/\r/g, "\n"), "latin1");
+	}
+
+	return buf;
+}
+
+function decode_line(buf) {
+
+	// Fork: the text of a line of tags. The PGN standard has Latin-1, and many old files are in it, or in its Windows version.
+	// What is not valid UTF-8 is read that way: the accents were lost, and then saved so.
+
+	try {
+		return strict_decoder.decode(buf);
+	} catch (err) {
+		return latin1_decoder.decode(buf);
+	}
+}
+
+function plain_movetext(buf) {
+
+	// Fork: a line of moves without what would split its tokens at the wrong place: the no-break space of a text copied from a
+	// web page, and the "e.p." of a capture en passant. The comments of the line may change too, but only [%eval] is read there.
+
+	if (buf.includes(160)) {
+		buf = Buffer.from(buf.toString("latin1").replace(/\xc2?\xa0/g, " "), "latin1");
+	}
+
+	if (buf.includes("e.p")) {
+		buf = Buffer.from(buf.toString("latin1").replace(/ ?e\.p\b\.?/g, " "), "latin1");
+	}
+
+	return buf;
+}
+
+function standard_result(s) {
+
+	// Fork: which of the four results of the PGN standard this is, however it is written: "1/2", "1:0", "½-½", or with the dash
+	// of a web page. Or null.
+
+	if (typeof s !== "string") {
+		return null;
+	}
+
+	s = s.replace(/[\u2010-\u2015\u2212:]/g, "-").replace(/½/g, "1/2");
+
+	if (s === "1/2") {
+		return "1/2-1/2";
+	}
+
+	return ["1-0", "0-1", "1/2-1/2", "*"].includes(s) ? s : null;
+}
+
 function new_byte_pusher(size) {
 
 	if (!size || size <= 0) {
@@ -131,16 +193,19 @@ function make_pgn_string(node) {
 	}
 
 	// Let's set the Result tag if possible...
+	//
+	// Fork: that of the PGN only. The game keeps its own, or the result of a checkmate would stay after the moves have changed.
 
 	let main_line_end = root.get_end();
 	let terminal_reason = main_line_end.terminal_reason();
+	let result = root.tags.Result;
 
 	if (terminal_reason === "") {
 		// Pass - leave it unchanged since we know nothing
 	} else if (terminal_reason === "Checkmate") {
-		root.tags.Result = main_line_end.board.active === "w" ? "0-1" : "1-0";
-	} else {
-		root.tags.Result = "1/2-1/2";
+		result = main_line_end.board.active === "w" ? "0-1" : "1-0";
+	} else if (!won_before_the_claim(root, terminal_reason)) {
+		result = "1/2-1/2";
 	}
 
 	// Convert tag object to PGN formatted strings...
@@ -148,8 +213,9 @@ function make_pgn_string(node) {
 	let tags = [];
 
 	for (let t of ["Event", "Site", "Date", "Round", "White", "Black", "Result"]) {
-		if (root.tags[t]) {
-			let val = SafeStringPGN(UnsafeStringHTML(root.tags[t]));		// Undo HTML escaping then add PGN escaping.
+		let tag = t === "Result" ? result : root.tags[t];
+		if (tag) {
+			let val = SafeStringPGN(UnsafeStringHTML(tag));		// Undo HTML escaping then add PGN escaping.
 			tags.push(`[${t} "${val}"]`);
 		}
 	}
@@ -162,12 +228,20 @@ function make_pgn_string(node) {
 		tags.push(`[SetUp "1"]`);
 	}
 
-	let movetext = make_movetext(root);
+	let movetext = make_movetext(root, result);
 	let final = tags.join("\n") + "\n\n" + movetext + "\n";
 	return final;
 }
 
-function make_movetext(node) {
+function won_before_the_claim(root, terminal_reason) {
+
+	// Fork: whether the Result tag names a winner although the last position is there for the third time, or after 50 moves
+	// without a capture nor a pawn move. A player has to claim these two draws: if none did, the game may have been won on time.
+
+	return ["Triple Repetition", "50 Move Rule"].includes(terminal_reason) && ["1-0", "0-1"].includes(root.tags.Result);
+}
+
+function make_movetext(node, result) {
 
 	let root = node.get_root();
 	let ordered_nodes = get_ordered_nodes(root);
@@ -194,11 +268,7 @@ function make_movetext(node) {
 		}
 	}
 
-	if (root.tags && root.tags.Result) {
-		tokens.push(root.tags.Result);
-	} else {
-		tokens.push("*");
-	}
+	tokens.push(standard_result(result) || "*");		// Fork: only what a reader of PGN knows. "unknown" would be read as a move.
 
 	// Now it's all about wrapping to 80 chars...
 

@@ -28,6 +28,8 @@ function NewInfoHandler() {
 	// Info about engine cycles. These aren't reset even when the engine resets.
 	ih.engine_cycle = 0;		// Count of "go" commands emitted. Since Engine can change, can't store this in Engine objects
 	ih.engine_subcycle = 0;		// Count of how many times we have seen "multipv 1" - each time it's a new "block" of info
+	ih.last_first_line = null;		// Fork: the first line of the last block, and that of the block before. See drop_weakened_line().
+	ih.previous_first_line = null;
 	ih.ever_updated_a_table = false;
 
 	// Info about the current engine...
@@ -144,6 +146,16 @@ let info_receiver_props = {
 
 			let move_cycle_pre_update = move_info.cycle;
 			let move_depth_pre_update = move_info.depth;
+
+			if (!engine.leelaish && (infovals["multipv"] === "1" || infovals["multipv"] === "")) {			// Fork: see drop_weakened_line().
+				this.previous_first_line = this.last_first_line;
+				this.last_first_line = {
+					info: move_info,
+					before: Object.assign(Object.create(info_prototype), move_info),						// As it was before this line.
+					cycle: this.engine_cycle,
+					depth: parseInt(infovals["depth"], 10),
+				};
+			}
 
 			// ---------------------------------------------------------------------------------------------------------------------
 
@@ -385,5 +397,48 @@ let info_receiver_props = {
 			if (config.log_info_lines && config.log_useless_info) Log("< " + s);
 
 		}
+	},
+
+	drop_weakened_line: function(node, bestmove) {
+
+		// Fork: called when a search made at a limited strength (Play > Play against an engine...) has given its move. Stockfish
+		// then sends its last block again with that move, weaker on purpose, in the first place: with its own score, or with
+		// "score cp 0" if it has none. The table would take it for the evaluation of the position, as would the graph, the PGN
+		// saved and the AI analysis. The best line gets its place back, a score of 0 goes. Nothing changes if the block is a
+		// new one, i.e. deeper than the one before and with its best score first.
+
+		let last = this.last_first_line;
+		let previous = this.previous_first_line;
+
+		if (!last || !previous || last.cycle !== this.engine_cycle || previous.cycle !== this.engine_cycle) {
+			return;
+		}
+
+		let weak = last.info;
+		let best = previous.info;
+
+		if (weak === best || weak.board !== node.board || weak.move !== node.board.c960_castling_converter(bestmove)) {
+			return;
+		}
+
+		let is_better = info => info.cycle === weak.cycle && info.subcycle === weak.subcycle && info.cp > weak.cp;
+
+		if (last.depth > previous.depth && !Object.values(node.table.moveinfo).some(is_better)) {
+			return;
+		}
+
+		if (best.subcycle === weak.subcycle) {
+			weak.multipv = best.multipv;				// They swap places.
+		} else {
+			weak.subcycle = best.subcycle;				// The best line was not sent again: the other one goes with the block before.
+			best.subcycle = this.engine_subcycle;
+		}
+		best.multipv = 1;
+
+		if (weak.cp === 0 && weak.mate === 0) {
+			node.table.moveinfo[weak.move] = last.before;
+		}
+
+		node.table.version++;
 	},
 };

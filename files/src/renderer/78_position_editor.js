@@ -391,6 +391,12 @@ const position_editor = {
 			return true;
 		}
 
+		if (event.button === 2 && piece) {				// In the palette: no piece is chosen any more.
+			this.chosen = "";
+			this.draw();
+			return true;
+		}
+
 		if (event.button !== 0 || this.press) {
 			return true;
 		}
@@ -467,8 +473,8 @@ const position_editor = {
 			return;
 		}
 
-		if (!press.square) {							// A click in the palette: that piece, or none if it was the one.
-			this.chosen = this.chosen === press.piece ? "" : press.piece;
+		if (!press.square) {							// A click in the palette: that piece, even if it was the one already.
+			this.chosen = press.piece;
 			this.from = null;
 			this.draw();
 			return;

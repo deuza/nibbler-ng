@@ -6,6 +6,7 @@ const path = require("path");
 const querystring = require("querystring");
 
 const debork_json = require("./debork_json");
+const merge_settings = require("./merge_settings");
 
 exports.filename = "config.json";
 
@@ -187,6 +188,17 @@ exports.defaults = {
 
 function fix(cfg) {
 
+	// Fork: a size that is not a number, null for instance, stopped the start halfway: the board showed, but nothing answered.
+
+	for (let key of ["width", "height", "board_size", "info_font_size", "pgn_font_size", "fen_font_size", "graph_height"]) {
+		if (typeof cfg[key] === "string") {
+			cfg[key] = parseInt(cfg[key], 10);
+		}
+		if (!Number.isFinite(cfg[key])) {
+			cfg[key] = exports.defaults[key];
+		}
+	}
+
 	// We want to create a few temporary things (not saved to file)...
 
 	cfg.flip = false;
@@ -285,47 +297,9 @@ function fix(cfg) {
 	cfg.show_engine_state = exports.defaults.show_engine_state;
 }
 
-exports.load = () => {
+let settings = merge_settings(false);		// Fork: what the file had, for save().
 
-	let cfg = new Config();
-
-	let err_to_return = null;
-
-	try {
-		if (fs.existsSync(exports.filepath)) {
-			let raw = fs.readFileSync(exports.filepath, "utf8");
-			try {
-				Object.assign(cfg, JSON.parse(raw));
-			} catch (err) {
-				console.log(exports.filename, err.toString(), "...trying to debork...");
-				Object.assign(cfg, JSON.parse(debork_json(raw)));
-			}
-		}
-	} catch (err) {
-		console.log(err.toString());							// alert() might not be available.
-		err_to_return = err.toString();
-	}
-
-	// Copy default values for any missing keys into the config...
-	// We use a copy so that any objects that are assigned are not the default objects.
-
-	let defaults_copy = JSON.parse(JSON.stringify(exports.defaults));
-
-	for (let key of Object.keys(defaults_copy)) {
-		if (cfg.hasOwnProperty(key) === false) {
-			cfg[key] = defaults_copy[key];
-		}
-	}
-
-	fix(cfg);
-	return [err_to_return, cfg];
-};
-
-exports.save = (cfg) => {
-
-	if (cfg instanceof Config === false) {
-		throw "Wrong type of object sent to config_io.save()";
-	}
+function saved_part(cfg) {
 
 	// Make a copy of the defaults. Doing it this way seems to
 	// ensure the final JSON string has the same ordering...
@@ -340,8 +314,67 @@ exports.save = (cfg) => {
 		}
 	}
 
+	return out;
+}
+
+function error_text(err) {
+
+	// Fork: JSON.parse() quotes the place of the error, which may be the Lichess token. People show such messages to get help.
+
+	return err.toString().replace(/\bli[op]_\w+/g, "(token)");
+}
+
+exports.load = () => {
+
+	let cfg = new Config();
+
+	let err_to_return = null;
+
+	try {
+		if (fs.existsSync(exports.filepath)) {
+			let raw = fs.readFileSync(exports.filepath, "utf8");
+			try {
+				Object.assign(cfg, JSON.parse(raw));
+			} catch (err) {
+				console.log(exports.filename, error_text(err), "...trying to debork...");
+				Object.assign(cfg, JSON.parse(debork_json(raw)));
+			}
+		}
+	} catch (err) {
+		console.log(error_text(err));							// alert() might not be available.
+		err_to_return = error_text(err);
+	}
+
+	let in_file = Object.assign({}, cfg);						// Fork
+
+	// Copy default values for any missing keys into the config...
+	// We use a copy so that any objects that are assigned are not the default objects.
+
+	let defaults_copy = JSON.parse(JSON.stringify(exports.defaults));
+
+	for (let key of Object.keys(defaults_copy)) {
+		if (cfg.hasOwnProperty(key) === false) {
+			cfg[key] = defaults_copy[key];
+		}
+	}
+
+	fix(cfg);
+	settings.remember(in_file, saved_part(cfg));				// Fork
+	return [err_to_return, cfg];
+};
+
+exports.save = (cfg) => {
+
+	if (cfg instanceof Config === false) {
+		throw "Wrong type of object sent to config_io.save()";
+	}
+
+	let ours = saved_part(cfg);
+	let out = saved_part(settings.merge(exports.filepath, ours));		// Fork: see merge_settings.js.
+
 	try {
 		fs.writeFileSync(exports.filepath, JSON.stringify(out, null, "\t"));
+		settings.remember(out, ours);
 	} catch (err) {
 		console.log(err.toString());		// alert() might not be available.
 	}

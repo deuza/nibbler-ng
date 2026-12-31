@@ -30,7 +30,8 @@
 // main.js passes its path in the query. Only the engines whose executable exists are listed, in the order of the file.
 // Without the folder (running from the sources, or an older installation), the list is empty and nothing changes.
 //
-// The settings get an entry for such an engine only when it is used for the first time (hub.engine_start()).
+// The settings get an entry for such an engine only when it is used for the first time (hub.engine_start()), or when the box
+// of its node limit shows at the first start (see show_next_node_limit_chooser()).
 
 const fs = require("fs");
 const path = require("path");
