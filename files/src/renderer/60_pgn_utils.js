@@ -237,6 +237,11 @@ function won_before_the_claim(root, terminal_reason) {
 
 	// Fork: whether the Result tag names a winner although the last position is there for the third time, or after 50 moves
 	// without a capture nor a pawn move. A player has to claim these two draws: if none did, the game may have been won on time.
+	// Not if the moves have changed since the game was loaded: the tag is that of another game.
+
+	if (typeof root.loaded_line === "string" && root.loaded_line !== GameLine(root)) {
+		return false;
+	}
 
 	return ["Triple Repetition", "50 Move Rule"].includes(terminal_reason) && ["1-0", "0-1"].includes(root.tags.Result);
 }

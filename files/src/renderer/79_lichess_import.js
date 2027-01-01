@@ -147,11 +147,13 @@ function LichessImportID(root) {
 function LichessImportResult(root) {
 
 	// The result of the game, as AiAnalysisResult() gives it, unless the Result tag names a winner and the last position does
-	// not end the game by itself (see GameOver()).
+	// not end the game by itself (see GameOver()). A draw that a player has to claim counts if the moves have changed since the
+	// game was loaded: the winner is then that of another game.
 
 	let tag = root.tags.Result;
+	let reason = GameNodes(root).pop().terminal_reason();
 
-	return (tag === "1-0" || tag === "0-1") && !GameOver(root) ? tag : AiAnalysisResult(root);
+	return (tag === "1-0" || tag === "0-1") && (!reason || won_before_the_claim(root, reason)) ? tag : AiAnalysisResult(root);
 }
 
 function LichessImportFields(root, record) {
@@ -203,7 +205,10 @@ function LichessImportFields(root, record) {
 function LichessImportNewFields(root) {
 
 	// The same for a game whose moves have changed since it was loaded. It is a new game, of today: its players, its result
-	// and the rest were those of the other one.
+	// and the rest were those of the other one. So a draw that a player has to claim is a draw here, while AiAnalysisResult()
+	// would leave it to the winner that the Result tag names.
+
+	let reason = root.get_end().terminal_reason();
 
 	return {
 		white: "",
@@ -214,7 +219,7 @@ function LichessImportNewFields(root) {
 		site: `${package_json.productName} ${package_json.version}`,
 		round: "",
 		date: DateString(new Date()),
-		result: root.get_end().terminal_reason() ? AiAnalysisResult(root) : "*",
+		result: reason === "Checkmate" ? AiAnalysisResult(root) : reason ? "1/2-1/2" : "*",
 	};
 }
 
