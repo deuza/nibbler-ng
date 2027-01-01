@@ -11,9 +11,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `TECHNICAL.md` links to the two standards that it refers to, which `files/misc` holds: PGN (12 March 1994) and UCI (April 2006). Both are old, and still the last official versions.
 
+- The documentation says more to those who are new to Nibbler-NG. It says what to click when Windows shows a warning. It explains what a node is, what the numbers and the colours of the arrows mean, how to make the board and the text larger, and which side you play in the puzzle of the day. It also says that the included Lc0 does not use the graphics card, which build of Lc0 does, and which settings are only in `config.json`. README: "Installation", "First steps", "What Nibbler-NG can do" and "Puzzle of the day" (in French: "Installation", "Premiers pas", "Ce que Nibbler-NG sait faire" and "Problème du jour"). ENGINES: "At a glance" and "Networks and builds of Lc0" (in French: "En bref" and "Réseaux et versions de Lc0"). TECHNICAL: "Settings files" (in French: "Fichiers de réglages").
+
+- The home pages of the website say more about the installation: what to click when Windows shows a warning, which script to use on Ubuntu, and Homebrew, for a Mac with Apple Silicon only. The page of the menus explains the fn key of a MacBook and the space bar. In French, each page that names menus says how to have them in French.
+
+- On Ubuntu 24.04 or later, the README now asks you to install Nibbler-NG with `install_linux.sh`, which takes care of what Ubuntu requires. How to start an archive extracted by hand, with `--no-sandbox`, is in TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
+
+- The version numbers of this changelog are links: GitHub compares each version with the one before.
+
 ### Removed
 
 - Five files of `files/misc` that nothing in Nibbler-NG read, and that the archives did not hold: `scraps.js` (an old PGN loader) and `state_logic.txt` (a diagram of 2020), both out of date, `chess960.txt` (the table of the 960 starting positions), and two test games, `pathological.pgn` and `escape_and_missing_quotes.pgn`.
+
+### Fixed
+
+- The documentation now says that, when you update Nibbler-NG by hand, the engine of the new version starts from its default settings: set its threads, its hash and its Syzygy path again, and not only its node limit, before you delete the old folder. On Windows, your shortcuts also go on opening the old version: start the new one from its own folder. README: "Updating Nibbler-NG" (in French: "Mettre à jour Nibbler-NG"). ENGINES: "Engines included" (in French: "Moteurs fournis").
+
+- To bring over the settings of Nibbler once Nibbler-NG has started, the documentation no longer asks you to delete the settings folder of Nibbler-NG, which can hold Lc0, the extra engines and the mate puzzles. Its commands now replace the files that are already there. TECHNICAL: "Keeping the settings of Nibbler" (in French: "Reprendre les réglages de Nibbler").
+
+- To run Nibbler-NG from its sources, the documentation now gives `npx electron@45.8.3 .`. The former command failed from an ordinary account when Node.js was installed for the whole system. TECHNICAL: "Running from the sources" (in French: "Lancer depuis les sources").
+
+- The documentation no longer says that the opening book of GNU Chess only comes from the games of the grandmasters on a list: GNU Chess took all the games of its source file. README and TECHNICAL: "Opening book included" (in French: "Bibliothèque d'ouvertures fournie").
+
+- Many details of the documentation are more exact, or easier to follow, after a new check against the code, the engines and the sites that it names. Some examples: the commands that update the engines of Homebrew, which tags are sent with a game to a study, the signs of a PGN that Nibbler-NG does not read, and what the prompt of AI game analysis says when there are no evaluations.
+
+- The screenshots of the puzzle of the day no longer show the list of the legal moves, which Nibbler-NG has hidden since version 4.6.0 while you solve a puzzle.
+
+- On the website, the tables of checksums no longer push their last column off the screen. A page now prints in dark letters on white, with its commands whole: on A4, 19 blocks of commands out of 44 were cut.
 
 ## [4.6.1] - 2026-12-31
 
@@ -457,3 +481,17 @@ First release of this fork, with its own version numbers from now on. It is base
 - "Object has been destroyed" error on quit (also merged upstream).
 - `builder.py` keeps the Unix permissions of the Electron archive, so the Linux binary is executable.
 - Fixes made upstream since 2.5.8: clipboard with recent Electron versions, UCI check options sent as lowercase `true` / `false`, more text from engines and files escaped before display, online position lookups cached without move numbers, graph redrawn only when needed, and several robustness fixes.
+
+[Unreleased]: https://github.com/deuza/nibbler-ng/compare/v4.6.1...HEAD
+[4.6.1]: https://github.com/deuza/nibbler-ng/compare/v4.6.0...v4.6.1
+[4.6.0]: https://github.com/deuza/nibbler-ng/compare/v4.5.0...v4.6.0
+[4.5.0]: https://github.com/deuza/nibbler-ng/compare/v4.4.0...v4.5.0
+[4.4.0]: https://github.com/deuza/nibbler-ng/compare/v4.3.0...v4.4.0
+[4.3.0]: https://github.com/deuza/nibbler-ng/compare/v4.2.0...v4.3.0
+[4.2.0]: https://github.com/deuza/nibbler-ng/compare/v4.1.0...v4.2.0
+[4.1.0]: https://github.com/deuza/nibbler-ng/compare/v4.0.1...v4.1.0
+[4.0.1]: https://github.com/deuza/nibbler-ng/compare/v4.0.0...v4.0.1
+[4.0.0]: https://github.com/deuza/nibbler-ng/compare/v3.2.0...v4.0.0
+[3.2.0]: https://github.com/deuza/nibbler-ng/compare/v3.1.0...v3.2.0
+[3.1.0]: https://github.com/deuza/nibbler-ng/compare/v3.0.0...v3.1.0
+[3.0.0]: https://github.com/deuza/nibbler-ng/tree/v3.0.0

@@ -207,6 +207,24 @@ parts = [
 	},
 ]
 
+# The description of a page, which the search engines show, is the beginning of its text. These pages have their own, because
+# their text does not begin by saying what the page is about.
+
+descriptions = {
+	"first-steps": {
+		"en": "The first launch of Nibbler-NG, step by step: the node limits, the opening book, the language of the menus, then a first game to analyse and to play.",
+		"fr": "Le premier lancement de Nibbler-NG, étape par étape : les limites de nœuds, la bibliothèque d'ouvertures, la langue des menus, puis une première partie.",
+	},
+	"options": {
+		"en": "The options of Nibbler-NG and their default values: the evaluation bar, the coordinates, the evaluations kept in the PGN, the check for a new version.",
+		"fr": "Les options de Nibbler-NG et leurs valeurs par défaut : barre d'évaluation, coordonnées, évaluations conservées dans le PGN, recherche d'une nouvelle version.",
+	},
+	"what-leaves-your-machine": {
+		"en": "Every request that Nibbler-NG sends: when it leaves, where it goes, and what it contains.",
+		"fr": "Toutes les requêtes que Nibbler-NG envoie : quand elles partent, vers quel site, et ce qu'elles contiennent.",
+	},
+}
+
 # The sections that are on no page, since the site has its own contents. The text under the title of README.md opens the
 # manual, and those of the two other documents say what they hold.
 
@@ -275,6 +293,10 @@ facts = {
 		"The Language menu offers 18 languages",
 		"Windows 10 or later, macOS 13 (Ventura) or later, or Linux",
 		"Lc0 and Stockfish on Windows, Stockfish on Linux",
+		"click More info, then Run anyway",
+		"On Ubuntu 24.04 or later, install Nibbler-NG with `install_linux.sh`",
+		"run `sudo apt install curl` first",
+		"On a Mac with Apple Silicon, install [Homebrew]",
 		"the nearest of the nine networks plays",
 		"`brew install stockfish lc0 fairy-stockfish`",
 		"149,694 positions and 180,358 moves",
@@ -288,6 +310,10 @@ facts = {
 		"Le menu Langue (Language en anglais) propose 18 langues",
 		"Windows 10 ou plus récent, macOS 13 (Ventura) ou plus récent, ou Linux",
 		"Lc0 et Stockfish sous Windows, Stockfish sous Linux",
+		"cliquez sur Informations complémentaires, puis sur Exécuter quand même",
+		"Sous Ubuntu 24.04 ou plus récent, installez Nibbler-NG avec `install_linux.sh`",
+		"lancez d'abord `sudo apt install curl`",
+		"Sur un Mac à puce Apple Silicon, installez [Homebrew]",
 		"c'est le plus proche des neuf réseaux qui joue",
 		"`brew install stockfish lc0 fairy-stockfish`",
 		"149 694 positions et 180 358 coups",
@@ -315,7 +341,7 @@ words = {
 		"full_size": "Open this picture at full size",
 		"origin": "This page is taken from {}, in the Nibbler-NG repository.",
 		"origin_menus": "This page is generated from the source code of Nibbler-NG.",
-		"menus_intro": "All the menus of Nibbler-NG, entry by entry. Ctrl/Cmd stands for the Ctrl key on Windows and Linux, and for the Cmd key on macOS.",
+		"menus_intro": "All the menus of Nibbler-NG, entry by entry. Ctrl/Cmd stands for the Ctrl key on Windows and Linux, and for the Cmd key on macOS. On a MacBook, hold fn for F1 to F12, and press fn with the Left or Right arrow for Home or End. macOS keeps fn with F11 for itself, to show the desktop: use Play > Start self-play instead. The space bar, which is in no menu, starts and stops the analysis.",
 		"shortcuts": "Keyboard shortcuts",
 		"shortcut": "Shortcut",
 		"entry": "Menu entry",
@@ -345,9 +371,10 @@ words = {
 		"next": "Suivant",
 		"link_here": "Lien vers cette section",
 		"full_size": "Ouvrir cette image en taille réelle",
-		"origin": "Cette page est tirée de {}, dans le dépôt de Nibbler-NG.",
+		"origin": "Cette page est tirée du fichier {}, dans le dépôt de Nibbler-NG.",
 		"origin_menus": "Cette page est générée à partir des sources de Nibbler-NG.",
-		"menus_intro": "Tous les menus de Nibbler-NG, entrée par entrée. Ctrl/Cmd désigne la touche Ctrl sous Windows et Linux, et la touche Cmd sous macOS.",
+		"menus_note": "Les noms de menus sont ceux des menus en français (Language > Français, puis relancez Nibbler-NG).",
+		"menus_intro": "Tous les menus de Nibbler-NG, entrée par entrée. Ctrl/Cmd désigne la touche Ctrl sous Windows et Linux, et la touche Cmd sous macOS. Sur un MacBook, maintenez la touche fn enfoncée pour F1 à F12, et appuyez sur fn avec la flèche gauche ou droite pour Home ou End. macOS garde fn avec F11 pour afficher le bureau : passez par Jouer > Démarrer auto-jeu. La barre d'espace, qui n'est dans aucun menu, lance et arrête l'analyse.",
 		"shortcuts": "Raccourcis clavier",
 		"shortcut": "Raccourci",
 		"entry": "Entrée de menu",
