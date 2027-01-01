@@ -294,7 +294,7 @@ let hub_props = {
 	},
 
 	toggle_go: function() {
-		if (["analysis_free", "self_play", "auto_analysis", "back_analysis"].includes(config.behaviour)) {
+		if (["analysis_free", "analysis_locked", "self_play", "auto_analysis", "back_analysis"].includes(config.behaviour)) {
 			this.set_behaviour("halt");
 		} else if (config.behaviour === "halt") {
 			this.set_behaviour("analysis_free");

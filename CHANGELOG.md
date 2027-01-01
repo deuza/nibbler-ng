@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A PGN file that starts with comments, such as a line that begins with `%` or `;`, now opens on its first game. Until now, Nibbler-NG took these lines for a game: a file with a single game opened a list of two, and the first one was empty. TECHNICAL: "PGN reading fixes", point "Comments up to the end of the line" (in French: "Corrections de la lecture PGN", point "Les commentaires jusqu'à la fin de la ligne").
 
+- The space bar now also stops an analysis started with Analysis > Go and lock engine. Until now, it did nothing.
+
 - The documentation now says that, when you update Nibbler-NG by hand, the engine of the new version starts from its default settings: set its threads, its hash and its Syzygy path again, and not only its node limit, before you delete the old folder. On Windows, your shortcuts also go on opening the old version: start the new one from its own folder. README: "Updating Nibbler-NG" (in French: "Mettre à jour Nibbler-NG"). ENGINES: "Engines included" (in French: "Moteurs fournis").
 
 - To bring over the settings of Nibbler once Nibbler-NG has started, the documentation no longer asks you to delete the settings folder of Nibbler-NG, which can hold Lc0, the extra engines and the mate puzzles. Its commands now replace the files that are already there. TECHNICAL: "Keeping the settings of Nibbler" (in French: "Reprendre les réglages de Nibbler").
