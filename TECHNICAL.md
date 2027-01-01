@@ -159,7 +159,7 @@ Nibbler-NG is an Electron application: it runs entirely on the Chromium browser 
 | Node.js | 12.14.1 | 24.24.0 |
 | Support | [ended on 3 March 2021](https://releases.electronjs.org/release/v9.4.4) | Electron 45 line [supported until 27 April 2027](https://endoflife.date/electron) |
 
-Electron 9 no longer receives any fixes, not even for security. In Nibbler-NG, `builder.py` builds the Windows and Linux versions with Electron 45.8.3. This version of Electron has been tested with Lc0 and Stockfish on Windows 11, on Debian Trixie, and on macOS with Apple Silicon. File > About gives the version of Nibbler-NG and that of the Electron that runs it (`Nibbler-NG <version> in Electron <version>`).
+Electron 9 no longer receives any fixes, not even for security. In Nibbler-NG, `builder.py` builds the Windows and Linux versions with Electron 45.8.3. This version of Electron has been tested with Lc0 and Stockfish on Windows 11, on Debian Trixie, and on macOS with Apple Silicon. File > About gives the version of Nibbler-NG and that of the Electron that runs it (`Nibbler-NG <version> in Electron <version>`). On macOS, a first menu, named Nibbler-NG, has About and Quit too: the system gives the first menu the name of the application, whatever its label.
 
 Electron 45 needs a 64-bit system (x64 or arm64). On macOS, it needs version 13 (Ventura) or later, and on Windows, version 10 or later ([platform support of Electron 45](https://github.com/electron/electron/blob/v45.8.3/README.md#platform-support), [Electron and Windows 7/8/8.1](https://electronjs.org/blog/windows-7-to-8-1-deprecation-notice)). The Windows and Linux archives of Nibbler-NG are built for x64 processors only, and Nibbler-NG has not been tested with Electron for arm64 on these two systems.
 

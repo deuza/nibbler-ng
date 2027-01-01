@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On Linux, the entry of Nibbler-NG in the applications menu now describes it as a real-time analysis GUI for chess engines, in French too. On Windows, so does the tooltip of its shortcuts, once Nibbler-NG has made them again. Until now, both only spoke of Leela Chess Zero.
 
+- On macOS, the File menu is now named File. The system gives the first menu the name of the application, so File was shown as Nibbler-NG. A small menu with About and Quit now comes first, as in the other applications of macOS. Both entries are still in File too. TECHNICAL: "A current Electron" (in French: "Un Electron à jour").
+
 - `TECHNICAL.md` links to the two standards that it refers to, which `files/misc` holds: PGN (12 March 1994) and UCI (April 2006). Both are old, and still the last official versions.
 
 - The documentation says more to those who are new to Nibbler-NG. It says what to click when Windows shows a warning. It explains what a node is, what the numbers and the colours of the arrows mean, how to make the board and the text larger, and which side you play in the puzzle of the day. It also says that the included Lc0 does not use the graphics card, which build of Lc0 does, and which settings are only in `config.json`. README: "Installation", "First steps", "What Nibbler-NG can do" and "Puzzle of the day" (in French: "Installation", "Premiers pas", "Ce que Nibbler-NG sait faire" and "Problème du jour"). ENGINES: "At a glance" and "Networks and builds of Lc0" (in French: "En bref" and "Réseaux et versions de Lc0"). TECHNICAL: "Settings files" (in French: "Fichiers de réglages").

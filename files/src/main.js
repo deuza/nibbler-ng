@@ -5587,6 +5587,17 @@ function menu_build() {
 		}
 	});
 
+	// Fork: macOS gives the first menu the name of the application, whatever its label is. So there, as in the other applications
+	// of macOS, a small menu with About and Quit comes first, and File has its own name. Both stay in File too, as elsewhere.
+
+	if (process.platform === "darwin") {
+		let file_entry = (label) => template[0].submenu.find(item => item.label === translate.t(label));
+		template.unshift({
+			label: electron.app.getName(),
+			submenu: [file_entry("About"), {type: "separator"}, file_entry("Quit")]
+		});
+	}
+
 	// Actually build the menu...
 
 	return electron.Menu.buildFromTemplate(template);
