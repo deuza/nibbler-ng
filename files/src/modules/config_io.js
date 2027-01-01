@@ -287,8 +287,9 @@ function fix(cfg) {
 
 	// Fork: the online API is one of the two explorers of Lichess, or nothing. ChessDB.cn was removed (a config.json
 	// that still names it means no online API). The key look_past_25 is gone too: it is no longer read, nor written.
+	// Without a Lichess API token, no explorer is ticked (see toggle_looker_api() in 95_hub.js).
 
-	if (cfg.looker_api !== "lichess_masters" && cfg.looker_api !== "lichess_plebs") {
+	if ((cfg.looker_api !== "lichess_masters" && cfg.looker_api !== "lichess_plebs") || !cfg.lichess_token) {
 		cfg.looker_api = null;
 	}
 

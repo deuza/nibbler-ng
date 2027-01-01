@@ -4483,7 +4483,7 @@ let hub_props = {
 		}
 
 		if (!config.lichess_token) {
-			alert("Please set a Lichess API token first (Lichess > Create or set the API token...).");
+			alert(messages.lichess_token_needed);
 			return;
 		}
 
@@ -4685,6 +4685,10 @@ let hub_props = {
 	send_ack_lichess_token: function() {			// Fork: greys or enables the two entries of the menu Lichess that remove the token.
 		ipcRenderer.send("ack_lichess_token", typeof config.lichess_token === "string" && config.lichess_token.trim() !== "");
 		lichess_import.token_changed();				// Its box may be open, and promise an account.
+		if (!config.lichess_token) {
+			this.set_looker_api(null);				// The explorers need a token: see toggle_looker_api().
+			ipcRenderer.send("ack_looker_api", null);
+		}
 	},
 
 	forget_lichess_token: function() {				// Fork: Lichess > Delete the token from this computer.
@@ -5498,10 +5502,6 @@ let hub_props = {
 
 		config.looker_api = value;
 
-		if (value && value.includes("lichess") && !config.lichess_token) {
-			alert(messages.lichess_token_needed);
-		}
-
 		this.looker.clear_queue();
 		this.looker.refused_token = null;				// Fork: a choice of explorer asks again, even with a token that Lichess refused.
 
@@ -5514,11 +5514,21 @@ let hub_props = {
 		}
 
 		this.explorer_objects_cache = null;
+		this.info_handler.must_draw_infobox();			// Fork: "API: ?" comes and goes with the tick, even if the engine is halted.
 	},
 
 	toggle_looker_api: function(value) {		// Fork: for Lichess > Results (masters) and (players). A click on the one in use stops it.
-		this.set_looker_api(config.looker_api === value ? null : value);
-		ipcRenderer.send("ack_looker_api", config.looker_api);
+
+		// No explorer without an API token, as for Load my Lichess games. Lichess gives the games of the masters without one
+		// (since 2026-11-19), but not those of the players: a single rule for both is simpler.
+
+		if (config.lichess_token) {
+			this.set_looker_api(config.looker_api === value ? null : value);
+		} else {
+			alert(messages.lichess_token_needed);
+		}
+
+		ipcRenderer.send("ack_looker_api", config.looker_api);			// The click has changed the tick in the menu.
 	},
 
 	without_looker: function(fn) {				// Fork: returns fn(), with nothing asked of the online API meanwhile (see NewHub()).
