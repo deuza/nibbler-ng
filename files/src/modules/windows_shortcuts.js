@@ -22,7 +22,7 @@ const link_text = "[InternetShortcut]\r\nURL=https://www.nibbler-ng.net/\r\n";
 
 // The tooltip of the shortcuts, the comment of the menu entry that install_linux.sh makes on Linux (files/res/linux).
 
-const description = "Nibbler-NG is a real-time analysis GUI for Leela Chess Zero (Lc0).";
+const description = "Real-time analysis GUI for chess engines";
 
 // The icon of the shortcuts, also that of the window (see main.js). The executable, electron.exe renamed, has that of Electron.
 

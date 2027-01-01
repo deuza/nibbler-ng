@@ -3,7 +3,7 @@
 	"productName": "Nibbler-NG",
 	"version": "4.6.1",
 	"author": "DeuZa <github@deuza.net>",
-	"description": "Leela Chess Zero (Lc0) interface",
+	"description": "Real-time analysis GUI for chess engines",
 	"license": "GPL-3.0",
 	"main": "main.js",
 	"repository": {
