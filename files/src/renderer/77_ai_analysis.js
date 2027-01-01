@@ -689,8 +689,8 @@ function AiAnalysisPrompt(o) {
 	let opening = "";
 
 	if (o.opening && o.opening.name) {
-		opening = `${o.opening.eco ? o.opening.eco + " " : ""}${o.opening.name}, as named by the opening explorer of Lichess ` +
-				  `(reached after ${o.opening.after})`;
+		opening = `${o.opening.eco ? o.opening.eco + " " : ""}${o.opening.name}, as named by the opening explorer of Lichess` +
+				  (o.opening.after ? ` (reached after ${o.opening.after})` : "");
 	} else if (tags.Opening && tags.Opening !== "?") {
 		let eco = tags.ECO && tags.ECO !== "?" ? UnsafeStringHTML(tags.ECO) + " " : "";
 		opening = `${AiAnalysisQuote(eco + UnsafeStringHTML(tags.Opening))}, as named in the game's tags`;

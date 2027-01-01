@@ -531,7 +531,7 @@ const lichess_import = {
 
 	draw: function(message = "", colour = "red") {
 
-		// The text wraps, unlike that of the other boxes (see .wrapped in nibbler.css): the warnings must be read whole.
+		// The text wraps, unlike that of most boxes (see .wrapped in nibbler.css): the warnings must be read whole.
 
 		let b = this.box;
 		let root = b.root;

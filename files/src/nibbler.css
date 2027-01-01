@@ -299,7 +299,8 @@ select.ai_input:focus {
 	width: 5em;
 }
 
-/* The boxes of Lichess > Import this game to Lichess... and Send this game to a private study...: their text wraps. */
+/* The boxes of Lichess > Import this game to Lichess... and Send this game to a private study..., and the last one of Play > AI game
+   analysis...: their text wraps. */
 
 .wrapped {
 	white-space: pre-wrap;

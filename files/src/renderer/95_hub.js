@@ -59,7 +59,7 @@ function NewHub() {
 	hub.ai_box = null;									// Fork: the choices of the box of Play > AI game analysis..., while it shows.
 	hub.ai_answers = null;								// Fork: what that box was last answered, for the prompt.
 	hub.ai_run = null;									// Fork: the evaluation of the whole game that the box started: {engine, root, limit, by_time, multipv, done}.
-	hub.ai_opening = null;								// Fork: the name of the opening asked of Lichess for that prompt: {root, promise}.
+	hub.ai_opening = null;								// Fork: the name of the opening asked of Lichess for that prompt: {root, line, asking, promise}.
 	hub.ai_last_prompt = "";							// Fork: the last prompt copied, for Copy again.
 
 	hub.looker.add_to_queue(hub.tree.node);				// Maybe make initial call to the online API...
@@ -2757,12 +2757,18 @@ let hub_props = {
 
 	ai_start_opening: function(root) {
 
-		// The name of the opening, asked of the masters database of the Lichess opening explorer, which needs an API token:
-		// the position after each move of the game in turn, one request a second, until the database has no game of the
-		// position. The last name given is that of the opening. Not asked for a game whose tags name its opening already
-		// (Lichess writes it in the PGN of its games). If a request fails, the last name given until then is kept, with the
-		// error, which the final box tells: the name may be less precise than the one a later position would have given.
-		// That box also tells why nothing could be asked at all, as after a 429 (see lichess_refusal()).
+		// The name of the opening, asked of the masters database of the Lichess opening explorer. Without an API token, nothing
+		// is asked, as for the explorers themselves (see toggle_looker_api()). Lichess plays the moves that it gets, and answers
+		// with the last name that it knows on the way: a single request gives the name. No opening that it names is longer than
+		// 36 half-moves, so it gets 40 at most. The move that led to this opening is then found by halves, with 6 more requests at
+		// most, one after the other. Not asked for a game whose tags name its opening already (Lichess writes it in the PGN of
+		// its games). The prompt may wait for all this, which has 10 seconds. If the first request fails, or if nothing could be
+		// asked at all, as after a 429 (see lichess_refusal()), the final box tells why. If another one fails, the name is there,
+		// and the prompt does without the move.
+
+		if (this.ai_opening && this.ai_opening.asking && this.ai_opening.root === root) {
+			return;										// The box was opened again meanwhile: the answer will do.
+		}
 
 		this.ai_opening = null;
 
@@ -2770,58 +2776,73 @@ let hub_props = {
 			return;
 		}
 
+		let line = GameLine(root, 40);
 		let refusal = this.lichess_refusal();
 
 		if (refusal) {
-			this.ai_opening = {root, promise: Promise.resolve({error: refusal})};
+			this.ai_opening = {root, line, promise: Promise.resolve({error: refusal})};
 			return;
 		}
 
-		let nodes = AiAnalysisMainLine(root);
-		let pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+		let nodes = AiAnalysisMainLine(root).slice(0, 41);
+		let moves = nodes.slice(1).map(node => node.move);
+		let signal = AbortSignal.timeout(10000);
 
 		this.lichess_busy = true;
 
 		let found = null;
-		let asked = {root, promise: null};
+		let asked = {root, line, asking: true, promise: null};
 
 		this.ai_opening = asked;
 
+		let opening_after = async (plies) => {			// The name that the first half-moves of the game lead to, or null.
+
+			let play = moves.slice(0, plies).join(",");
+			let text = await this.lichess_fetch(`https://explorer.lichess.org/masters?topGames=0&moves=0&play=${play}`, "application/json", true, {signal});
+			let o = this.lichess_parse(text, false, () => true)[0];
+
+			if (!o.opening || typeof o.opening.name !== "string") {
+				return null;
+			}
+
+			return {eco: typeof o.opening.eco === "string" ? o.opening.eco : "", name: o.opening.name};
+		};
+
 		asked.promise = (async () => {
 
-			for (let i = 1; i < nodes.length && i <= 40; i++) {
+			let too_few = 0;							// The name is not reached after so many half-moves...
+			let enough = moves.length;					// ...and it is after so many.
 
-				if (i > 1) {
-					await pause(1000);
+			found = await opening_after(enough);
+
+			while (found && enough - too_few > 1) {
+
+				if (this.tree.root !== root || this.ai_opening !== asked || !config.lichess_token) {
+					return found;							// The evaluation was stopped (see ai_run_end()), or the token removed.
 				}
 
-				if (this.tree.root !== root || this.ai_opening !== asked) {			// The evaluation was stopped: see ai_run_end().
-					break;
-				}
+				let plies = Math.floor((too_few + enough) / 2);
+				let o = await opening_after(plies);
 
-				let fen = ReplaceAll(nodes[i].board.fen(true, true), " ", "%20");
-				let o = JSON.parse(await this.lichess_fetch(`https://explorer.lichess.org/masters?topGames=0&fen=${fen}`, "application/json", true));
-
-				if (o.opening && typeof o.opening.name === "string") {
-					found = {
-						eco: typeof o.opening.eco === "string" ? o.opening.eco : "",
-						name: o.opening.name,
-						after: AiAnalysisMoveLabel(nodes[i - 1].board, nodes[i].move),
-					};
+				if (o && o.eco === found.eco && o.name === found.name) {
+					enough = plies;
+				} else {
+					too_few = plies;
 				}
+			}
 
-				if ((o.white || 0) + (o.draws || 0) + (o.black || 0) === 0) {
-					break;
-				}
+			if (found) {
+				found.after = AiAnalysisMoveLabel(nodes[enough - 1].board, nodes[enough].move);
 			}
 
 			return found;
 
 		})().catch(err => {
 			console.log(err);
-			return Object.assign({error: err.message}, found);
+			return found || {error: err.message};
 		}).finally(() => {
 			this.lichess_busy = false;
+			asked.asking = false;
 		});
 	},
 
@@ -2835,20 +2856,30 @@ let hub_props = {
 			return;
 		}
 
-		let waiting = this.ai_opening && this.ai_opening.root === answers.root ? this.ai_opening.promise : Promise.resolve(null);
+		let asked = this.ai_opening && this.ai_opening.root === answers.root ? this.ai_opening : null;
+		let waiting = asked ? asked.promise : Promise.resolve(null);
 
 		let guard = this.box_guard("the box of the AI analysis, whose prompt is in the clipboard");		// Fork
 
-		if (this.ai_opening && this.ai_opening.root === answers.root) {
+		if (asked) {
 			this.set_special_message("Asking Lichess for the name of the opening...", "blue", Infinity);
 		}
 
 		waiting.then(opening => {
 
+			if (answers !== this.ai_answers) {				// The box was opened again meanwhile: another prompt is on its way.
+				return;
+			}
+
 			this.set_special_message("");
 
 			if (answers.root !== this.tree.root) {
+				this.set_special_message("AI analysis stopped: no prompt was copied.", "yellow", 5000);
 				return;
+			}
+
+			if (asked && asked.line !== GameLine(answers.root, 40)) {
+				opening = {error: "the moves of the game have changed."};
 			}
 
 			let template;
@@ -2930,7 +2961,11 @@ let hub_props = {
 			if (this.play_game_running()) {				// Taken up again meanwhile: the box would end it, for nothing that matters more.
 				this.set_special_message("The prompt of the AI analysis is in the clipboard.", "blue", 10000);
 			} else {
-				guard(() => this.show_ai_done_box(result.data, opening, run !== null));
+				guard(() => {
+					if (answers === this.ai_answers) {			// The box that guard() waited for may have been this one, answered again.
+						this.show_ai_done_box(result.data, opening, run !== null);
+					}
+				});
 			}
 		});
 	},
@@ -2961,7 +2996,7 @@ let hub_props = {
 		if (side && (judged > 0 || total === 0)) {
 			let weak = data.weak_of_player;
 			let label = judged < total ? "Your weak moves among them:" : "Your weak moves:";
-			// The box does not wrap: a few moves a line, none cut in two.
+			// A few moves a line, none cut in two.
 			let lines = [];
 			let line = label;
 			if (weak.length === 0) {
@@ -2981,9 +3016,6 @@ let hub_props = {
 
 		if (opening && opening.name) {
 			divs.push(`<div class="infoline">Opening, named by Lichess: ${SafeStringHTML(opening.eco)} ${SafeStringHTML(opening.name)}.</div>`);
-			if (opening.error) {						// A later request failed: see ai_start_opening().
-				divs.push(`<div class="infoline yellow">The name may be incomplete: ${SafeStringHTML(opening.error)}</div>`);
-			}
 		} else if (opening && opening.error) {
 			divs.push(`<div class="infoline yellow">The opening was not named: ${SafeStringHTML(opening.error)}</div>`);
 		}
@@ -2991,7 +3023,7 @@ let hub_props = {
 		divs.push(`<div class="infoline">An AI can still be wrong: check what it says on the board.</div>`);
 		divs.push(`<div class="infoline"><span id="ai_copy_again" class="blue">Copy again</span> | <span id="ai_close" class="blue">Close</span></div>`);
 
-		fullbox_content.innerHTML = divs.join("");
+		fullbox_content.innerHTML = `<div class="wrapped">${divs.join("")}</div>`;		// The name of an opening may be long.
 		this.show_fullbox();
 	},
 
