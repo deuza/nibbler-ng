@@ -13,7 +13,7 @@
 // All this needs the permission study:write, which Lichess can't add to an existing token (see show_lichess_token_box()).
 
 const LICHESS_STUDY_MAX_LENGTH = 100000;		// Lichess takes no longer PGN (StudyPgnImport in lila)...
-const LICHESS_STUDY_MAX_NODES = 3000;			// ...and no more moves, those of the variations included (Chapter.maxNodes).
+const LICHESS_STUDY_MAX_NODES = 3000;			// ...and no more half-moves, those of the variations included (Chapter.maxNodes).
 const LICHESS_CHAPTER_NAME_LENGTH = 80;			// It keeps no more characters of the name of a chapter (Chapter.fixName).
 
 function LichessStudyPGN(root, fields) {
@@ -288,7 +288,7 @@ const lichess_study = {
 		let count = get_ordered_nodes(b.root).filter(o => typeof o !== "string").length - 1;		// The root is not a move.
 
 		if (form.pgn.length > LICHESS_STUDY_MAX_LENGTH || count > LICHESS_STUDY_MAX_NODES) {
-			this.draw(`This game is too long for a study. Lichess takes ${LICHESS_STUDY_MAX_NODES} moves, variations included, and ${LICHESS_STUDY_MAX_LENGTH} characters.\n` +
+			this.draw(`This game is too long for a study. Lichess takes ${LICHESS_STUDY_MAX_NODES} half-moves, variations included, and ${LICHESS_STUDY_MAX_LENGTH} characters.\n` +
 				`With fewer statistics in File > PGN saved statistics, it gets shorter.`);
 			return;
 		}

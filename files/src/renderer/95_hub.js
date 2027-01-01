@@ -2975,9 +2975,14 @@ let hub_props = {
 		let divs = [];
 
 		divs.push(`<div class="infoline green">AI analysis of your game</div>`);
+
+		// Without any evaluation, the prompt has no figure. The position that ends the game counts as evaluated, but has none.
+
+		let contents = data.any_eval ? "the game and the figures of the engine included" : "the game included, without any figure of an engine";
+
 		divs.push(`<div class="infoline">The prompt is in the clipboard: paste it into the AI chat of your choice.<br>` +
-				  `${this.ai_last_prompt.length} characters, the game and the figures of the engine included.</div>`);
-		divs.push(`<div class="infoline">Moves evaluated: ${data.plies_evaluated} of ${data.plies}.</div>`);
+				  `${this.ai_last_prompt.length} characters, ${contents}.</div>`);
+		divs.push(`<div class="infoline">Moves evaluated: ${data.any_eval ? data.plies_evaluated : 0} of ${data.plies}.</div>`);
 
 		// The engine judges a move, weak or not, only if the positions before and after it are both evaluated (see
 		// AiAnalysisData()): every move after the evaluation of the whole game, none in a game just played against the

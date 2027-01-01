@@ -387,7 +387,7 @@ function AiAnalysisData(root, side, book) {
 	let last = evals[evals.length - 1];
 
 	let last_evaluated = null;
-	for (let i = evals.length - 1; i >= 0; i--) {
+	for (let i = evals.length - 1; i > 0; i--) {			// The first position says nothing of the game.
 		if (evals[i]) {
 			last_evaluated = evals[i];
 			break;
@@ -443,7 +443,7 @@ function AiAnalysisData(root, side, book) {
 		nodes, evals, lines, result, facts, warning, book_used, turn_unknown,
 		plies: lines.length,
 		plies_evaluated: evals.slice(1).filter(e => e !== null).length,
-		any_eval: evals.some(e => e && !e.over),
+		any_eval: evals.slice(1).some(e => e && !e.over),				// The table has no figure for the first position.
 		weak_of_player,
 		judged: lines.filter(line => line.judged).length,				// The moves that the engine judged, weak or not...
 		player_moves: of_player.length,									// ...and those of the player, of all their moves.

@@ -20,7 +20,7 @@ function Config() {}			// This exists solely to make instanceof work.
 Config.prototype = {};
 
 exports.defaults = {
-	"warning": "EDITING THIS FILE WHILE NIBBLER IS RUNNING WILL GENERALLY CAUSE YOUR EDITS TO BE LOST.",
+	"warning": "EDIT THIS FILE ONLY WHILE NIBBLER-NG IS CLOSED: IT DOES NOT SEE YOUR CHANGES BEFORE ITS NEXT START.",
 
 	"language": "English",
 
@@ -296,6 +296,10 @@ function fix(cfg) {
 	// Too many people are setting this...
 
 	cfg.show_engine_state = exports.defaults.show_engine_state;
+
+	// Fork: a file written by an older version has its warning.
+
+	cfg.warning = exports.defaults.warning;
 }
 
 let settings = merge_settings(false);		// Fork: what the file had, for save().
