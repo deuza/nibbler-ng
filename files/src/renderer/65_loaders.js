@@ -139,8 +139,8 @@ function NewFastPGNLoader(foo, callback) {
 		this.indices.sort((a, b) => a - b);
 		this.indices = this.indices.filter((n, i) => i === 0 || n !== this.indices[i - 1]);			// Fork: phase 3 finds most of them again.
 
-		if (this.indices.length > 1 && this.buf.subarray(this.indices[0], this.indices[1]).every(c => c <= 32)) {
-			this.indices.shift();											// Fork: empty lines at the top of the file are not a game.
+		if (this.indices.length > 1 && no_game_in(this.buf.subarray(this.indices[0], this.indices[1]))) {
+			this.indices.shift();											// Fork: empty lines or comments at the top of the file are not a game.
 		}
 
 		let ret = new_pgndata(this.buf, this.indices);

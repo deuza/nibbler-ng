@@ -54,6 +54,35 @@ function readable_buffer(buf) {
 	return buf;
 }
 
+function no_game_in(buf) {
+
+	// Fork: whether these first lines of a PGN file, those before its first tag, hold no game: they are empty, or comments
+	// that say where the file comes from, in braces, or after a semicolon or a percent sign until the end of the line.
+
+	let i = buf[0] === 239 && buf[1] === 187 && buf[2] === 191 ? 3 : 0;		// After the byte order mark (BOM).
+	let inside_brace = false;
+
+	for (; i < buf.length; i++) {
+
+		let c = buf[i];
+
+		if (inside_brace) {
+			inside_brace = c !== 125;									// The closing brace }
+		} else if (c === 123) {											// The opening brace {
+			inside_brace = true;
+		} else if (c === 59 || c === 37) {								// ; and %: the next line is the next thing to read.
+			i = buf.indexOf(10, i);
+			if (i === -1) {
+				return true;
+			}
+		} else if (c > 32) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
 function decode_line(buf) {
 
 	// Fork: the text of a line of tags. The PGN standard has Latin-1, and many old files are in it, or in its Windows version.

@@ -28,6 +28,10 @@ function PreParsePGN(buf) {								// buf should be the buffer for a single game
 			continue;									// Fork: among the moves, LoadPGNRecord() sees to it.
 		}
 
+		if (rawline[0] === 59 && game.movebufs.length === 0) {		// Fork: a line that starts with a semicolon ; is a comment too.
+			continue;
+		}
+
 		let tagline;
 
 		if (game.movebufs.length === 0) {				// If we have movetext then this can't be a tag line.
