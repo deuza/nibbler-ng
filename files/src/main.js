@@ -85,6 +85,13 @@ if (electron.app.isReady()) {
 
 function startup() {
 
+	// Fork: on Linux, and on Windows for a language that Windows cannot check itself, Electron downloads a dictionary for its
+	// spell checker from a server of Google, in the language of the system, even if no page uses it (see spellcheck below). With
+	// no language to check, it downloads none. It fills this list again at each start, so the list is emptied each time. This
+	// does nothing on macOS, which has a spell checker of its own.
+
+	electron.session.defaultSession.setSpellCheckerLanguages([]);
+
 	let desired_zoomfactor = 1 / electron.screen.getPrimaryDisplay().scaleFactor;
 
 	win = new electron.BrowserWindow({

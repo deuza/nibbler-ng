@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Nibbler-NG no longer downloads a spelling dictionary from a Google server (`redirector.gvt1.com`). Electron did so by itself on first launch, in the language of the system: on Linux, and on Windows for a language that Windows cannot check itself. Nibbler-NG never used this dictionary. If you have one, you can delete it: it is the `.bdic` file in the `Dictionaries` folder of the settings folder.
+
 - The documentation now says that, when you update Nibbler-NG by hand, the engine of the new version starts from its default settings: set its threads, its hash and its Syzygy path again, and not only its node limit, before you delete the old folder. On Windows, your shortcuts also go on opening the old version: start the new one from its own folder. README: "Updating Nibbler-NG" (in French: "Mettre à jour Nibbler-NG"). ENGINES: "Engines included" (in French: "Moteurs fournis").
 
 - To bring over the settings of Nibbler once Nibbler-NG has started, the documentation no longer asks you to delete the settings folder of Nibbler-NG, which can hold Lc0, the extra engines and the mate puzzles. Its commands now replace the files that are already there. TECHNICAL: "Keeping the settings of Nibbler" (in French: "Reprendre les réglages de Nibbler").
