@@ -4437,6 +4437,17 @@ function menu_build() {
 					}
 				},
 				{
+					label: translate.t("Show evaluation during the game"),	// Fork: in that game too (see renderer/76_arbiter.js)
+					type: "checkbox",
+					checked: config.play_evaluation,
+					click: () => {
+						win.webContents.send("call", {
+							fn: "toggle",
+							args: ["play_evaluation"],
+						});
+					}
+				},
+				{
 					label: translate.t("AI game analysis..."),	// Fork: a prompt for any AI chat, once the game is over (see show_ai_box())
 					click: () => {
 						win.webContents.send("call", "show_ai_box");

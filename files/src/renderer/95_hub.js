@@ -244,6 +244,7 @@ let hub_props = {
 		this.node_to_clean = this.tree.node;
 
 		this.looker.add_to_queue(this.tree.node);
+		arbiter.spin();									// Fork: at once, rather than at the next turn of spin().
 	},
 
 	set_behaviour: function(s) {
@@ -294,6 +295,7 @@ let hub_props = {
 		if (this.ai_run && s !== "auto_analysis") {	// Fork: the evaluation for the AI analysis ends, at the end of the game or not.
 			this.ai_run_end();
 		}
+		arbiter.spin();								// Fork: an analysis may be over before the next turn of spin().
 	},
 
 	toggle_go: function() {
@@ -555,6 +557,7 @@ let hub_props = {
 		this.maybe_drop_lock();							// Fork
 		this.maybe_redraw_engine_chooser();				// Fork
 		setTimeout(this.spin.bind(this), config.update_delay);
+		arbiter.spin();									// Fork: after the line above, so that nothing that goes wrong there stops this loop.
 	},
 
 	maybe_drop_lock: function() {
@@ -610,7 +613,7 @@ let hub_props = {
 		this.draw_statusbox();
 		this.draw_infobox();
 
-		this.grapher.draw(this.tree.node, this.play_game_running());		// Fork: an empty graph during a game against an engine.
+		this.grapher.draw(this.tree.node, this.play_game_running() && !arbiter.active());		// Fork: an empty graph during a game against an engine.
 		this.draw_eval_bar();
 		position_editor.draw();												// Fork: the box of File > Set up a position..., if it shows.
 	},
@@ -1058,6 +1061,11 @@ let hub_props = {
 	},
 
 	draw_infobox: function() {
+
+		if (arbiter.draw()) {							// Fork
+			return;
+		}
+
 		this.info_handler.draw_infobox(
 			this.tree.node,
 			this.mouse_point(),
@@ -1075,17 +1083,22 @@ let hub_props = {
 		// The bar shows the graph's value for the current node (White's POV, between 0 and 1).
 		// White's share is drawn from the bottom, or from the top if the board is flipped.
 		// With no value (e.g. the node hasn't been analysed) it shows the stylesheet's greyed-out stripes.
-		// Fork: so it does during a game against an engine, which would otherwise show what the engine thinks of it.
+		// Fork: so it does during a game against an engine, which would otherwise show what the engine thinks of it, unless the
+		// arbiter evaluates this game (see 76_arbiter.js).
 
 		if (!config.eval_bar) {
 			return;
 		}
 
-		let y = this.play_game_running() ? null : this.tree.node.table.get_graph_y();
+		let y = this.play_game_running() && !arbiter.active() ? null : this.tree.node.table.get_graph_y();
 		let percent = Number.isFinite(y) ? (y * 100).toFixed(1) : null;
 		let key = `${percent} ${config.flip}`;
 
 		if (key === this.eval_bar_key) {
+			return;
+		}
+
+		if (percent === null && arbiter.active()) {				// Fork: it is about to come.
 			return;
 		}
 
@@ -1123,7 +1136,7 @@ let hub_props = {
 
 		let ok;		// Could be used by 2 different parts of the switch (but not at time of writing...)
 
-		if (!waited && this.play_strength_sent && ["elo", "skill"].includes(this.play_strength_sent.kind)) {
+		if (!waited && this.play_strength_sent && ["elo", "skill"].includes(this.play_strength_sent.kind) && !arbiter.active()) {
 			this.info_handler.drop_weakened_line(relevant_node, s.split(" ").filter(z => z !== "")[1]);		// Fork
 		}
 
@@ -3217,6 +3230,7 @@ let hub_props = {
 	},
 
 	forget_analysis: function() {
+		arbiter.forget();							// Fork
 		CleanTree(this.tree.root);
 		this.tree.node.table.autopopulate(this.tree.node);
 		this.set_behaviour("halt");					// Will cause "stop" to be sent.
@@ -6022,6 +6036,7 @@ let hub_props = {
 
 	quit: function() {
 		this.engine.shutdown();
+		arbiter.quit();									// Fork
 		this.save_config();
 		this.save_engineconfig();
 		ipcRenderer.send("terminate");

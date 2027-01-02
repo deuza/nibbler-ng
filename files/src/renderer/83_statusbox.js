@@ -145,7 +145,7 @@ function NewStatusHandler() {
 				let warn = (config.looker_api === "lichess_masters" || config.looker_api === "lichess_plebs") ? "" : " (API not selected)";
 				status_string += `<span class="blue">Lichess frequency arrows only!${warn}</span>`;
 
-			} else {
+			} else if (!arbiter.active()) {			// Fork: else these figures would be those of the arbiter, after the strength of the engine.
 
 				status_string += `<span class="gray">${NString(node.table.nodes)} ${node.table.nodes === 1 ? "node" : "nodes"}`;
 				status_string += `, ${DurationString(node.table.time)} (N/s: ${NString(node.table.nps)})`;

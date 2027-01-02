@@ -291,8 +291,9 @@ function AiAnalysisData(root, side, book) {
 
 		// A weak move: the expected score that it lost, against the best move of the engine. The engine judges a move only
 		// if the position before it and the position after it are both evaluated: any other move is marked "not judged",
-		// since nothing says whether it is weak. So it is for every move of a game played against the engine and never
-		// evaluated since, in which the engine only searched at its own turn, one position out of two.
+		// since nothing says whether it is weak. So it is for every move of a game played against the engine and evaluated
+		// neither meanwhile (see 76_arbiter.js) nor since, in which the engine only searched at its own turn, one position
+		// out of two.
 
 		let eb = evals[i];
 		let ea = evals[i + 1];

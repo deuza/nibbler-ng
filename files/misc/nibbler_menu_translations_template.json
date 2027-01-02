@@ -193,6 +193,7 @@
 			"Play against an engine...": "TODO",
 			"Take back move": "TODO",						// Takes back the last move of the user, and the answer of the engine
 			"Resign": "TODO",
+			"Show evaluation during the game": "TODO",		// Evaluation of each move, in a game against an engine
 			"AI game analysis...": "TODO",
 			"Mate puzzles": "TODO",
 				"New puzzle": "TODO",

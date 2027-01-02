@@ -80,6 +80,7 @@ parts = [
 				"optional-features",
 				"evaluation-bar",
 				"board-coordinates",
+				"evaluation-during-a-game-against-an-engine",
 				"evaluations-kept-in-the-pgn-eval",
 				"opening-and-eco-code-in-the-pgn",
 				"opening-book-reloaded-at-startup",
