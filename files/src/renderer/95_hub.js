@@ -19,6 +19,8 @@ function NewHub() {
 	hub.engine_choices = [];							// Made by show_fast_engine_chooser() when needed.
 	hub.engine_chooser_drawn = "";						// Fork: what that box shows, for maybe_redraw_engine_chooser().
 	hub.node_limit_chooser_path = null;					// Engine that show_node_limit_chooser() was last shown for.
+	hub.node_limit_chooser_menu = null;					// Fork: "normal" or "special" if the menu showed it, for that limit. Else null.
+	hub.node_limit_chooser_resume = null;				// Fork: and the behaviour that the box stopped, if it goes on once it is answered.
 	hub.node_limit_queue = [];							// Fork: engines whose node limit box shows next, on the first start.
 	hub.bundled_book_question = false;					// Fork: whether the box of the bundled book shows after those, on the first start.
 	hub.shortcuts_question = null;						// Fork: [other, exe] for the box of the shortcuts (Windows), until it shows.
@@ -2166,6 +2168,7 @@ let hub_props = {
 			"delete_node", "set_behaviour",
 			"new_mate_puzzle", "show_mate_puzzles_box",			// Play > Mate puzzles: a new game, and a box (see show_fullbox())
 			"show_position_editor", "show_lichess_import_box", "show_lichess_study_box",
+			"show_node_limit_box",
 		];
 
 		if (!enders.includes(name)) {
@@ -3762,6 +3765,7 @@ let hub_props = {
 			this.pgndata = pgndata;
 			this.pgn_choices_start = 0;
 			this.show_pgn_chooser();
+			fullbox.scrollTop = 0;					// Fork: the list of another file, which may have been left scrolled.
 		}
 	},
 
@@ -5419,24 +5423,25 @@ let hub_props = {
 			return;
 		}
 
-		// Node limit chooser (shown for a new engine)...
+		// Node limit chooser (shown for a new engine, or by the menu)...
 
 		n = EventPathN(event, "node_limit_chooser_");
 		if (typeof n === "number") {
-			if (event.button !== 2) {											// Right-click does nothing
-				if (this.engine.filepath === this.node_limit_chooser_path) {	// The box is for the running engine
-					this.set_node_limit(n);										// 0 (Unlimited) becomes null
-				} else if (engineconfig[this.node_limit_chooser_path]) {		// Fork: an engine not running, such as one that came with Nibbler
-					engineconfig[this.node_limit_chooser_path].search_nodes = n > 0 ? n : null;
-				}
-				let back_to_play_box = this.play_box_return;					// Fork: read before the box is hidden, which forgets it
-				this.save_config();												// Fork: the answer is written at once, not only at quit,
-				this.save_engineconfig();										// before the next box makes the entry of the next engine
-				this.show_next_node_limit_chooser();							// Fork: the next box of the first start, if any, else hides this one
-				if (back_to_play_box && fullbox.style.display !== "block") {
-					this.draw_play_box();										// Fork: the engine was chosen in Play > Play against an engine...
-				}
+			if (event.button !== 2 && event.detail < 2) {						// Right-click does nothing. Nor does the second click of two, on a box just opened
+				this.apply_node_limit_chooser(n);
 			}
+			return;
+		}
+
+		if (EventPathString(event, "node_limit_set") !== null) {				// Fork: these two are beside the field of that box
+			if (event.button !== 2 && event.detail < 2) {
+				this.apply_node_limit_input();
+			}
+			return;
+		}
+
+		if (EventPathString(event, "node_limit_cancel") !== null) {
+			this.hide_fullbox();
 			return;
 		}
 
@@ -5509,7 +5514,7 @@ let hub_props = {
 		// Fork: the box of the bundled book (first start)...
 
 		if (EventPathString(event, "bundled_book_yes") !== null) {
-			if (event.button !== 2) {
+			if (event.button !== 2 && event.detail < 2) {
 				this.next_startup_box();						// Fork: the box of the shortcuts, if it waits (Windows)
 				this.set_book_reload_at_startup(true);
 				this.load_bundled_book();
@@ -5518,7 +5523,7 @@ let hub_props = {
 		}
 
 		if (EventPathString(event, "bundled_book_no") !== null) {
-			if (event.button !== 2) {
+			if (event.button !== 2 && event.detail < 2) {
 				this.next_startup_box();
 			}
 			return;
@@ -5528,7 +5533,7 @@ let hub_props = {
 
 		let shortcuts = EventPathString(event, "shortcuts_yes_");
 		if (shortcuts !== null) {
-			if (event.button !== 2) {
+			if (event.button !== 2 && event.detail < 2) {
 				this.hide_fullbox();
 				config.windows_shortcuts = "yes";
 				this.save_config();
@@ -5538,7 +5543,7 @@ let hub_props = {
 		}
 
 		if (EventPathString(event, "shortcuts_no") !== null) {
-			if (event.button !== 2) {
+			if (event.button !== 2 && event.detail < 2) {
 				this.hide_fullbox();
 			}
 			return;
@@ -6176,7 +6181,7 @@ let hub_props = {
 		}
 
 		fullbox_content.innerHTML = lines.join("");
-		this.show_fullbox();
+		this.show_fullbox(true);
 	},
 
 	show_sent_options: function() {
@@ -6379,9 +6384,11 @@ let hub_props = {
 			let name = bundled_engines.name(filepath);
 			let nm = name ? `<span class="gray">, ${SafeStringHTML(name)}</span>` : "";
 
-			// Fork: the Elo, on a line of its own: after a long name, it could be cut off.
+			// Fork: the Elo and the recommended limit, on a line of their own: after a long name, they could be cut off.
 
-			let figures = this.engine_elo_string(filepath);
+			let limit = this.recommended_node_limit(filepath);
+			let unit = bundled_engines.newentry(filepath).limit_by_time ? "ms" : "nodes";
+			let figures = [this.engine_elo_string(filepath), limit ? `${CommaNum(limit)} ${unit} recommended` : ""].filter(s => s).join(", ");
 			let fg = figures ? `<br><span class="gray">    ${figures}</span>` : "";
 
 			divs.push(`<div class="enginechooser" id="engine_chooser_${this.engine_choices.length}"><span class="gray">${dirname}</span>` +
@@ -6795,13 +6802,39 @@ let hub_props = {
 		document.getElementById("mate_puzzles_status").innerHTML = this.mate_puzzles_status_html();
 	},
 
-	show_node_limit_chooser: function(filepath) {
+	show_node_limit_box: function(special_flag) {		// Fork: called by the menu: Engine > Limit - normal > Other value..., for example.
+
+		if (!this.engine.filepath) {
+			this.set_special_message("No engine is running: choose one first.", "yellow");
+			return;
+		}
+
+		// Like any box, this one stops the engine. Once it is answered, what was going on goes on, as it does when the other
+		// values of the menu are chosen. Not the evaluation for the AI analysis, which is over, nor an analysis locked to a
+		// position that is no longer on the board. If the box shows already, for the other limit perhaps, it has stopped it before.
+
+		let again = fullbox.style.display === "block" && document.getElementById("node_limit_cancel") !== null && this.node_limit_chooser_path === this.engine.filepath;
+		let locked_elsewhere = config.behaviour === "analysis_locked" && this.leela_lock_node !== this.tree.node;
+		let resume = this.ai_run || locked_elsewhere ? null : config.behaviour;
+
+		if (again) {
+			resume = this.node_limit_chooser_resume;
+		}
+
+		this.show_node_limit_chooser(null, special_flag ? "special" : "normal");
+		this.node_limit_chooser_resume = resume;
+	},
+
+	show_node_limit_chooser: function(filepath, menu) {
 
 		// Shown by engine_start() when it has just made a new entry in engineconfig, which has a node limit of 1, and
 		// (fork) by show_next_node_limit_chooser(), with the path of an engine that came with Nibbler, not running yet.
 		// Closing the box without a click (Escape, or a search starting) just leaves that limit as it is.
+		// Fork: shown by the menu as well, for the engine that runs: menu is then "normal" or "special", the limit to change.
 
 		this.node_limit_chooser_path = filepath || this.engine.filepath;
+		this.node_limit_chooser_menu = menu || null;
+		this.node_limit_chooser_resume = null;
 
 		let dirname = SafeStringHTML(path.dirname(this.node_limit_chooser_path));
 		let basename = SafeStringHTML(path.basename(this.node_limit_chooser_path));
@@ -6809,21 +6842,131 @@ let hub_props = {
 		let name = bundled_engines.name(this.node_limit_chooser_path);		// Fork: the name of an engine that came with Nibbler
 		let nm = name ? `<span class="gray">, ${SafeStringHTML(name)}</span>` : "";
 
+		// Fork: the limit is a time if the entry of the engine says so (Engine > Limit by time instead of nodes, or an engine
+		// that ignores a limit in nodes, such as Arasan).
+
+		let entry = engineconfig[this.node_limit_chooser_path];
+		let by_time = entry.limit_by_time;
+		let special = menu === "special";
+
+		let title = `${by_time ? "Time limit in ms" : "Node limit"} for this ${menu ? "" : "new "}engine${special ? ", playing or evaluating" : ""}`;
+
 		let divs = [];
 
-		divs.push(`<div class="infoline green">Node limit for this new engine:<br><span class="gray">${dirname}</span>` +
+		divs.push(`<div class="infoline green">${title}:<br><span class="gray">${dirname}</span>` +
 				  `<br>    ${basename}${nm}</div>`);
 
-		divs.push(`<div class="infoline">Click a value. Unlimited means that a search never stops by itself.<br>` +
-				  `Closing this box (Escape) keeps 1, so that a search stops at once.<br>` +
-				  `You can change it at any time in Engine > Limit - normal.</div>`);
+		let lines = ["Click a value, or type another one below."];
 
-		for (let n of [1, 1000, 10000, 100000, 1000000, 10000000, 0]) {			// 0 is Unlimited
-			divs.push(`<div class="enginechooser" id="node_limit_chooser_${n}">${n > 0 ? CommaNum(n) : "Unlimited"}</div>`);
+		if (special) {
+			lines.push("It applies to each move, and to each position evaluated.");
+			lines.push("A game at a chosen Elo or Skill Level has its own limit.");
+		} else {
+			lines.push("Unlimited means that a search never stops by itself.");
 		}
+
+		if (!menu) {
+			lines.push("Closing this box (Escape) keeps 1: a search stops at once.");
+			lines.push("You can change it at any time in Engine > Limit - normal.");
+		}
+
+		divs.push(`<div class="infoline">${lines.join("<br>")}</div>`);
+
+		let values = special ? [1, 100, 500, 1000, 10000, 100000, 1000000, 10000000] : [1, 1000, 10000, 100000, 1000000, 10000000, 0];
+		let recommended = this.recommended_node_limit(this.node_limit_chooser_path, special);
+
+		for (let n of values) {													// 0 is Unlimited
+			if (by_time && n > 100000) {										// 100 seconds
+				continue;
+			}
+			divs.push(`<div class="enginechooser" id="node_limit_chooser_${n}">${n > 0 ? CommaNum(n) : "Unlimited"}` +
+					  `${n === recommended ? ` <span class="gray">(recommended)</span>` : ""}</div>`);
+		}
+
+		divs.push(`<div class="infoline">Other value: <input id="node_limit_input" type="text" value=""> <span id="node_limit_set" class="blue">Set</span>` +
+				  `${menu ? ` | <span id="node_limit_cancel" class="red">Cancel</span>` : ""}</div>`);
+		divs.push(`<div id="node_limit_message" class="infoline">&nbsp;</div>`);
 
 		fullbox_content.innerHTML = divs.join("");
 		this.show_fullbox();
+
+		let input = document.getElementById("node_limit_input");
+		let now = special ? entry.search_nodes_special : entry.search_nodes;
+
+		if (menu && typeof now === "number" && now >= 1) {
+			input.value = now.toString();						// Without commas, which would be wrong once a digit is added.
+		}
+
+		input.addEventListener("keydown", (event) => {
+			if (event.key === "Enter") {
+				this.apply_node_limit_input();
+			}
+		});
+		input.focus();
+		input.select();
+		fullbox.scrollTop = 0;									// The title first, even if the window is too small for the whole box.
+	},
+
+	recommended_node_limit: function(filepath, special) {
+
+		// Fork: the limit that Nibbler-NG recommends for an engine, or null. For analysis, it is in the file of the engines that
+		// come with Nibbler-NG, so any other engine has none: its speed is not known. When the engine that runs plays or
+		// evaluates a line, it is what Nibbler-NG gives it when it is new (see receive_misc()). In both cases, only if that is a
+		// time or a number of nodes as the limit of the engine is now.
+
+		let entry = bundled_engines.newentry(filepath);
+
+		if (engineconfig[filepath] && engineconfig[filepath].limit_by_time !== entry.limit_by_time) {
+			return null;
+		}
+
+		if (!special) {
+			return bundled_engines.recommended(filepath);
+		}
+
+		if (!this.engine.ever_received_uciok) {
+			return null;
+		}
+
+		return this.engine.leelaish || entry.options["MultiPV"] ? entry.search_nodes_special : 10000000;
+	},
+
+	apply_node_limit_input: function() {
+
+		// Fork: the value typed in that box, as 20000, 20,000, 20.000 or 20 000.
+
+		let s = document.getElementById("node_limit_input").value.trim();
+		let n = /^(\d+|\d{1,3}([\s,.]\d{3})+)$/.test(s) ? parseInt(s.replace(/[\s,.]/g, ""), 10) : NaN;
+
+		if (n >= 1 && n <= 1000000000) {
+			this.apply_node_limit_chooser(n);
+		} else {
+			let message = document.getElementById("node_limit_message");
+			message.innerHTML = `<span class="red">Please enter a whole number from 1 to 1,000,000,000.</span>`;
+			message.scrollIntoView({block: "nearest"});
+		}
+	},
+
+	apply_node_limit_chooser: function(n) {				// The value clicked or typed in the box, 0 for Unlimited.
+
+		let special = this.node_limit_chooser_menu === "special";
+		let resume = null;
+
+		if (this.engine.filepath === this.node_limit_chooser_path) {	// The box is for the running engine
+			this.set_node_limit_generic(n, special);					// 0 (Unlimited) becomes null
+			resume = this.node_limit_chooser_resume;
+		} else if (engineconfig[this.node_limit_chooser_path]) {		// Fork: an engine not running, such as one that came with Nibbler
+			engineconfig[this.node_limit_chooser_path][special ? "search_nodes_special" : "search_nodes"] = n > 0 ? n : null;
+		}
+		let back_to_play_box = this.play_box_return;					// Fork: read before the box is hidden, which forgets it
+		this.save_config();												// Fork: the answer is written at once, not only at quit,
+		this.save_engineconfig();										// before the next box makes the entry of the next engine
+		this.show_next_node_limit_chooser();							// Fork: the next box of the first start, if any, else hides this one
+		if (back_to_play_box && fullbox.style.display !== "block") {
+			this.draw_play_box();										// Fork: the engine was chosen in Play > Play against an engine...
+		} else if (resume && fullbox.style.display !== "block") {
+			this.set_behaviour(resume);									// Fork: see show_node_limit_box()
+		}
 	},
 
 	show_next_node_limit_chooser: function() {
@@ -6996,13 +7139,18 @@ let hub_props = {
 		promotiontable.style.display = "none";
 	},
 
-	show_fullbox: function() {
+	show_fullbox: function(keep_place) {		// Fork: keep_place is for the list of the games, which comes back where it was left.
 		this.set_behaviour("halt");
 		this.hide_promotiontable();
 		this.play_box_return = false;			// Fork: set again by play_box_switch_engine(), for the box it has just opened
 		fenbox.blur();							// Fork: behind the box, what is typed there would not show, and Enter would load it
 		fenbox.tabIndex = -1;					// Fork: nor does the Tab key go there
-		fullbox.style.display = "block";
+		if (fullbox.style.display !== "block") {
+			fullbox.style.display = "block";
+			if (!keep_place) {
+				fullbox.scrollTop = 0;			// Fork: the box before this one may have been left scrolled
+			}
+		}
 	},
 
 	hide_fullbox: function() {

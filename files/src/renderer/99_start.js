@@ -209,6 +209,13 @@ input_loop();
 
 fullbox.addEventListener("mousedown", (event) => {
 	hub.fullbox_click(event);
+
+	// Fork: a click that opens another box, or that is beside the fields of this one, would take the keyboard away from the
+	// field that has it.
+
+	if (fullbox.contains(document.activeElement) && !event.target.closest("input, select, textarea")) {
+		event.preventDefault();
+	}
 });
 
 boardfriends.addEventListener("mousedown", (event) => {

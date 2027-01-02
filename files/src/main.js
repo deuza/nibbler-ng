@@ -3352,6 +3352,15 @@ function menu_build() {
 							type: "separator",
 						},
 						{
+							label: translate.t("Other value..."),				// Fork: a box asks for it, and shows the one recommended
+							click: () => {
+								win.webContents.send("call", {
+									fn: "show_node_limit_box",
+									args: [false]
+								});
+							}
+						},
+						{
 							label: translate.t("Up slightly"),
 							accelerator: "CommandOrControl+=",
 							click: () => {
@@ -3461,6 +3470,18 @@ function menu_build() {
 							}
 						},
 						{
+							label: "500",
+							type: "checkbox",
+							checked: false,
+							click: () => {
+								win.webContents.send("call", {
+									fn: "set_node_limit_special",
+									args: [500]
+								});
+								// Will receive an ack IPC which sets menu checks.
+							}
+						},
+						{
 							label: "100",
 							type: "checkbox",
 							checked: false,
@@ -3510,6 +3531,15 @@ function menu_build() {
 						},
 						{
 							type: "separator",
+						},
+						{
+							label: translate.t("Other value..."),				// Fork: a box asks for it, and shows the one recommended
+							click: () => {
+								win.webContents.send("call", {
+									fn: "show_node_limit_box",
+									args: [true]
+								});
+							}
 						},
 						{
 							label: translate.t("Up slightly"),

@@ -161,6 +161,7 @@
 			"Unset": "TODO",								// Clear endgame tablebase folder
 			"Limit - normal": "TODO",						// Node limit for engine in normal circumstances
 				"Unlimited": "TODO",							// ... no node limit (note: other options exist but are not in this list)
+				"Other value...": "TODO",						// ... a box where the user types the limit
 				"Up slightly": "TODO",							// ... increase node limit slightly
 				"Down slightly": "TODO",						// ... decrease node limit slightly
 			"Limit - auto-eval / play": "TODO",				// Node limit for engine when playing or evaluating a game

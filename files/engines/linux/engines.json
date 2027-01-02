@@ -1,11 +1,14 @@
 {
 	"lc0/lc0": {
 		"name": "Lc0 0.32.1, built by install_lc0.sh",
-		"built": true
+		"built": true,
+		"search_nodes_special": 500,
+		"recommended": 1000
 	},
 	"stockfish/stockfish": {
 		"name": "Stockfish 19, bundled with Nibbler-NG",
-		"elo": [1320, 3190]
+		"elo": [1320, 3190],
+		"recommended": 10000000
 	},
 	"arasan/arasanx-64": {
 		"name": "Arasan 27.0, extra engine for Nibbler-NG",
@@ -13,22 +16,26 @@
 		"options": {"OwnBook": false, "MultiPV": 3},
 		"limit_by_time": true,
 		"search_nodes_special": 10000,
-		"elo": [1000, 3450]
+		"elo": [1000, 3450],
+		"recommended": 10000
 	},
 	"fairy-stockfish/fairy-stockfish": {
 		"name": "Fairy-Stockfish 14, extra engine for Nibbler-NG",
 		"extra": true,
-		"elo": [500, 2850]
+		"elo": [500, 2850],
+		"recommended": 10000000
 	},
 	"gaia/gaiachess": {
 		"name": "Gaia 4.5.2, extra engine for Nibbler-NG",
 		"extra": true,
 		"args": ["--no-gui"],
-		"elo": [580, 2640]
+		"elo": [580, 2640],
+		"recommended": 10000000
 	},
 	"velvet/velvet": {
 		"name": "Velvet 8.1.1, extra engine for Nibbler-NG",
 		"extra": true,
-		"elo": [1225, 3000]
+		"elo": [1225, 3000],
+		"recommended": 10000000
 	}
 }

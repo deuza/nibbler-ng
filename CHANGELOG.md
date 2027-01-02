@@ -15,7 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Engine > Choose known engine... and the box of Play > Play against an engine... now give, for each engine that has an Elo setting, the lowest and the highest Elo that it accepts, such as `Elo 1320 to 3190` for Stockfish 19. For an engine that you added yourself, this appears once Nibbler-NG has started it. ENGINES: "Engines included", point "The list of known engines" (in French: "Moteurs fournis", point "La liste des moteurs connus"). TECHNICAL: "Settings files" and "Engines included" (in French: "Fichiers de réglages" and "Moteurs fournis").
 
+- Engine > Limit - normal and Engine > Limit - auto-eval / play have a new entry, Other value..., which opens a box where you can type any number from 1 to 1,000,000,000. The box that asks for the node limit of a new engine has the same field, and says when the limit is a time in milliseconds, as for Arasan. Both mark the number that Nibbler-NG recommends for an engine that it finds by itself. For analysis, it stands for about ten seconds per position: 10,000,000 nodes for Stockfish, for instance, and 1,000 for Lc0 as it comes on Windows. Engine > Choose known engine... shows it too, under the name of the engine. The entry is translated in the 17 languages other than English (in French: Autre valeur...). README: "First steps" and "Safe defaults" (in French: "Premiers pas" and "Réglages par défaut plus sûrs"). ENGINES: "Engines included" and "Setting up an engine" (in French: "Moteurs fournis" and "Régler un moteur"). TECHNICAL: "Engines included" (in French: "Moteurs fournis").
+
 ### Changed
+
+- On a new installation, Lc0 as it comes on Windows, or as `install_lc0.sh` builds it on Linux, now gets a limit of 500 nodes in Engine > Limit - auto-eval / play, instead of 10,000. Without a graphics card, it took nearly two minutes per move, and per position of an automatic analysis. The menu offers 500 too. An engine that you already use keeps its limit. ENGINES: "Setting up an engine", point "A new engine" (in French: "Régler un moteur", point "Un nouveau moteur").
 
 - Lichess > Results (masters) and Lichess > Results (players) now need a Lichess API token, as Load my Lichess games does. Without one, they show the same box, `Please set a Lichess API token first (Lichess > Create or set the API token...).`, and nothing is ticked. Until now, the box said `This likely will not work until you set a Lichess API token.`, and the explorer was ticked all the same. If you delete or revoke the token, the explorer is switched off with it. An explorer that an earlier version left ticked without a token is switched off at startup, without a message. README: "Opening explorer and frequency arrows" (in French: "Explorateur d'ouvertures et flèches de fréquence"). TECHNICAL: "Opening explorer" (in French: "Explorateur d'ouvertures").
 
@@ -48,6 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A PGN file that starts with comments, such as a line that begins with `%` or `;`, now opens on its first game. Until now, Nibbler-NG took these lines for a game: a file with a single game opened a list of two, and the first one was empty. TECHNICAL: "PGN reading fixes", point "Comments up to the end of the line" (in French: "Corrections de la lecture PGN", point "Les commentaires jusqu'à la fin de la ligne").
 
 - The space bar now also stops an analysis started with Analysis > Go and lock engine. Until now, it did nothing.
+
+- A box now opens at its top. Until now, if you had scrolled down the one before it, it opened at the same height. Only the list of the games of a PGN still opens where you left it, until you open another file.
 
 - In a box with a field, the Enter key that ends a word in Chinese or Japanese no longer answers the box at the same time.
 

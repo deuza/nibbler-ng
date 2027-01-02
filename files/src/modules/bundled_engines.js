@@ -4,7 +4,7 @@
 //
 // The folder "engines" holds an engines.json in the format of the one in the settings folder: each key is the path of
 // an executable, each value its entry (args, options, node limits...). A relative key is a path inside the folder, an
-// absolute key is used as it is (the macOS file lists the usual places of Homebrew). Five fields are about the engine,
+// absolute key is used as it is (the macOS file lists the usual places of Homebrew). Six fields are about the engine,
 // and are never copied to its entry in the settings:
 //
 //		"name"			shown next to the engine in Engine > Choose known engine...
@@ -17,6 +17,8 @@
 //						the user (install_lc0.sh, on Linux).
 //		"elo"			the lowest and the highest UCI_Elo that the engine announces, for the lists that show it before the
 //						engine has run once (see hub.engine_elo_string()).
+//		"recommended"	the limit that Nibbler-NG recommends for analysis, in nodes, or in milliseconds if the entry has
+//						"limit_by_time": about ten seconds of search per position (see hub.recommended_node_limit()).
 //
 // An extra engine is looked for in several places, in this order: on Windows, the folder "extra" of the folder "engines"
 // above, where Engine > Install the extra engines... puts it, then this folder "engines" itself, where its archive can be
@@ -54,7 +56,7 @@ exports.user_dirpath = (global.location && querystring.parse(global.location.sea
 
 exports.settings_dirpath = (global.location && querystring.parse(global.location.search.slice(1))["user_data_path"]) || "";
 
-let manifest = null;		// Array of {filepaths, name, requires, extra, built, elo, entry}, made once by read_manifest().
+let manifest = null;		// Array of {filepaths, name, requires, extra, built, elo, recommended, entry}, made once by read_manifest().
 
 function read_manifest() {
 
@@ -97,6 +99,7 @@ function read_manifest() {
 		delete entry.extra;
 		delete entry.built;
 		delete entry.elo;
+		delete entry.recommended;
 
 		let extra = value.extra === true;
 		let built = value.built === true;
@@ -121,6 +124,7 @@ function read_manifest() {
 			extra: extra,
 			built: built,
 			elo: value.elo,
+			recommended: value.recommended,
 			entry: entry,
 		});
 	}
@@ -163,6 +167,14 @@ exports.elo = (filepath) => {
 
 	let o = find(filepath);
 	return o ? o.elo : undefined;
+};
+
+exports.recommended = (filepath) => {
+
+	// The limit that Nibbler-NG recommends to analyse with an engine that came with it, or null.
+
+	let o = find(filepath);
+	return o && typeof o.recommended === "number" ? o.recommended : null;
 };
 
 exports.newentry = (filepath) => {
