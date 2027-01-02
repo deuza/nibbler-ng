@@ -181,7 +181,7 @@ Jouer > Jouer contre un moteur... ouvre une boîte où vous faites trois choix, 
 
 ![La boîte de Jouer contre un moteur, avec Stockfish et un Elo de 1500](files/misc/screenshots/fr/play-box.png)
 
-1. **Quel moteur.** La boîte affiche le moteur en service et, en dessous, les autres moteurs que Nibbler-NG connaît (ceux de Moteur > Choisir moteur connu...). Cliquez sur l'un d'eux pour changer d'adversaire : la boîte revient dès qu'il est prêt. Si Lc0 est l'un d'eux, ou s'il est en service, une ligne `Maia` s'ajoute en tête de liste : cliquez dessus pour jouer contre les réseaux Maia, qui utilisent ce moteur (voir [Réseaux Maia fournis](ENGINES.fr.md#réseaux-maia-fournis) dans ENGINES.fr.md).
+1. **Quel moteur.** La boîte affiche le moteur en service et, en dessous, les autres moteurs que Nibbler-NG connaît (ceux de Moteur > Choisir moteur connu...), avec l'Elo que chacun accepte, s'il a un réglage d'Elo. Cliquez sur l'un d'eux pour changer d'adversaire : la boîte revient dès qu'il est prêt. Si Lc0 est l'un d'eux, ou s'il est en service, une ligne `Maia` s'ajoute en tête de liste : cliquez dessus pour jouer contre les réseaux Maia, qui utilisent ce moteur (voir [Réseaux Maia fournis](ENGINES.fr.md#réseaux-maia-fournis) dans ENGINES.fr.md).
 
    ![La même boîte après un clic sur Maia](files/misc/screenshots/fr/play-box-maia.png)
 

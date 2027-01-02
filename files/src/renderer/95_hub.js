@@ -1252,6 +1252,7 @@ let hub_props = {
 
 			this.set_behaviour("halt");					// Likely redundant (should be "halt" anyway), but ensures the hub is in a sane state.
 			this.engine.send_ucinewgame();				// Relies on the engine not running.
+			this.remember_engine_elo();					// Fork
 			if (this.play_box_showing()) {
 				this.draw_play_box();					// Fork: what this engine offers is known now (Play > Play against an engine...)
 			}
@@ -1493,7 +1494,7 @@ let hub_props = {
 	// While the game is played, nothing on screen tells what the engine thinks, and what would end the game asks the user
 	// first (see play_game_running()).
 
-	play_box_offer: function() {
+	play_box_offer: function(for_maia = this.play_box_maia) {
 
 		// What the engine that runs can be asked for a game against it:
 		//
@@ -1523,7 +1524,7 @@ let hub_props = {
 		// search tree when its network changes, so that each change needs ClearTree (see send_play_network()), which
 		// Lc0 has from 0.31 and only announces with --show-hidden (see engine.setup()).
 
-		if (this.play_box_maia) {
+		if (for_maia) {
 
 			let levels = this.maia_levels();
 
@@ -1746,8 +1747,11 @@ let hub_props = {
 			let name = bundled_engines.name(filepath);
 			let nm = name ? `<span class="gray">, ${SafeStringHTML(name)}</span>` : "";
 
+			let elo = this.engine_elo_string(filepath);
+			let el = elo ? `<span class="gray">, ${elo}</span>` : "";
+
 			others.push(`<div class="enginechooser" id="play_engine_chooser_${this.play_engine_choices.length}"><span class="gray">${dirname}</span>` +
-						`<br>    ${basename}${nm}</div>`);
+						`<br>    ${basename}${nm}${el}</div>`);
 
 			this.play_engine_choices.push(filepath);				// After the above calc using length
 		}
@@ -1858,6 +1862,34 @@ let hub_props = {
 
 	play_box_showing: function() {						// Whether the box on screen is this one: it alone has this Cancel.
 		return fullbox.style.display === "block" && document.getElementById("play_cancel") !== null;
+	},
+
+	remember_engine_elo: function() {
+
+		// Called once the engine is ready: the lowest and the highest Elo that it has announced go in its entry of engines.json,
+		// so that the lists of engines show them when it does not run. They are updated each time, as it may be another version.
+
+		let offer = this.play_box_offer(false);
+
+		if (offer.kind === "elo" || offer.kind === "maia3") {
+			engineconfig[this.engine.filepath].elo = [offer.min, offer.max];
+		} else {
+			delete engineconfig[this.engine.filepath].elo;
+		}
+	},
+
+	engine_elo_string: function(filepath) {
+
+		// For the lists of engines: "Elo 1320 to 3190", or "" for an engine that has no such setting, or that has never run and
+		// did not come with Nibbler-NG.
+
+		let elo = engineconfig[filepath] && engineconfig[filepath].elo || bundled_engines.elo(filepath);
+
+		if (!Array.isArray(elo) || typeof elo[0] !== "number" || typeof elo[1] !== "number") {
+			return "";
+		}
+
+		return `Elo ${elo[0]} to ${elo[1]}`;
 	},
 
 	play_box_message: function(s, colour) {				// The colour is a class of nibbler.css: "red", "yellow"...
@@ -6347,8 +6379,13 @@ let hub_props = {
 			let name = bundled_engines.name(filepath);
 			let nm = name ? `<span class="gray">, ${SafeStringHTML(name)}</span>` : "";
 
+			// Fork: the Elo, on a line of its own: after a long name, it could be cut off.
+
+			let figures = this.engine_elo_string(filepath);
+			let fg = figures ? `<br><span class="gray">    ${figures}</span>` : "";
+
 			divs.push(`<div class="enginechooser" id="engine_chooser_${this.engine_choices.length}"><span class="gray">${dirname}</span>` +
-					  `<br>    ${basename}${nm}${ac}</div>`);
+					  `<br>    ${basename}${nm}${ac}${fg}</div>`);
 
 			this.engine_choices.push(filepath);					// After the above calc using length
 		}

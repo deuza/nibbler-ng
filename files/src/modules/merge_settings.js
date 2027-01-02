@@ -8,6 +8,8 @@
 // config_io.js and engineconfig_io.js have one of these objects each. The values compared are the entries of the file: a
 // setting, or an engine with all that is set for it. entries_may_go says whether an entry that has left the file was removed
 // on purpose, as an engine is. A setting only does so if another version of Nibbler-NG, which does not know it, wrote the file.
+// The Elo that an engine announces is only noted in its entry here (see hub.remember_engine_elo()): that alone changes nothing,
+// and if the entry has changed in the file, it is the one of the file that stays.
 
 const fs = require("fs");
 
@@ -17,6 +19,10 @@ function copy(o) {
 
 function same(a, b) {
 	return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function without_elo(o) {
+	return o && o.elo ? Object.assign({}, o, {elo: undefined}) : o;
 }
 
 module.exports = (entries_may_go) => {
@@ -48,7 +54,7 @@ module.exports = (entries_may_go) => {
 			let ret = {};
 
 			for (let key of new Set(Object.keys(ours).concat(Object.keys(in_file)))) {
-				let theirs = !same(in_file[key], file_had[key]) && same(ours[key], we_had[key]);
+				let theirs = !same(in_file[key], file_had[key]) && same(without_elo(ours[key]), without_elo(we_had[key]));
 				let from = theirs && (entries_may_go || in_file[key] !== undefined) ? in_file : ours;
 				if (from[key] !== undefined) {
 					ret[key] = from[key];

@@ -181,7 +181,7 @@ Play > Play against an engine... opens a box with three choices to make, then st
 
 ![The box of Play against an engine, with Stockfish and an Elo of 1500](files/misc/screenshots/en/play-box.png)
 
-1. **Which engine.** The box names the engine that is running. Below it are the other engines that Nibbler-NG knows, those of Engine > Choose known engine...: click one to play against it instead, and the box comes back when that engine is ready. If Lc0 is one of them or is running, the list starts with one more line, `Maia`: click it to play against the Maia networks, which run on Lc0 (see [Maia networks included](ENGINES.md#maia-networks-included) in ENGINES.md).
+1. **Which engine.** The box names the engine that is running. Below it are the other engines that Nibbler-NG knows, those of Engine > Choose known engine..., with the Elo that each one accepts, if it has an Elo setting: click one to play against it instead, and the box comes back when that engine is ready. If Lc0 is one of them or is running, the list starts with one more line, `Maia`: click it to play against the Maia networks, which run on Lc0 (see [Maia networks included](ENGINES.md#maia-networks-included) in ENGINES.md).
 
    ![The same box after a click on Maia](files/misc/screenshots/en/play-box-maia.png)
 
