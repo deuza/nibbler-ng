@@ -2575,8 +2575,9 @@ let hub_props = {
 	// who the player is, in which language and how the AI should answer, and whether the engine evaluates the whole game
 	// first. If it does, the engine goes through the main line as Analysis > Auto-evaluate line does, from the start of
 	// the game, with the limit chosen in the box and, for an engine that is not of the Lc0 family, one line (MultiPV 1),
-	// which is faster; the MultiPV of the engine comes back afterwards. The prompt is made when the last position is
-	// reached. Meanwhile, if a Lichess API token is set, the opening explorer of Lichess names the opening.
+	// which is faster; the MultiPV of the engine comes back afterwards. The box proposes seconds if the engine is limited by
+	// time, as Arasan is: it ignores a limit in nodes, and would judge the game at a low depth. The prompt is made when the last
+	// position is reached. Meanwhile, if a Lichess API token is set, the opening explorer of Lichess names the opening.
 	//
 	// The name and the Elo of the player are saved in config.json only if the user says so. Nothing is ever sent to an
 	// AI by Nibbler-NG: the user pastes the prompt where they want.
@@ -2623,7 +2624,7 @@ let hub_props = {
 			question: "",
 			remember: config.ai_remember !== false,
 			analyse: config.ai_analyse !== false,
-			unit: config.ai_limit_unit === "seconds" ? "seconds" : "nodes",
+			unit: config.ai_limit_unit === "seconds" || engineconfig[this.engine.filepath].limit_by_time ? "seconds" : "nodes",
 		};
 
 		this.ai_box.limit = this.ai_limit_text(this.ai_box.unit);
@@ -2846,7 +2847,9 @@ let hub_props = {
 		config.ai_remember = b.remember;
 
 		if (b.analyse) {
-			config.ai_limit_unit = b.unit;
+			if (!engineconfig[this.engine.filepath].limit_by_time) {		// Else the seconds are for this engine, not for the others.
+				config.ai_limit_unit = b.unit;
+			}
 			if (b.unit === "seconds") {
 				config.ai_limit_seconds = limit;
 			} else {

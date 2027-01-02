@@ -73,6 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A box now opens at its top. Until now, if you had scrolled down the one before it, it opened at the same height. Only the list of the games of a PGN still opens where you left it, until you open another file.
 
+- Play > AI game analysis... now proposes a limit in seconds to an engine that is limited by time, such as Arasan. Until now, it proposed 1,000,000 nodes to every engine. Arasan ignores a number of nodes: it judged a whole game in about two seconds, at a low depth, and the prompt gave the AI mistakes that were none. README: "AI game analysis" (in French: "Analyse de votre partie par IA"). TECHNICAL: section of the same name, point "The evaluation of the whole game" (in French: "L'évaluation de toute la partie").
+
 - In a box with a field, the Enter key that ends a word in Chinese or Japanese no longer answers the box at the same time.
 
 - Three texts were wrong. The warning at the top of `config.json` said that what you change there while Nibbler-NG runs is lost: it is kept, but Nibbler-NG does not see it before its next start. The box of Lichess > Send this game to a private study... said that Lichess takes 3000 moves: these are half-moves. The final box of AI game analysis said that the prompt has the figures of the engine, even when it has none. TECHNICAL: "Settings files" and "Error messages" (in French: "Fichiers de réglages" and "Messages d'erreur").
