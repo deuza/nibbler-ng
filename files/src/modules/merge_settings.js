@@ -27,12 +27,12 @@ function without_elo(o) {
 
 module.exports = (entries_may_go) => {
 
-	let file_had = null;				// What the file had the last time that it was read or written here, and...
+	let file_had = null;				// What we knew of the file the last time that it was read or written here, and...
 	let we_had = null;					// ...what we had then: a new version adds settings, or repairs one.
 
 	return {
 
-		remember: function(in_file, ours) {
+		remember: function(in_file, ours) {			// Once the file is written, both are ours: what another window has set stays a change.
 			file_had = copy(in_file);
 			we_had = copy(ours);
 		},

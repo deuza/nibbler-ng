@@ -381,7 +381,7 @@ exports.save = (cfg) => {
 
 	try {
 		fs.writeFileSync(exports.filepath, JSON.stringify(out, null, "\t"));
-		settings.remember(out, ours);
+		settings.remember(ours, ours);
 	} catch (err) {
 		console.log(err.toString());		// alert() might not be available.
 	}

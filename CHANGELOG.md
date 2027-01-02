@@ -67,6 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A PGN file that starts with comments, such as a line that begins with `%` or `;`, now opens on its first game. Until now, Nibbler-NG took these lines for a game: a file with a single game opened a list of two, and the first one was empty. TECHNICAL: "PGN reading fixes", point "Comments up to the end of the line" (in French: "Corrections de la lecture PGN", point "Les commentaires jusqu'à la fin de la ligne").
 
+- When two Nibbler-NG are open at the same time, what you set in one, such as a new engine or a Lichess API token, could still be lost when you closed the other. This happened if the other one had already saved its settings since then, after you answered one of its boxes for example. Each now keeps what you set in the other, however many times it saves. TECHNICAL: "Settings files" (in French: "Fichiers de réglages").
+
 - The space bar now also stops an analysis started with Analysis > Go and lock engine. Until now, it did nothing.
 
 - A box now opens at its top. Until now, if you had scrolled down the one before it, it opened at the same height. Only the list of the games of a PGN still opens where you left it, until you open another file.
