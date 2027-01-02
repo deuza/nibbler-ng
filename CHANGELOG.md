@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.7.0] - 2027-01-02
+
 ### Added
 
 - Play > Take back move (Ctrl/Cmd+Enter) takes back your last move in a game against an engine, with the reply of the engine if it has come. You play another move, and the game goes on at the same strength, with the analysis still hidden. What you take back disappears from the game, and from the PGN that you save. It works while the engine is thinking, and also once the game is over on the board, after a checkmate for example. Until now, you had to leave the game, go back with the arrow keys, then resume the game with Play > Play this colour (F9), which still works. The entry is translated in the 17 languages other than English (in French: Jouer > Reprendre le coup). README: "Play against an engine", points "Taking a move back" and "Resuming a game that you left" (in French: "Jouer contre un moteur", points "Reprendre un coup" and "Continuer une partie que vous avez quittée"). TECHNICAL: new point "Taking a move back" of "Play against an engine" (in French: "Reprendre un coup").
@@ -46,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Ubuntu 24.04 or later, the README now asks you to install Nibbler-NG with `install_linux.sh`, which takes care of what Ubuntu requires. How to start an archive extracted by hand, with `--no-sandbox`, is in TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
 
 - The version numbers of this changelog are links: GitHub compares each version with the one before.
+
+- All the screenshots of the documentation were taken again with this version, in English and in French. Two are new: the box of File > Game information..., and a game with Play > Show evaluation during the game. README: "First steps" and "Evaluation during a game against an engine" (in French: "Premiers pas" and "Évaluation pendant une partie contre un moteur").
 
 ### Removed
 
@@ -538,7 +542,8 @@ First release of this fork, with its own version numbers from now on. It is base
 - `builder.py` keeps the Unix permissions of the Electron archive, so the Linux binary is executable.
 - Fixes made upstream since 2.5.8: clipboard with recent Electron versions, UCI check options sent as lowercase `true` / `false`, more text from engines and files escaped before display, online position lookups cached without move numbers, graph redrawn only when needed, and several robustness fixes.
 
-[Unreleased]: https://github.com/deuza/nibbler-ng/compare/v4.6.1...HEAD
+[Unreleased]: https://github.com/deuza/nibbler-ng/compare/v4.7.0...HEAD
+[4.7.0]: https://github.com/deuza/nibbler-ng/compare/v4.6.1...v4.7.0
 [4.6.1]: https://github.com/deuza/nibbler-ng/compare/v4.6.0...v4.6.1
 [4.6.0]: https://github.com/deuza/nibbler-ng/compare/v4.5.0...v4.6.0
 [4.5.0]: https://github.com/deuza/nibbler-ng/compare/v4.4.0...v4.5.0
