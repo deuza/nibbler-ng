@@ -357,6 +357,14 @@ function NewEngine(hub) {
 			return;
 		}
 
+		// Fork: the arbiter evaluates the game that this engine plays: the tree keeps its evaluations alone (see 76_arbiter.js).
+		// So it does once the game is over or left, while this engine, which is told to stop, still sends its last lines.
+
+		if (arbiter.active() || arbiter.line.includes(this.search_running.node)) {
+			if (config.log_info_lines) Log("(ignore playing) < " + line);
+			return;
+		}
+
 		this.hub.info_handler.receive(this, this.search_running, line);		// Responsible for logging lines that get this far.
 	};
 

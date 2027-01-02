@@ -13,7 +13,7 @@
 // All this needs the permission study:write, which Lichess can't add to an existing token (see show_lichess_token_box()).
 
 const LICHESS_STUDY_MAX_LENGTH = 100000;		// Lichess takes no longer PGN (StudyPgnImport in lila)...
-const LICHESS_STUDY_MAX_NODES = 3000;			// ...and no more moves, those of the variations included (Chapter.maxNodes).
+const LICHESS_STUDY_MAX_NODES = 3000;			// ...and no more half-moves, those of the variations included (Chapter.maxNodes).
 const LICHESS_CHAPTER_NAME_LENGTH = 80;			// It keeps no more characters of the name of a chapter (Chapter.fixName).
 
 function LichessStudyPGN(root, fields) {
@@ -28,7 +28,9 @@ function LichessStudyPGN(root, fields) {
 	];
 
 	for (let name of ["WhiteTitle", "BlackTitle", "WhiteTeam", "BlackTeam", "WhiteFideId", "BlackFideId", "TimeControl", "Termination", "Board"]) {
-		tags.push([name, LichessImportTag(root, name)]);
+		if (name !== "Termination" || !moves_changed(root)) {		// That of another game, as in the saved PGN.
+			tags.push([name, LichessImportTag(root, name)]);
+		}
 	}
 
 	let movetext = make_movetext(root, fields.result);
@@ -64,7 +66,7 @@ const lichess_study = {
 			return;
 		}
 
-		let record = hub.ai_play_record && hub.ai_play_record.root === root ? hub.ai_play_record : null;
+		let record = hub.play_record(root);
 
 		let b = {
 			root: root,
@@ -121,9 +123,8 @@ const lichess_study = {
 				return;
 			}
 
-			if (record) {
-				let side = record.colour === "w" ? "white" : "black";
-				b.fields[side] = b.fields[side] || username;
+			if (record && player_unnamed(root, record.colour === "w" ? "White" : "Black")) {
+				b.fields[record.colour === "w" ? "white" : "black"] = username;
 			}
 
 			b.chapter = ([b.fields.white, b.fields.black].filter(s => s).join(" - ") || b.fields.event).slice(0, LICHESS_CHAPTER_NAME_LENGTH);
@@ -288,7 +289,7 @@ const lichess_study = {
 		let count = get_ordered_nodes(b.root).filter(o => typeof o !== "string").length - 1;		// The root is not a move.
 
 		if (form.pgn.length > LICHESS_STUDY_MAX_LENGTH || count > LICHESS_STUDY_MAX_NODES) {
-			this.draw(`This game is too long for a study. Lichess takes ${LICHESS_STUDY_MAX_NODES} moves, variations included, and ${LICHESS_STUDY_MAX_LENGTH} characters.\n` +
+			this.draw(`This game is too long for a study. Lichess takes ${LICHESS_STUDY_MAX_NODES} half-moves, variations included, and ${LICHESS_STUDY_MAX_LENGTH} characters.\n` +
 				`With fewer statistics in File > PGN saved statistics, it gets shorter.`);
 			return;
 		}

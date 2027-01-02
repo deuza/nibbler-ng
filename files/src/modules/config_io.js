@@ -20,7 +20,7 @@ function Config() {}			// This exists solely to make instanceof work.
 Config.prototype = {};
 
 exports.defaults = {
-	"warning": "EDITING THIS FILE WHILE NIBBLER IS RUNNING WILL GENERALLY CAUSE YOUR EDITS TO BE LOST.",
+	"warning": "EDIT THIS FILE ONLY WHILE NIBBLER-NG IS CLOSED: IT DOES NOT SEE YOUR CHANGES BEFORE ITS NEXT START.",
 
 	"language": "English",
 
@@ -123,6 +123,7 @@ exports.defaults = {
 	"pgn_m": false,
 	"pgn_wdl": false,
 	"pgn_eval_command": true,				// Write [%eval] into saved PGN, and read it back when loading. Fork: on by default since Nibbler-NG.
+	"pgn_opening": false,					// Fork: write the ECO and Opening tags into saved PGN (see renderer/62_openings.js).
 
 	"pgn_dialog_folder": "",
 	"engine_dialog_folder": "",
@@ -153,6 +154,7 @@ exports.defaults = {
 	"play_elo": 1500,			// Fork: strength last chosen in Play > Play against an engine... (the Elo typed, for an engine or for Maia).
 	"play_skill": null,			// Fork: the Skill Level last typed there, for an engine without an Elo setting. Null: the middle of its scale.
 	"play_movetime": 1000,		// Fork: time the engine takes for each of its moves, in ms, in a game at a chosen Elo or Skill Level.
+	"play_evaluation": false,	// Fork: Play > Show evaluation during the game: Stockfish evaluates a game against an engine (see renderer/76_arbiter.js).
 	"play_delay_min": 500,		// Fork: least time before a move of the engine shows, in ms, counted from the move before, in a game of that box.
 	"play_delay_max": 1500,		// Fork: and the most: each move draws its time between the two. No menu.
 	"extra_engines_url": "",	// Fork: address to download the archive of extra engines from, in place of the release of this version. No menu.
@@ -287,14 +289,19 @@ function fix(cfg) {
 
 	// Fork: the online API is one of the two explorers of Lichess, or nothing. ChessDB.cn was removed (a config.json
 	// that still names it means no online API). The key look_past_25 is gone too: it is no longer read, nor written.
+	// Without a Lichess API token, no explorer is ticked (see toggle_looker_api() in 95_hub.js).
 
-	if (cfg.looker_api !== "lichess_masters" && cfg.looker_api !== "lichess_plebs") {
+	if ((cfg.looker_api !== "lichess_masters" && cfg.looker_api !== "lichess_plebs") || !cfg.lichess_token) {
 		cfg.looker_api = null;
 	}
 
 	// Too many people are setting this...
 
 	cfg.show_engine_state = exports.defaults.show_engine_state;
+
+	// Fork: a file written by an older version has its warning.
+
+	cfg.warning = exports.defaults.warning;
 }
 
 let settings = merge_settings(false);		// Fork: what the file had, for save().
@@ -374,7 +381,7 @@ exports.save = (cfg) => {
 
 	try {
 		fs.writeFileSync(exports.filepath, JSON.stringify(out, null, "\t"));
-		settings.remember(out, ours);
+		settings.remember(ours, ours);
 	} catch (err) {
 		console.log(err.toString());		// alert() might not be available.
 	}

@@ -54,6 +54,35 @@ function readable_buffer(buf) {
 	return buf;
 }
 
+function no_game_in(buf) {
+
+	// Fork: whether these first lines of a PGN file, those before its first tag, hold no game: they are empty, or comments
+	// that say where the file comes from, in braces, or after a semicolon or a percent sign until the end of the line.
+
+	let i = buf[0] === 239 && buf[1] === 187 && buf[2] === 191 ? 3 : 0;		// After the byte order mark (BOM).
+	let inside_brace = false;
+
+	for (; i < buf.length; i++) {
+
+		let c = buf[i];
+
+		if (inside_brace) {
+			inside_brace = c !== 125;									// The closing brace }
+		} else if (c === 123) {											// The opening brace {
+			inside_brace = true;
+		} else if (c === 59 || c === 37) {								// ; and %: the next line is the next thing to read.
+			i = buf.indexOf(10, i);
+			if (i === -1) {
+				return true;
+			}
+		} else if (c > 32) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
 function decode_line(buf) {
 
 	// Fork: the text of a line of tags. The PGN standard has Latin-1, and many old files are in it, or in its Windows version.
@@ -183,6 +212,115 @@ function PGNToClipboard(node) {
 
 // ------------------------------------------------------------------------------------------------------------------------------
 
+// Fork: the tags that describe the moves of a game, or that lead to its page on Lichess or Chess.com. Once the moves have changed,
+// they are those of another game.
+
+const PGN_TAGS_OF_THE_MOVES = [
+	"ECO", "NIC", "Opening", "Variation", "SubVariation", "PlyCount", "Termination",
+	"GameId", "GameURL", "ChapterURL", "CurrentPosition", "ECOUrl", "Link",
+];
+
+function moves_changed(root) {					// Fork: whether the game is no longer the one that was loaded. Never for one begun here.
+	return typeof root.loaded_line === "string" && root.loaded_line !== GameLine(root);
+}
+
+function tag_typed(root, name) {				// Fork: whether the user has typed that tag, or emptied it, in the box of File > Game information...
+	return Boolean(root.typed_tags && root.typed_tags.includes(name));
+}
+
+function tag_outdated(root, name) {				// Fork: whether that tag is one of the above, and that of other moves. One that the user has typed stays.
+	return PGN_TAGS_OF_THE_MOVES.includes(name) && moves_changed(root) && !tag_typed(root, name);
+}
+
+function pgn_result(root, tag = root.tags.Result) {
+
+	// Let's set the Result tag if possible...
+	//
+	// Fork: that of the PGN only. The game keeps its own, or the result of a checkmate would stay after the moves have changed.
+	// The moves that follow a resignation do not count (see GameNodes()).
+
+	let main_line_end = GameNodes(root).pop();
+	let terminal_reason = main_line_end.terminal_reason();
+	let result = tag;
+
+	if (terminal_reason === "") {
+		// Pass - leave it unchanged since we know nothing
+	} else if (terminal_reason === "Checkmate") {
+		result = main_line_end.board.active === "w" ? "0-1" : "1-0";
+	} else if (!won_before_the_claim(root, terminal_reason, tag)) {
+		result = "1/2-1/2";
+	}
+
+	return result;
+}
+
+function player_unnamed(root, colour) {			// Fork: whether "White" or "Black" is still what NewRoot() says. A name left empty is "?".
+	return root.tags[colour] === colour;
+}
+
+function pgn_players(root) {
+
+	// Fork: the players of a game against an engine, as tags of a PGN, where the game still has the names that NewRoot() gives:
+	// the engine, with the strength chosen for it, and the user, if the name is known (see config.ai_player_name). Nothing for
+	// any other game.
+
+	let players = {};
+	let record = hub.play_record(root);
+
+	if (!record) {
+		return players;
+	}
+
+	let [user, engine] = record.colour === "w" ? ["White", "Black"] : ["Black", "White"];
+
+	if (player_unnamed(root, engine)) {
+		let fields = LichessImportFields(root, record);
+		players[engine] = fields[engine.toLowerCase()];
+		players[`${engine}Elo`] = fields[`${engine.toLowerCase()}_elo`];
+	}
+
+	if (player_unnamed(root, user) && typeof config.ai_player_name === "string" && config.ai_player_name) {
+		players[user] = config.ai_player_name;
+	}
+
+	return players;
+}
+
+function pgn_tags(root) {
+
+	// Fork: the tags of the PGN, {name: value}, in plain text and in the order in which they are written. Those of the file that
+	// was opened all stay, but for the ones of its first position, which make_pgn_string() writes, and for what Nibbler-NG adds
+	// to the games that it loads from Lichess (see download_lichess_games()). A variant that Nibbler-NG does not play stays too.
+
+	let tags = Object.create(null);
+
+	for (let name of Object.keys(root.tags)) {
+		if (!/^\w+$/.test(name) || ["FEN", "SetUp", "LichessImportOf", "LichessBroadcastOf"].includes(name)) {
+			continue;
+		}
+		if (name === "Variant" && !LichessUnplayableVariant(UnsafeStringHTML(root.tags.Variant))) {
+			continue;
+		}
+		if (tag_outdated(root, name)) {
+			continue;
+		}
+		tags[name] = UnsafeStringHTML(name === "Result" ? pgn_result(root) : root.tags[name]);		// Undo HTML escaping.
+	}
+
+	Object.assign(tags, pgn_players(root));
+
+	if (config.pgn_opening || root.pgn_opening) {				// root.pgn_opening: for this game alone, see game_info.apply().
+		let opening = openings.find(root);
+		for (let name of opening ? ["ECO", "Opening"] : []) {
+			if ((!tags[name] || tags[name] === "?") && !tag_typed(root, name)) {		// What the file or the user says comes first.
+				tags[name] = opening[name];
+			}
+		}
+	}
+
+	return tags;
+}
+
 function make_pgn_string(node) {
 
 	let root = node.get_root();
@@ -192,31 +330,15 @@ function make_pgn_string(node) {
 		root.tags = Object.create(null);
 	}
 
-	// Let's set the Result tag if possible...
-	//
-	// Fork: that of the PGN only. The game keeps its own, or the result of a checkmate would stay after the moves have changed.
-
-	let main_line_end = root.get_end();
-	let terminal_reason = main_line_end.terminal_reason();
-	let result = root.tags.Result;
-
-	if (terminal_reason === "") {
-		// Pass - leave it unchanged since we know nothing
-	} else if (terminal_reason === "Checkmate") {
-		result = main_line_end.board.active === "w" ? "0-1" : "1-0";
-	} else if (!won_before_the_claim(root, terminal_reason)) {
-		result = "1/2-1/2";
-	}
+	let result = pgn_result(root);
 
 	// Convert tag object to PGN formatted strings...
 
 	let tags = [];
 
-	for (let t of ["Event", "Site", "Date", "Round", "White", "Black", "Result"]) {
-		let tag = t === "Result" ? result : root.tags[t];
+	for (let [t, tag] of Object.entries(pgn_tags(root))) {
 		if (tag) {
-			let val = SafeStringPGN(UnsafeStringHTML(tag));		// Undo HTML escaping then add PGN escaping.
-			tags.push(`[${t} "${val}"]`);
+			tags.push(`[${t} "${SafeStringPGN(tag)}"]`);		// Add PGN escaping.
 		}
 	}
 
@@ -233,12 +355,17 @@ function make_pgn_string(node) {
 	return final;
 }
 
-function won_before_the_claim(root, terminal_reason) {
+function won_before_the_claim(root, terminal_reason, tag = root.tags.Result) {
 
 	// Fork: whether the Result tag names a winner although the last position is there for the third time, or after 50 moves
 	// without a capture nor a pawn move. A player has to claim these two draws: if none did, the game may have been won on time.
+	// Not if the moves have changed since the game was loaded: the tag is that of another game.
 
-	return ["Triple Repetition", "50 Move Rule"].includes(terminal_reason) && ["1-0", "0-1"].includes(root.tags.Result);
+	if (moves_changed(root)) {
+		return false;
+	}
+
+	return ["Triple Repetition", "50 Move Rule"].includes(terminal_reason) && ["1-0", "0-1"].includes(tag);
 }
 
 function make_movetext(node, result) {

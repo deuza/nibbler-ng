@@ -10,6 +10,7 @@
 			"Set up a position...": "TODO",
 			"Open PGN...": "TODO",							// Portable game notation file
 			"Load FEN / PGN from clipboard": "TODO",		// Examines clipboard for valid FEN or PGN data
+			"Game information...": "TODO",					// Names of the players, event, result...
 			"Save this game...": "TODO",					// Saves as PGN
 			"Write PGN to clipboard": "TODO",
 			"PGN saved statistics": "TODO",					// Has submenu of which statistics to save to PGN variations...
@@ -20,6 +21,7 @@
 				"...out of total": "TODO",						// ... display total N
 				"Depth (A/B only)": "TODO",						// ... search depth, only displayed if alphabeta-style engine
 				"Evaluation": "TODO",
+				"Opening and ECO code": "TODO",					// Name of the opening and its code in the Encyclopaedia of Chess Openings
 			"Cut": "TODO",
 			"Copy": "TODO",
 			"Paste": "TODO",
@@ -161,6 +163,7 @@
 			"Unset": "TODO",								// Clear endgame tablebase folder
 			"Limit - normal": "TODO",						// Node limit for engine in normal circumstances
 				"Unlimited": "TODO",							// ... no node limit (note: other options exist but are not in this list)
+				"Other value...": "TODO",						// ... a box where the user types the limit
 				"Up slightly": "TODO",							// ... increase node limit slightly
 				"Down slightly": "TODO",						// ... decrease node limit slightly
 			"Limit - auto-eval / play": "TODO",				// Node limit for engine when playing or evaluating a game
@@ -188,7 +191,9 @@
 		"Play": "TODO",									// Top level menu item for playing against the engine
 			"Play this colour": "TODO",						// Engine itself plays current colour from now on
 			"Play against an engine...": "TODO",
+			"Take back move": "TODO",						// Takes back the last move of the user, and the answer of the engine
 			"Resign": "TODO",
+			"Show evaluation during the game": "TODO",		// Evaluation of each move, in a game against an engine
 			"AI game analysis...": "TODO",
 			"Mate puzzles": "TODO",
 				"New puzzle": "TODO",

@@ -3,7 +3,7 @@
 <div class="hero">
 <div>
 <h1>Nibbler:<br>The Next Generation</h1>
-<p>Nibbler-NG affiche en direct l'analyse d'un moteur d'échecs. Passez vos parties au crible, affrontez-le au niveau de votre choix et résolvez des problèmes de mat.</p>
+<p>Nibbler-NG affiche en direct l'analyse d'un moteur d'échecs. Passez vos parties au crible, affrontez le moteur au niveau de votre choix et résolvez des problèmes de mat.</p>
 <p class="actions"><a class="button" href="#download">Télécharger la version {{version}}</a> <a class="button second" href="{{manual}}">Lire le manuel</a></p>
 <p class="small">Logiciel libre pour Windows, Linux et macOS</p>
 </div>
@@ -25,7 +25,7 @@
 <section>
 <div>
 <h2>Un adversaire à votre niveau</h2>
-<p>Choisissez le moteur, son Elo et votre couleur : la partie commence. L'analyse reste cachée pendant que vous jouez, et revient une fois la partie finie.</p>
+<p>Choisissez le moteur, son Elo et votre couleur : la partie commence. Vous pouvez reprendre vos coups. L'analyse reste cachée pendant que vous jouez, et revient une fois la partie finie. Vous pouvez quand même demander qui a l'avantage.</p>
 <p><a href="{{page play-against-an-engine}}">Jouer contre un moteur</a></p>
 </div>
 {{screenshot play-game}}
@@ -35,7 +35,7 @@
 <section class="strengths">
 <div>
 <h2>Des adversaires de {{elo_low}} à {{elo_high}} Elo</h2>
-<p>Stockfish est fourni sous Windows et Linux. Les réseaux Maia, entraînés sur des parties de joueurs de Lichess, sont fournis sur les trois systèmes et fonctionnent avec Lc0. Les autres moteurs s'installent à la demande, sous Windows et Linux. Chacun a sa propre échelle : son Elo n'est qu'un repère.</p>
+<p>Stockfish est fourni sous Windows et Linux. Les réseaux Maia, entraînés sur des parties de joueurs de Lichess, sont fournis sur les trois systèmes, mais il leur faut le moteur Lc0 (Leela Chess Zero). Les autres moteurs s'installent à la demande, sous Windows et Linux. Chacun a sa propre échelle : son Elo n'est qu'un repère.</p>
 <p><a href="{{page engines-at-a-glance}}">Les moteurs, système par système</a></p>
 </div>
 {{elo}}
@@ -53,7 +53,7 @@
 <section>
 <div>
 <h2>Lichess dans un seul menu</h2>
-<p>Retrouvez vos parties, vos études et vos problèmes dans une liste, grâce à un jeton personnel créé sur Lichess. Le problème du jour s'ouvre sans jeton. L'explorateur d'ouvertures donne, pour chaque coup, les résultats des maîtres ou ceux de tous les joueurs. Vous pouvez aussi publier une partie sur Lichess, ou la garder dans une étude privée.</p>
+<p>Retrouvez vos parties, vos études et vos problèmes dans une liste, grâce à un jeton personnel créé sur Lichess. Avec le même jeton, l'explorateur d'ouvertures donne, pour chaque coup, les résultats des maîtres ou ceux de tous les joueurs. Le problème du jour s'ouvre sans jeton. Vous pouvez aussi publier une partie sur Lichess, ou la garder dans une étude privée.</p>
 <p><a href="{{page lichess}}">Lichess</a></p>
 </div>
 {{screenshot online-api}}
@@ -80,7 +80,7 @@
 <h2>Et aussi</h2>
 <ul>
 <li><a href="{{page ai-game-analysis}}">Analyse de votre partie par IA</a> : Nibbler-NG prépare un prompt avec votre partie et l'évaluation du moteur pour chaque coup. Vous le collez ensuite dans l'IA de votre choix. Nibbler-NG ne lui envoie rien.</li>
-<li><a href="{{page options}}">Les évaluations enregistrées dans le PGN</a>, au format de Lichess, et relues à l'ouverture du fichier.</li>
+<li><a href="{{page options}}#évaluations-conservées-dans-le-pgn-eval">Les évaluations enregistrées dans le PGN</a>, au format de Lichess, et relues à l'ouverture du fichier.</li>
 <li><a href="{{page setting-up-an-engine}}">Tous les moteurs UCI</a>, chacun avec ses réglages, et les tables de finales Syzygy.</li>
 <li><a href="{{page what-it-can-do}}">Des menus en 18 langues</a>, des variantes et des sous-variantes sans limite, le Chess960.</li>
 <li><a href="{{page what-leaves-your-machine}}">Ce qui sort de votre machine</a> : la liste complète, requête par requête.</li>
@@ -94,22 +94,23 @@
 <h3>Windows</h3>
 <p>64 bits, Windows 10 ou plus récent. Lc0 et Stockfish sont fournis.</p>
 <p><a class="button" href="{{repository}}/releases/download/v{{version}}/nibbler-ng-{{version}}-windows.zip">nibbler-ng-{{version}}-windows.zip</a></p>
-<p>Extrayez l'archive où vous voulez, puis lancez <code>nibbler-ng.exe</code>.</p>
+<p>Extrayez l'archive où vous voulez, puis lancez <code>nibbler-ng.exe</code>. Si Windows affiche un avertissement, cliquez sur Informations complémentaires, puis sur Exécuter quand même : <code>nibbler-ng.exe</code> n'est pas signé.</p>
 </section>
 <section>
 <h3>Linux</h3>
 <p>Pour les processeurs x64. <a href="{{page lc0-and-maia-on-linux}}">Lc0</a> et Stockfish sont fournis.</p>
 <p><a class="button" href="{{repository}}/releases/download/v{{version}}/nibbler-ng-{{version}}-linux.tar.gz">nibbler-ng-{{version}}-linux.tar.gz</a></p>
-<p>Extrayez l'archive et lancez <code>nibbler-ng</code>, ou laissez ce script tout installer, entrée de menu et moteur Lc0 compris :</p>
+<p>Extrayez l'archive et lancez <code>nibbler-ng</code>.</p>
+<p>Ou laissez ce script tout installer, entrée de menu et moteur Lc0 compris. Sous Ubuntu 24.04 ou plus récent, utilisez ce script, après avoir lancé <code>sudo apt install curl</code>.</p>
 <pre tabindex="0"><code>curl -fLO {{repository}}/releases/latest/download/install_linux.sh
 bash install_linux.sh</code></pre>
 </section>
 <section>
 <h3>macOS</h3>
-<p>macOS 13 (Ventura) ou plus récent. Ce script construit l'application sur votre Mac, à partir de ses sources :</p>
+<p>macOS 13 (Ventura) ou plus récent. Lancé dans le Terminal, ce script construit l'application sur votre Mac, à partir de ses sources :</p>
 <pre tabindex="0"><code>curl -fLO {{repository}}/releases/latest/download/install_mac.sh
 bash install_mac.sh</code></pre>
-<p>Les moteurs s'installent avec Homebrew :</p>
+<p>Sur un Mac à puce Apple Silicon, installez les moteurs avec <a href="{{page engines-on-macos}}">Homebrew</a> :</p>
 <pre tabindex="0"><code>brew install stockfish lc0 fairy-stockfish</code></pre>
 </section>
 </div>

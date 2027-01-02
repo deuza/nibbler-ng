@@ -103,7 +103,7 @@ exports.save = (cfg) => {
 	try {
 		let out = settings.merge(exports.filepath, cfg);						// Fork: see merge_settings.js.
 		fs.writeFileSync(exports.filepath, JSON.stringify(out, null, "\t"));
-		settings.remember(out, cfg);
+		settings.remember(cfg, cfg);
 	} catch (err) {
 		console.log(err.toString());							// alert() might not be available.
 	}

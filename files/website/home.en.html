@@ -25,7 +25,7 @@
 <section>
 <div>
 <h2>An opponent at your level</h2>
-<p>Choose the engine, its Elo and your colour, and the game starts. The analysis stays hidden while you play, and comes back once the game is over.</p>
+<p>Choose the engine, its Elo and your colour, and the game starts. You can take back your moves. The analysis stays hidden while you play, and comes back once the game is over. You can still ask who stands better.</p>
 <p><a href="{{page play-against-an-engine}}">Play against an engine</a></p>
 </div>
 {{screenshot play-game}}
@@ -35,7 +35,7 @@
 <section class="strengths">
 <div>
 <h2>Opponents from {{elo_low}} to {{elo_high}} Elo</h2>
-<p>Stockfish is included on Windows and Linux. The Maia networks, trained on games between Lichess players, are included on all three systems, but need Lc0. The other engines are optional: you install them from the menus, on Windows and Linux. Each engine has its own scale: its Elo is only a rough guide.</p>
+<p>Stockfish is included on Windows and Linux. The Maia networks, trained on games between Lichess players, are included on all three systems, but need the Lc0 engine (Leela Chess Zero). The other engines are optional: you install them from the menus, on Windows and Linux. Each engine has its own scale: its Elo is only a rough guide.</p>
 <p><a href="{{page engines-at-a-glance}}">The engines, system by system</a></p>
 </div>
 {{elo}}
@@ -53,7 +53,7 @@
 <section>
 <div>
 <h2>Lichess in one menu</h2>
-<p>See your games, studies and puzzles in a list, with a personal token that you create on Lichess. The puzzle of the day needs none. For each move, the opening explorer gives the results of master games, or of games by all players. You can also give a game its own page on Lichess, or keep it in a private study.</p>
+<p>See your games, studies and puzzles in a list, with a personal token that you create on Lichess. With the same token, the opening explorer gives the results of each move, in master games or in games by all players. The puzzle of the day needs no token. You can also give a game its own page on Lichess, or keep it in a private study.</p>
 <p><a href="{{page lichess}}">Lichess</a></p>
 </div>
 {{screenshot online-api}}
@@ -80,7 +80,7 @@
 <h2>And more</h2>
 <ul>
 <li><a href="{{page ai-game-analysis}}">AI game analysis</a>: Nibbler-NG prepares a prompt with your game and the engine's evaluation of each move. You then paste it into the AI of your choice: Nibbler-NG itself sends nothing to any AI.</li>
-<li><a href="{{page options}}">Evaluations saved in the PGN</a>, in the format Lichess uses, and read back when you open the file.</li>
+<li><a href="{{page options}}#evaluations-kept-in-the-pgn-eval">Evaluations saved in the PGN</a>, in the format Lichess uses, and read back when you open the file.</li>
 <li><a href="{{page setting-up-an-engine}}">All UCI engines</a>, each with its own settings, and Syzygy tablebases.</li>
 <li><a href="{{page what-it-can-do}}">Menus in 18 languages</a>, variations of any depth, Chess960.</li>
 <li><a href="{{page what-leaves-your-machine}}">What leaves your machine</a>: the full list, request by request.</li>
@@ -94,22 +94,23 @@
 <h3>Windows</h3>
 <p>64-bit, Windows 10 or later. Lc0 and Stockfish are included.</p>
 <p><a class="button" href="{{repository}}/releases/download/v{{version}}/nibbler-ng-{{version}}-windows.zip">nibbler-ng-{{version}}-windows.zip</a></p>
-<p>Extract the archive anywhere, then run <code>nibbler-ng.exe</code>.</p>
+<p>Extract the archive anywhere, then run <code>nibbler-ng.exe</code>. If Windows shows a warning, click More info, then Run anyway: <code>nibbler-ng.exe</code> is not signed.</p>
 </section>
 <section>
 <h3>Linux</h3>
 <p>For x64 processors. <a href="{{page lc0-and-maia-on-linux}}">Lc0</a> and Stockfish are included.</p>
 <p><a class="button" href="{{repository}}/releases/download/v{{version}}/nibbler-ng-{{version}}-linux.tar.gz">nibbler-ng-{{version}}-linux.tar.gz</a></p>
-<p>Extract the archive and run <code>nibbler-ng</code>, or let this script install everything, menu entry and Lc0 included:</p>
+<p>Extract the archive and run <code>nibbler-ng</code>.</p>
+<p>Or let this script install everything, menu entry and Lc0 included. On Ubuntu 24.04 or later, use this script, and run <code>sudo apt install curl</code> first.</p>
 <pre tabindex="0"><code>curl -fLO {{repository}}/releases/latest/download/install_linux.sh
 bash install_linux.sh</code></pre>
 </section>
 <section>
 <h3>macOS</h3>
-<p>macOS 13 (Ventura) or later. This script builds the application on your Mac, from its sources:</p>
+<p>macOS 13 (Ventura) or later. In the Terminal, this script builds the application on your Mac, from its sources:</p>
 <pre tabindex="0"><code>curl -fLO {{repository}}/releases/latest/download/install_mac.sh
 bash install_mac.sh</code></pre>
-<p>Install the engines with Homebrew:</p>
+<p>On a Mac with Apple Silicon, install the engines with <a href="{{page engines-on-macos}}">Homebrew</a>:</p>
 <pre tabindex="0"><code>brew install stockfish lc0 fairy-stockfish</code></pre>
 </section>
 </div>

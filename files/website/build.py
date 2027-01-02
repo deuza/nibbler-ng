@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # Builds the website of Nibbler-NG, https://www.nibbler-ng.net: a home page and a manual, in English and in French.
 #
-# The manual has no text of its own. It is the documentation of the repository, README.md, ENGINES.md, TECHNICAL.md and
-# their French versions, cut into pages as pages.py says, with its screenshots: a change to the documentation is a change
-# to the site. Its page of menus and shortcuts is read from main.js. Only the home pages are written here (home.en.html
-# and home.fr.html), and what they say is checked against README.md.
+# The manual has no text of its own, apart from a few sentences in pages.py. It is the documentation of the repository,
+# README.md, ENGINES.md, TECHNICAL.md and their French versions, cut into pages as pages.py says, with its screenshots: a
+# change to the documentation is a change to the site. Its page of menus and shortcuts is read from main.js. Only the home
+# pages are written here (home.en.html and home.fr.html), and what they say is checked against README.md.
 #
 # The result is a folder of plain files, for any web server: no script, no cookie, nothing taken from another site. Its
 # links are relative, so it can also be read straight from the disk.
@@ -342,7 +342,7 @@ def spaced(text, lang):
 class Writer:
 	"""Turns the text of the sections that go on one page into HTML."""
 
-	keys = r"Ctrl/Cmd\+(?:Shift\+)?(?:Backspace|Up|Down|[A-Z.=\-\[\]/])|Shift\+F\d{1,2}|\bF(?:1[0-2]|[1-9])\b"
+	keys = r"Ctrl/Cmd\+(?:Shift\+)?(?:Backspace|Enter|Entrée|Up|Down|[A-Z.=\-\[\]/])|Shift\+F\d{1,2}|\bF(?:1[0-2]|[1-9])\b"
 
 	def __init__(self, manual, menus, lang, path):
 		self.manual = manual
@@ -526,7 +526,11 @@ class Writer:
 				out.append(raw("</div>\n"))
 			i += 1
 
-		return markdown.renderer.render(out, markdown.options, {}).replace("<pre>", '<pre tabindex="0">')
+		text = markdown.renderer.render(out, markdown.options, {}).replace("<pre>", '<pre tabindex="0">')
+
+		# In a table, a SHA256 can be cut, every 16 characters: in one piece, it pushes the last column off the screen.
+
+		return re.sub(r"(<td[^>]*><code>)([0-9a-f]{64})", lambda match: match[1] + "<wbr>".join(re.findall(".{16}", match[2])), text)
 
 	def heading(self, level, anchor, content):
 		self.outline.append((level, anchor, content))
@@ -592,7 +596,7 @@ class Writer:
 			menus.append('<section class="menu-box">\n<h3 id="{}">{}</h3>\n<ul>\n{}\n</ul>\n</section>'.format(
 				html.escape(anchor), label(menu), walk(menu.entries, [label(menu)])))
 
-		out = ["<p>{}</p>\n".format(html.escape(w["menus_intro"], quote=False))]
+		out = ["<p>{}</p>\n".format(html.escape(spaced(w["menus_intro"], self.lang), quote=False))]
 		out.append(self.heading(2, github_anchor(w["shortcuts"], {}), w["shortcuts"]))
 		out.append('<table class="shortcuts">\n<thead><tr><th scope="col">{}</th><th scope="col">{}</th></tr></thead>\n<tbody>\n'.format(w["shortcut"], w["entry"]))
 		for keys, path in shortcuts:
@@ -724,6 +728,11 @@ class Site:
 
 				main = ["<main>"]
 
+				# Nibbler-NG starts in English: a French page that names menus says how to have them in French, unless its text does.
+
+				if "menus_note" in w and page.names["en"] != "first-steps" and (page.menus or 'class="menu"' in text):
+					main.append('<p class="note">{}</p>'.format(html.escape(w["menus_note"], quote=False)))
+
 				if len(writer.outline) > 2:
 					main.append('<nav class="outline" aria-label="{0}">\n<p>{0}</p>\n<ul>\n{1}\n</ul>\n</nav>'.format(w["on_this_page"], "\n".join(
 						'<li class="level{}"><a href="#{}">{}</a></li>'.format(level, quote(anchor), content)
@@ -750,8 +759,10 @@ class Site:
 				main.append('<nav class="around" aria-label="{}, {}">\n{}\n</nav>\n</main>'.format(w["previous"], w["next"].lower(), "\n".join(around)))
 				main.append(self.contents(lang, path, page))
 
+				description = pages.descriptions[page.names["en"]][lang] if page.names["en"] in pages.descriptions else self.describe(text)
+
 				self.page(lang, {of: page.path(of) for of in languages}, "manual " + page.part["name"],
-					"{} - Nibbler-NG".format(page.titles[lang]), self.describe(text),
+					"{} - Nibbler-NG".format(page.titles[lang]), description,
 					self.band(lang, page.part["title"][lang], page.titles[lang]),
 					'<div class="columns">\n{}\n</div>'.format("\n".join(main)))
 

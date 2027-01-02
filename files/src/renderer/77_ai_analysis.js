@@ -291,8 +291,9 @@ function AiAnalysisData(root, side, book) {
 
 		// A weak move: the expected score that it lost, against the best move of the engine. The engine judges a move only
 		// if the position before it and the position after it are both evaluated: any other move is marked "not judged",
-		// since nothing says whether it is weak. So it is for every move of a game played against the engine and never
-		// evaluated since, in which the engine only searched at its own turn, one position out of two.
+		// since nothing says whether it is weak. So it is for every move of a game played against the engine and evaluated
+		// neither meanwhile (see 76_arbiter.js) nor since, in which the engine only searched at its own turn, one position
+		// out of two.
 
 		let eb = evals[i];
 		let ea = evals[i + 1];
@@ -387,7 +388,7 @@ function AiAnalysisData(root, side, book) {
 	let last = evals[evals.length - 1];
 
 	let last_evaluated = null;
-	for (let i = evals.length - 1; i >= 0; i--) {
+	for (let i = evals.length - 1; i > 0; i--) {			// The first position says nothing of the game.
 		if (evals[i]) {
 			last_evaluated = evals[i];
 			break;
@@ -443,7 +444,7 @@ function AiAnalysisData(root, side, book) {
 		nodes, evals, lines, result, facts, warning, book_used, turn_unknown,
 		plies: lines.length,
 		plies_evaluated: evals.slice(1).filter(e => e !== null).length,
-		any_eval: evals.some(e => e && !e.over),
+		any_eval: evals.slice(1).some(e => e && !e.over),				// The table has no figure for the first position.
 		weak_of_player,
 		judged: lines.filter(line => line.judged).length,				// The moves that the engine judged, weak or not...
 		player_moves: of_player.length,									// ...and those of the player, of all their moves.
@@ -475,18 +476,20 @@ function AiAnalysisTable(data, engine_line) {
 function AiAnalysisPGN(root, data, names) {
 
 	// The main line alone, without comments, evaluations or variations, as the AI is asked to copy it. names gives the
-	// White and Black of the prompt, for a game whose tags do not name them.
+	// White and Black of the prompt, and their Elo if it is known, for a game whose tags do not name them.
 
 	let tags = [];
 
 	for (let t of AI_ANALYSIS_TAGS) {
 
+		if (tag_outdated(root, t)) {
+			continue;									// That of another game, as in the saved PGN.
+		}
+
 		let val = root.tags ? UnsafeStringHTML(root.tags[t]) : undefined;
 
-		if (t === "White" || t === "Black") {
-			if (names[t] && (!val || val === "?" || val === t)) {
-				val = names[t];
-			}
+		if (names[t] && (!val || val === "?" || val === t)) {
+			val = names[t];
 		}
 
 		if (t === "Result") {
@@ -689,14 +692,16 @@ function AiAnalysisPrompt(o) {
 	let opening = "";
 
 	if (o.opening && o.opening.name) {
-		opening = `${o.opening.eco ? o.opening.eco + " " : ""}${o.opening.name}, as named by the opening explorer of Lichess ` +
-				  `(reached after ${o.opening.after})`;
-	} else if (tags.Opening && tags.Opening !== "?") {
-		let eco = tags.ECO && tags.ECO !== "?" ? UnsafeStringHTML(tags.ECO) + " " : "";
+		opening = `${o.opening.eco ? o.opening.eco + " " : ""}${o.opening.name}, as named by the opening explorer of Lichess` +
+				  (o.opening.after ? ` (reached after ${o.opening.after})` : "");
+	} else if (tags.Opening && tags.Opening !== "?" && !tag_outdated(root, "Opening")) {
+		let eco = tags.ECO && tags.ECO !== "?" && !tag_outdated(root, "ECO") ? UnsafeStringHTML(tags.ECO) + " " : "";
 		opening = `${AiAnalysisQuote(eco + UnsafeStringHTML(tags.Opening))}, as named in the game's tags`;
 	}
 
-	let names = {};
+	// The players of a game against an engine are those of the saved PGN, unless it is analysed for the side of the engine.
+
+	let names = o.side && !o.opponent_engine ? {} : pgn_players(root);
 	if (o.side) {
 		names[side_name] = o.name || "Player";
 		if (o.opponent_engine) {

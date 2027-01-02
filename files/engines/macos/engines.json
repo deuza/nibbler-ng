@@ -1,22 +1,32 @@
 {
 	"/opt/homebrew/bin/lc0": {
-		"name": "Lc0 from Homebrew"
+		"name": "Lc0 from Homebrew",
+		"recommended": 10000
 	},
 	"/opt/homebrew/bin/stockfish": {
-		"name": "Stockfish from Homebrew"
+		"name": "Stockfish from Homebrew",
+		"elo": [1320, 3190],
+		"recommended": 10000000
 	},
 	"/opt/homebrew/bin/fairy-stockfish": {
 		"name": "Fairy-Stockfish from Homebrew",
-		"extra": true
+		"extra": true,
+		"elo": [500, 2850],
+		"recommended": 10000000
 	},
 	"/usr/local/bin/lc0": {
-		"name": "Lc0 from Homebrew"
+		"name": "Lc0 from Homebrew",
+		"recommended": 10000
 	},
 	"/usr/local/bin/stockfish": {
-		"name": "Stockfish from Homebrew"
+		"name": "Stockfish from Homebrew",
+		"elo": [1320, 3190],
+		"recommended": 10000000
 	},
 	"/usr/local/bin/fairy-stockfish": {
 		"name": "Fairy-Stockfish from Homebrew",
-		"extra": true
+		"extra": true,
+		"elo": [500, 2850],
+		"recommended": 10000000
 	}
 }

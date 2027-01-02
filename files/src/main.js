@@ -85,6 +85,13 @@ if (electron.app.isReady()) {
 
 function startup() {
 
+	// Fork: on Linux, and on Windows for a language that Windows cannot check itself, Electron downloads a dictionary for its
+	// spell checker from a server of Google, in the language of the system, even if no page uses it (see spellcheck below). With
+	// no language to check, it downloads none. It fills this list again at each start, so the list is emptied each time. This
+	// does nothing on macOS, which has a spell checker of its own.
+
+	electron.session.defaultSession.setSpellCheckerLanguages([]);
+
 	let desired_zoomfactor = 1 / electron.screen.getPrimaryDisplay().scaleFactor;
 
 	win = new electron.BrowserWindow({
@@ -358,6 +365,10 @@ function startup() {
 	electron.ipcMain.on("ack_play_game", (event, msg) => {
 		play_game_running = msg ? true : false;
 		set_one_enabled(play_game_running, "Play", "Resign");
+	});
+
+	electron.ipcMain.on("ack_take_back", (event, msg) => {		// Fork: whether there is a move to take back in that game.
+		set_one_enabled(msg ? true : false, "Play", "Take back move");
 	});
 
 	electron.ipcMain.on("ack_setoption", (event, msg) => {
@@ -919,6 +930,12 @@ function menu_build() {
 					type: "separator"
 				},
 				{
+					label: translate.t("Game information..."),
+					click: () => {
+						win.webContents.send("call", "show_game_info_box");
+					}
+				},
+				{
 					label: translate.t("Save this game..."),
 					accelerator: "CommandOrControl+S",
 					click: () => {
@@ -1117,6 +1134,20 @@ function menu_build() {
 								win.webContents.send("call", {
 									fn: "toggle",
 									args: ["pgn_eval_command"],
+								});
+							}
+						},
+						{
+							type: "separator"
+						},
+						{
+							label: translate.t("Opening and ECO code"),
+							type: "checkbox",
+							checked: config.pgn_opening,
+							click: () => {
+								win.webContents.send("call", {
+									fn: "toggle",
+									args: ["pgn_opening"],
 								});
 							}
 						},
@@ -3341,6 +3372,15 @@ function menu_build() {
 							type: "separator",
 						},
 						{
+							label: translate.t("Other value..."),				// Fork: a box asks for it, and shows the one recommended
+							click: () => {
+								win.webContents.send("call", {
+									fn: "show_node_limit_box",
+									args: [false]
+								});
+							}
+						},
+						{
 							label: translate.t("Up slightly"),
 							accelerator: "CommandOrControl+=",
 							click: () => {
@@ -3450,6 +3490,18 @@ function menu_build() {
 							}
 						},
 						{
+							label: "500",
+							type: "checkbox",
+							checked: false,
+							click: () => {
+								win.webContents.send("call", {
+									fn: "set_node_limit_special",
+									args: [500]
+								});
+								// Will receive an ack IPC which sets menu checks.
+							}
+						},
+						{
 							label: "100",
 							type: "checkbox",
 							checked: false,
@@ -3499,6 +3551,15 @@ function menu_build() {
 						},
 						{
 							type: "separator",
+						},
+						{
+							label: translate.t("Other value..."),				// Fork: a box asks for it, and shows the one recommended
+							click: () => {
+								win.webContents.send("call", {
+									fn: "show_node_limit_box",
+									args: [true]
+								});
+							}
 						},
 						{
 							label: translate.t("Up slightly"),
@@ -4361,10 +4422,29 @@ function menu_build() {
 					}
 				},
 				{
+					label: translate.t("Take back move"),					// Fork: in that game, enabled if there is one (ack_take_back)
+					accelerator: "CommandOrControl+Enter",
+					enabled: false,
+					click: () => {
+						win.webContents.send("call", "take_back_move");
+					}
+				},
+				{
 					label: translate.t("Resign"),							// Fork: loses that game, enabled while it is played (ack_play_game)
 					enabled: false,
 					click: () => {
 						win.webContents.send("call", "resign_play_game");
+					}
+				},
+				{
+					label: translate.t("Show evaluation during the game"),	// Fork: in that game too (see renderer/76_arbiter.js)
+					type: "checkbox",
+					checked: config.play_evaluation,
+					click: () => {
+						win.webContents.send("call", {
+							fn: "toggle",
+							args: ["play_evaluation"],
+						});
 					}
 				},
 				{
@@ -5579,6 +5659,17 @@ function menu_build() {
 			electron.shell.showItemInFolder(custom_uci.script_dir_path);
 		}
 	});
+
+	// Fork: macOS gives the first menu the name of the application, whatever its label is. So there, as in the other applications
+	// of macOS, a small menu with About and Quit comes first, and File has its own name. Both stay in File too, as elsewhere.
+
+	if (process.platform === "darwin") {
+		let file_entry = (label) => template[0].submenu.find(item => item.label === translate.t(label));
+		template.unshift({
+			label: electron.app.getName(),
+			submenu: [file_entry("About"), {type: "separator"}, file_entry("Quit")]
+		});
+	}
 
 	// Actually build the menu...
 

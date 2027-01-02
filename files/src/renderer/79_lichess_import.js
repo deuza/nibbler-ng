@@ -129,8 +129,9 @@ function LichessImportPage(root) {
 function LichessImportID(root) {
 
 	// The ID of the game on Lichess, or null. Its GameId tag comes first: Lichess writes it for every game, while the Site of
-	// a game imported there is the one of the PGN. It is not saved with the game, and then the Site alone tells. The Site must
-	// be an address: LichessGameID() reads any word of 8 letters as an ID, and "Budapest" is one.
+	// a game imported there is the one of the PGN. It is saved with the game, unless its moves have changed (see pgn_tags()),
+	// and then the Site alone tells. The Site must be an address: LichessGameID() reads any word of 8 letters as an ID, and
+	// "Budapest" is one.
 
 	let site = LichessImportTag(root, "Site");
 	let id = LichessGameID(LichessImportTag(root, "GameId")) || (site.includes("lichess.org/") ? LichessGameID(site) : null);
@@ -147,17 +148,19 @@ function LichessImportID(root) {
 function LichessImportResult(root) {
 
 	// The result of the game, as AiAnalysisResult() gives it, unless the Result tag names a winner and the last position does
-	// not end the game by itself (see GameOver()).
+	// not end the game by itself (see GameOver()). A draw that a player has to claim counts if the moves have changed since the
+	// game was loaded: the winner is then that of another game.
 
 	let tag = root.tags.Result;
+	let reason = GameNodes(root).pop().terminal_reason();
 
-	return (tag === "1-0" || tag === "0-1") && !GameOver(root) ? tag : AiAnalysisResult(root);
+	return (tag === "1-0" || tag === "0-1") && (!reason || won_before_the_claim(root, reason)) ? tag : AiAnalysisResult(root);
 }
 
 function LichessImportFields(root, record) {
 
-	// What the box shows when it opens, from the tags of the game. record is hub.ai_play_record if the game was played
-	// against an engine, else null. What a tag does not say is left empty.
+	// What the box shows when it opens, from the tags of the game. record is that of a game played against an engine (see
+	// hub.play_record()), else null. What a tag does not say is left empty.
 
 	let tag = (name) => {
 		let s = LichessImportTag(root, name);
@@ -181,7 +184,7 @@ function LichessImportFields(root, record) {
 		let side = record.colour === "w" ? "black" : "white";				// That of the engine.
 		let strength = record.strength;
 
-		if (!fields[side]) {
+		if (player_unnamed(root, side === "white" ? "White" : "Black")) {
 			fields[side] = record.opponent;
 			if (strength && strength.kind === "maia") {
 				fields[side] = "Maia";
@@ -203,7 +206,10 @@ function LichessImportFields(root, record) {
 function LichessImportNewFields(root) {
 
 	// The same for a game whose moves have changed since it was loaded. It is a new game, of today: its players, its result
-	// and the rest were those of the other one.
+	// and the rest were those of the other one. So a draw that a player has to claim is a draw here, while AiAnalysisResult()
+	// would leave it to the winner that the Result tag names.
+
+	let reason = root.get_end().terminal_reason();
 
 	return {
 		white: "",
@@ -214,7 +220,7 @@ function LichessImportNewFields(root) {
 		site: `${package_json.productName} ${package_json.version}`,
 		round: "",
 		date: DateString(new Date()),
-		result: root.get_end().terminal_reason() ? AiAnalysisResult(root) : "*",
+		result: reason === "Checkmate" ? AiAnalysisResult(root) : reason ? "1/2-1/2" : "*",
 	};
 }
 
@@ -416,7 +422,7 @@ const lichess_import = {
 		// Opens the box on a game that Lichess does not have. origin is the page that it had there before its moves changed, or
 		// null. A game begun in Nibbler-NG keeps its players, even if it goes on after it was imported.
 
-		let record = hub.ai_play_record && hub.ai_play_record.root === root ? hub.ai_play_record : null;
+		let record = hub.play_record(root);
 		let loaded = typeof root.loaded_line === "string";
 		let changed = loaded && (origin !== null || root.loaded_line !== GameLine(root));
 		let sent = root.lichess_import_sent;											// What left, if no clear answer came back (see send()).
@@ -425,8 +431,8 @@ const lichess_import = {
 			root: root,
 			origin: origin,
 			changed: changed,
-			resigned: record !== null,													// Nothing else gives such a game its result.
-			user_side: record ? (record.colour === "w" ? "white" : "black") : null,
+			resigned: record !== null && Boolean(root.resigned_node),					// Else the box of File > Game information... gave the result.
+			user_side: record && player_unnamed(root, record.colour === "w" ? "White" : "Black") ? (record.colour === "w" ? "white" : "black") : null,
 			account: config.lichess_token ? true : false,
 			username: "",
 			unsure: false,
@@ -531,7 +537,7 @@ const lichess_import = {
 
 	draw: function(message = "", colour = "red") {
 
-		// The text wraps, unlike that of the other boxes (see .wrapped in nibbler.css): the warnings must be read whole.
+		// The text wraps, unlike that of most boxes (see .wrapped in nibbler.css): the warnings must be read whole.
 
 		let b = this.box;
 		let root = b.root;

@@ -23,6 +23,7 @@ const table_prototype = {
 		this.graph_y_version = 0;				// Which version (above) was used to generate the graph_y value
 		this.pgn_eval = null;					// [%eval] operand read from a PGN, White's POV, e.g. "0.35" or "#-3"
 		this.pgn_eval_version = 0;				// Which version (above) was current when pgn_eval was read
+		this.arbitrated = null;					// Fork: what the arbiter found (see 76_arbiter.js), false if nothing, null until it is done
 		this.already_autopopulated = false;
 	},
 

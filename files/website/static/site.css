@@ -692,10 +692,14 @@ td code {
 	padding-left: 1.2rem;
 }
 
+.note,
 .origin {
-	margin-top: 3.5rem;
 	font-size: 0.94rem;
 	color: var(--soft);
+}
+
+.origin {
+	margin-top: 3.5rem;
 }
 
 .around {
@@ -1306,5 +1310,35 @@ footer .love {
 	.lost {
 		background: linear-gradient(#5b2c14, #361a0b);
 		color: #ffdca6;
+	}
+}
+
+/* On paper: dark letters on white, whether the browser prints the backgrounds or not, whole commands, and no floating button. */
+
+@media print {
+
+	*,
+	::before,
+	::after {
+		background: none !important;
+		color: var(--pupil) !important;
+	}
+
+	.elo text {
+		fill: var(--pupil);
+	}
+
+	.open,
+	.portrait {
+		display: none;
+	}
+
+	pre {
+		border: 1px solid var(--line);
+		white-space: pre-wrap;
+	}
+
+	pre code {
+		overflow-wrap: anywhere;
 	}
 }

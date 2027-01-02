@@ -7,13 +7,93 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Play > Take back move (Ctrl/Cmd+Enter) takes back your last move in a game against an engine, with the reply of the engine if it has come. You play another move, and the game goes on at the same strength, with the analysis still hidden. What you take back disappears from the game, and from the PGN that you save. It works while the engine is thinking, and also once the game is over on the board, after a checkmate for example. Until now, you had to leave the game, go back with the arrow keys, then resume the game with Play > Play this colour (F9), which still works. The entry is translated in the 17 languages other than English (in French: Jouer > Reprendre le coup). README: "Play against an engine", points "Taking a move back" and "Resuming a game that you left" (in French: "Jouer contre un moteur", points "Reprendre un coup" and "Continuer une partie que vous avez quittée"). TECHNICAL: new point "Taking a move back" of "Play against an engine" (in French: "Reprendre un coup").
+
+- The status bar now says `Check!` when the king of the side to move is in check, in a game against an engine as anywhere else. It also says so when it refuses a move because of your king: one that would leave it in check, or castling out of, through or into check. Until now, it only announced the checkmate, and such a move did nothing. README: "First steps" and "Play against an engine" (in French: "Premiers pas" and "Jouer contre un moteur"). TECHNICAL: new point "Checks" of "Play against an engine" (in French: "Échecs au roi").
+
+- Engine > Choose known engine... and the box of Play > Play against an engine... now give, for each engine that has an Elo setting, the lowest and the highest Elo that it accepts, such as `Elo 1320 to 3190` for Stockfish 19. For an engine that you added yourself, this appears once Nibbler-NG has started it. ENGINES: "Engines included", point "The list of known engines" (in French: "Moteurs fournis", point "La liste des moteurs connus"). TECHNICAL: "Settings files" and "Engines included" (in French: "Fichiers de réglages" and "Moteurs fournis").
+
+- Engine > Limit - normal and Engine > Limit - auto-eval / play have a new entry, Other value..., which opens a box where you can type any number from 1 to 1,000,000,000. The box that asks for the node limit of a new engine has the same field, and says when the limit is a time in milliseconds, as for Arasan. Both mark the number that Nibbler-NG recommends for an engine that it finds by itself. For analysis, it stands for about ten seconds per position: 10,000,000 nodes for Stockfish, for instance, and 1,000 for Lc0 as it comes on Windows. Engine > Choose known engine... shows it too, under the name of the engine. The entry is translated in the 17 languages other than English (in French: Autre valeur...). README: "First steps" and "Safe defaults" (in French: "Premiers pas" and "Réglages par défaut plus sûrs"). ENGINES: "Engines included" and "Setting up an engine" (in French: "Moteurs fournis" and "Régler un moteur"). TECHNICAL: "Engines included" (in French: "Moteurs fournis").
+
+- The PGN of a game against an engine now names the players: the engine, with the Elo or the Skill Level that you chose, and you, if the box of Play > AI game analysis... remembers your name. Until now, it said `White` and `Black`. The prompt of AI game analysis names them too, even with the colour Neither. TECHNICAL: new section "The tags of a saved game" (in French: "Les balises d'une partie enregistrée").
+
+- File > Game information... shows what the PGN of the game says besides its moves, and lets you fill it in or correct it before you save: the players, their Elo, the event, the round, the site, the date, the opening and the result. A game that stopped before its end can thus get its result, which also lets Play > AI game analysis... take it. The entry is translated in the 17 languages other than English (in French: Fichier > Informations de la partie...). README: "First steps" and "AI game analysis" (in French: "Premiers pas" and "Analyse de votre partie par IA"). TECHNICAL: "The tags of a saved game" (in French: "Les balises d'une partie enregistrée").
+
+- File > PGN saved statistics > Opening and ECO code, off by default, adds the opening of the game to the PGN that you save, for example `[ECO "C55"]` and `[Opening "Italian Game: Two Knights Defense"]`. The names are those of Lichess, in English. Its list of 3,865 openings, in the public domain, now comes with Nibbler-NG, so nothing is asked from the Internet. File > Game information... shows the opening as well, found from the moves, and can add it to one game without this option. The entry is translated in the 17 languages other than English (in French: Fichier > Statistiques PGN sauvegardées > Ouverture et code ECO). README: new section "Opening and ECO code in the PGN" of "Optional features" (in French: "Ouverture et code ECO dans le PGN", "Fonctionnalités optionnelles"). TECHNICAL: "The tags of a saved game" (in French: "Les balises d'une partie enregistrée").
+
+- Play > Show evaluation during the game, off by default, tells who stands better while you play against an engine. Stockfish follows the game beside your opponent, at full strength, 0.3 seconds per position, and never plays a move. The evaluation bar and the graph show its evaluations, and the infobox gives the one of the position on the board, the move that left the opening book, and the weak moves of both sides. The arrows and the lines of the engines stay hidden. These evaluations also go into the PGN that you save, and Play > AI game analysis... can use them. Without this option, a game is played as before, with every evaluation hidden. The entry is translated in the 17 languages other than English (in French: Jouer > Afficher l'évaluation pendant la partie). README: new section "Evaluation during a game against an engine" of "Optional features" (in French: "Évaluation pendant une partie contre un moteur", "Fonctionnalités optionnelles"). ENGINES: new point "Stockfish as a referee" of "Engines included" (in French: "Stockfish comme arbitre", "Moteurs fournis"). TECHNICAL: new point "The evaluation during the game" of "Play against an engine" (in French: "L'évaluation pendant la partie", "Jouer contre un moteur").
+
 ### Changed
 
+- On a new installation, Lc0 as it comes on Windows, or as `install_lc0.sh` builds it on Linux, now gets a limit of 500 nodes in Engine > Limit - auto-eval / play, instead of 10,000. Without a graphics card, it took nearly two minutes per move, and per position of an automatic analysis. The menu offers 500 too. An engine that you already use keeps its limit. ENGINES: "Setting up an engine", point "A new engine" (in French: "Régler un moteur", point "Un nouveau moteur").
+
+- Lichess > Results (masters) and Lichess > Results (players) now need a Lichess API token, as Load my Lichess games does. Without one, they show the same box, `Please set a Lichess API token first (Lichess > Create or set the API token...).`, and nothing is ticked. Until now, the box said `This likely will not work until you set a Lichess API token.`, and the explorer was ticked all the same. If you delete or revoke the token, the explorer is switched off with it. An explorer that an earlier version left ticked without a token is switched off at startup, without a message. README: "Opening explorer and frequency arrows" (in French: "Explorateur d'ouvertures et flèches de fréquence"). TECHNICAL: "Opening explorer" (in French: "Explorateur d'ouvertures").
+
+- Play > AI game analysis... now gets the name of the opening from Lichess in a few requests. One sends the first moves of the game, 20 at most, and six more at most find the move that led to this opening. Until now, Nibbler-NG asked about one position per second, 40 at most, and the prompt could wait for 40 seconds. It now waits for 10 at most, and the name can no longer be incomplete. If you open another game in the meantime, the status bar says that no prompt was copied. If the name arrives while you answer the box again, the evaluation that you ask for is no longer cancelled. README: "AI game analysis" (in French: "Analyse de votre partie par IA"). TECHNICAL: section of the same name, point "The name of the opening" (in French: "Le nom de l'ouverture").
+
+- On Linux, the entry of Nibbler-NG in the applications menu now describes it as a real-time analysis GUI for chess engines, in French too. On Windows, so does the tooltip of its shortcuts, once Nibbler-NG has made them again. Until now, both only spoke of Leela Chess Zero.
+
+- On macOS, the File menu is now named File. The system gives the first menu the name of the application, so File was shown as Nibbler-NG. A small menu with About and Quit now comes first, as in the other applications of macOS. Both entries are still in File too. TECHNICAL: "A current Electron" (in French: "Un Electron à jour").
+
 - `TECHNICAL.md` links to the two standards that it refers to, which `files/misc` holds: PGN (12 March 1994) and UCI (April 2006). Both are old, and still the last official versions.
+
+- The documentation says more to those who are new to Nibbler-NG. It says what to click when Windows shows a warning. It explains what a node is, what the numbers and the colours of the arrows mean, how to make the board and the text larger, and which side you play in the puzzle of the day. It also says that the included Lc0 does not use the graphics card, which build of Lc0 does, and which settings are only in `config.json`. README: "Installation", "First steps", "What Nibbler-NG can do" and "Puzzle of the day" (in French: "Installation", "Premiers pas", "Ce que Nibbler-NG sait faire" and "Problème du jour"). ENGINES: "At a glance" and "Networks and builds of Lc0" (in French: "En bref" and "Réseaux et versions de Lc0"). TECHNICAL: "Settings files" (in French: "Fichiers de réglages").
+
+- The home pages of the website say more about the installation: what to click when Windows shows a warning, which script to use on Ubuntu, and Homebrew, for a Mac with Apple Silicon only. The page of the menus explains the fn key of a MacBook and the space bar. In French, each page that names menus says how to have them in French.
+
+- On Ubuntu 24.04 or later, the README now asks you to install Nibbler-NG with `install_linux.sh`, which takes care of what Ubuntu requires. How to start an archive extracted by hand, with `--no-sandbox`, is in TECHNICAL: "Installation scripts" (in French: "Scripts d'installation").
+
+- The version numbers of this changelog are links: GitHub compares each version with the one before.
 
 ### Removed
 
 - Five files of `files/misc` that nothing in Nibbler-NG read, and that the archives did not hold: `scraps.js` (an old PGN loader) and `state_logic.txt` (a diagram of 2020), both out of date, `chess960.txt` (the table of the 960 starting positions), and two test games, `pathological.pgn` and `escape_and_missing_quotes.pgn`.
+
+### Fixed
+
+- When you save a game that you opened from a PGN, all its tags are now written back, such as the Elo of the players, the time control or the opening. Until now, only the seven tags of the standard were, and the others were lost if you saved over the same file. If you have changed the moves, the tags that describe the former ones are left out. A chapter of a study that you save, then open again, is now still known as one, and is not imported to Lichess as a public game. TECHNICAL: "The tags of a saved game" and "Import this game to Lichess" (in French: "Les balises d'une partie enregistrée" and "Importer cette partie sur Lichess").
+
+- If you change the moves of a game that you opened from a PGN, Play > AI game analysis... no longer gives the AI the opening of the former game. With a Lichess API token, it asks Lichess for the name of the new one. The way in which the former game ended, such as `Time forfeit`, no longer goes to the AI either, nor into the chapter that Lichess > Send this game to a private study... creates. TECHNICAL: "AI game analysis" and "Send this game to a private study" (in French: "Analyse de votre partie par IA" and "Envoyer cette partie vers une étude privée").
+
+- A game that you resigned now keeps its result in the PGN that you save, even if you then go on from its last position up to a checkmate or a draw. Until now, the PGN gave the result of these later moves. TECHNICAL: "Play against an engine", point "Resign" (in French: "Jouer contre un moteur", point "Abandonner").
+
+- When a game against an engine is over and you go on from one of its earlier moves with Play > Play this colour (F9), its players stay the same. Until now, if you did so on your own turn, you and the engine changed places in the finished game: the status bar gave the wrong result, and Lichess > Import this game to Lichess... could publish it with the names swapped. TECHNICAL: "Play against an engine", point "The result in the status bar" (in French: "Jouer contre un moteur", point "Le résultat dans la barre d'état").
+
+- Nibbler-NG no longer downloads a spelling dictionary from a Google server (`redirector.gvt1.com`). Electron did so by itself on first launch, in the language of the system: on Linux, and on Windows for a language that Windows cannot check itself. Nibbler-NG never used this dictionary. If you have one, you can delete it: it is the `.bdic` file in the `Dictionaries` folder of the settings folder.
+
+- If you change the moves of a game, and the new ones end in a threefold repetition or under the 50-move rule, the result is now a draw. Until now, the winner of the former game stayed, as if the new game had been won on time. Lichess > Import this game to Lichess... could publish it, and it was also in the saved PGN, in the chapter sent to a private study and in the prompt of AI game analysis. TECHNICAL: "Import this game to Lichess", "PGN export fixes" and "AI game analysis" (in French: "Importer cette partie sur Lichess", "Corrections de l'export PGN" and "Analyse de votre partie par IA").
+
+- A PGN file that starts with comments, such as a line that begins with `%` or `;`, now opens on its first game. Until now, Nibbler-NG took these lines for a game: a file with a single game opened a list of two, and the first one was empty. TECHNICAL: "PGN reading fixes", point "Comments up to the end of the line" (in French: "Corrections de la lecture PGN", point "Les commentaires jusqu'à la fin de la ligne").
+
+- When two Nibbler-NG are open at the same time, what you set in one, such as a new engine or a Lichess API token, could still be lost when you closed the other. This happened if the other one had already saved its settings since then, after you answered one of its boxes for example. Each now keeps what you set in the other, however many times it saves. TECHNICAL: "Settings files" (in French: "Fichiers de réglages").
+
+- The space bar now also stops an analysis started with Analysis > Go and lock engine. Until now, it did nothing.
+
+- A box now opens at its top. Until now, if you had scrolled down the one before it, it opened at the same height. Only the list of the games of a PGN still opens where you left it, until you open another file.
+
+- Play > AI game analysis... now proposes a limit in seconds to an engine that is limited by time, such as Arasan. Until now, it proposed 1,000,000 nodes to every engine. Arasan ignores a number of nodes: it judged a whole game in about two seconds, at a low depth, and the prompt gave the AI mistakes that were none. README: "AI game analysis" (in French: "Analyse de votre partie par IA"). TECHNICAL: section of the same name, point "The evaluation of the whole game" (in French: "L'évaluation de toute la partie").
+
+- In a box with a field, the Enter key that ends a word in Chinese or Japanese no longer answers the box at the same time.
+
+- Three texts were wrong. The warning at the top of `config.json` said that what you change there while Nibbler-NG runs is lost: it is kept, but Nibbler-NG does not see it before its next start. The box of Lichess > Send this game to a private study... said that Lichess takes 3000 moves: these are half-moves. The final box of AI game analysis said that the prompt has the figures of the engine, even when it has none. TECHNICAL: "Settings files" and "Error messages" (in French: "Fichiers de réglages" and "Messages d'erreur").
+
+- Two entries of the menus had a misleading name in several languages. Tree > Delete children deletes all the moves that follow, those of the main line included. In French, Spanish, Polish and Arabic, its name only spoke of variations or branches. It is now Arbre > Supprimer les coups suivants in French. Dev > Spin rate sets how often the display is refreshed. In French, Belarusian, Chinese, Hindi, Bengali, Persian and Arabic, its name was translated word for word. It is now Dev > Rythme d'actualisation in French.
+
+- The documentation now says that, when you update Nibbler-NG by hand, the engine of the new version starts from its default settings: set its threads, its hash and its Syzygy path again, and not only its node limit, before you delete the old folder. On Windows, your shortcuts also go on opening the old version: start the new one from its own folder. README: "Updating Nibbler-NG" (in French: "Mettre à jour Nibbler-NG"). ENGINES: "Engines included" (in French: "Moteurs fournis").
+
+- To bring over the settings of Nibbler once Nibbler-NG has started, the documentation no longer asks you to delete the settings folder of Nibbler-NG, which can hold Lc0, the extra engines and the mate puzzles. Its commands now replace the files that are already there. TECHNICAL: "Keeping the settings of Nibbler" (in French: "Reprendre les réglages de Nibbler").
+
+- To run Nibbler-NG from its sources, the documentation now gives `npx electron@45.8.3 .`. The former command failed from an ordinary account when Node.js was installed for the whole system. TECHNICAL: "Running from the sources" (in French: "Lancer depuis les sources").
+
+- The documentation no longer says that the opening book of GNU Chess only comes from the games of the grandmasters on a list: GNU Chess took all the games of its source file. README and TECHNICAL: "Opening book included" (in French: "Bibliothèque d'ouvertures fournie").
+
+- Many details of the documentation are more exact, or easier to follow, after a new check against the code, the engines and the sites that it names. Some examples: the commands that update the engines of Homebrew, which tags are sent with a game to a study, the signs of a PGN that Nibbler-NG does not read, and what the prompt of AI game analysis says when there are no evaluations.
+
+- The screenshots of the puzzle of the day no longer show the list of the legal moves, which Nibbler-NG has hidden since version 4.6.0 while you solve a puzzle.
+
+- On the website, the tables of checksums no longer push their last column off the screen. A page now prints in dark letters on white, with its commands whole: on A4, 19 blocks of commands out of 44 were cut.
 
 ## [4.6.1] - 2026-12-31
 
@@ -457,3 +537,17 @@ First release of this fork, with its own version numbers from now on. It is base
 - "Object has been destroyed" error on quit (also merged upstream).
 - `builder.py` keeps the Unix permissions of the Electron archive, so the Linux binary is executable.
 - Fixes made upstream since 2.5.8: clipboard with recent Electron versions, UCI check options sent as lowercase `true` / `false`, more text from engines and files escaped before display, online position lookups cached without move numbers, graph redrawn only when needed, and several robustness fixes.
+
+[Unreleased]: https://github.com/deuza/nibbler-ng/compare/v4.6.1...HEAD
+[4.6.1]: https://github.com/deuza/nibbler-ng/compare/v4.6.0...v4.6.1
+[4.6.0]: https://github.com/deuza/nibbler-ng/compare/v4.5.0...v4.6.0
+[4.5.0]: https://github.com/deuza/nibbler-ng/compare/v4.4.0...v4.5.0
+[4.4.0]: https://github.com/deuza/nibbler-ng/compare/v4.3.0...v4.4.0
+[4.3.0]: https://github.com/deuza/nibbler-ng/compare/v4.2.0...v4.3.0
+[4.2.0]: https://github.com/deuza/nibbler-ng/compare/v4.1.0...v4.2.0
+[4.1.0]: https://github.com/deuza/nibbler-ng/compare/v4.0.1...v4.1.0
+[4.0.1]: https://github.com/deuza/nibbler-ng/compare/v4.0.0...v4.0.1
+[4.0.0]: https://github.com/deuza/nibbler-ng/compare/v3.2.0...v4.0.0
+[3.2.0]: https://github.com/deuza/nibbler-ng/compare/v3.1.0...v3.2.0
+[3.1.0]: https://github.com/deuza/nibbler-ng/compare/v3.0.0...v3.1.0
+[3.0.0]: https://github.com/deuza/nibbler-ng/tree/v3.0.0

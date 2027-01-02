@@ -243,6 +243,7 @@ select.ai_input:focus {
 
 #config_item_input,
 #lichess_count_input,
+#node_limit_input,
 #play_elo_input {
 	background: #101010;
 	border: 1px solid #444444;
@@ -261,12 +262,14 @@ select.ai_input:focus {
 
 #config_item_input:focus,
 #lichess_count_input:focus,
+#node_limit_input:focus,
 #play_elo_input:focus {
 	border-color: #444444;
 	outline: none;
 }
 
 #lichess_count_input,
+#node_limit_input,
 #play_elo_input {
 	width: 12em;
 }
@@ -299,7 +302,8 @@ select.ai_input:focus {
 	width: 5em;
 }
 
-/* The boxes of Lichess > Import this game to Lichess... and Send this game to a private study...: their text wraps. */
+/* The boxes of Lichess > Import this game to Lichess... and Send this game to a private study..., and the last one of Play > AI game
+   analysis...: their text wraps. */
 
 .wrapped {
 	white-space: pre-wrap;

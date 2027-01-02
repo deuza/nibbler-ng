@@ -17,7 +17,7 @@ function NewLooker() {
 	looker.pending = null;
 	looker.all_dbs = Object.create(null);
 	looker.bans = Object.create(null);			// db --> time of last ban. Fork: after 3 failures in a row only, see failed().
-	looker.refused_token = config.lichess_token ? null : "";	// Fork: the API token that Lichess last refused, "" for none sent. See query_api().
+	looker.refused_token = null;				// Fork: the API token that Lichess last refused. See query_api().
 	looker.failures = 0;						// Fork: how many requests have failed in a row. See failed().
 	looker.held = () => false;					// Fork: replaced by NewHub(). While true, nothing is asked nor looked up.
 	looker.paused = () => false;				// Fork: replaced by NewHub(). While true, nothing is asked: Lichess has answered 429.
@@ -208,10 +208,9 @@ let looker_props = {
 			return Promise.resolve();											// Consider this case a satisfactory result.
 		}
 
-		// Fork: when Lichess refuses the API token, or the lack of one (401), it would refuse it for every position: one
-		// request a position, for nothing, as long as the explorer is ticked. So nothing more is asked until the token
-		// changes, or until an explorer is chosen again (see hub.set_looker_api()). An application that starts without a
-		// token takes this refusal for granted (see NewLooker()): it asks nothing, and says nothing about the token.
+		// Fork: when Lichess refuses the API token (401), it would refuse it for nearly every position: one request a position,
+		// for nothing, as long as the explorer is ticked. So nothing more is asked until the token changes, or until an explorer
+		// is chosen again (see hub.set_looker_api()). Without a token, none is ticked (see hub.toggle_looker_api()).
 
 		let token = typeof config.lichess_token === "string" ? config.lichess_token : "";
 
@@ -249,10 +248,9 @@ let looker_props = {
 				hub.set_special_message("429 Too Many Requests", "red", 5000);	// relies on hub being in script/global scope, which it is
 				throw new Error("rate limited");
 			}
-			if (response.status === 401) {										// Fork: token refused, or needed and not set (see above)
+			if (response.status === 401) {										// Fork: token refused (see above)
 				this.refused_token = token;
-				hub.set_special_message(token ? "Lichess rejected the API token: opening explorer stopped." :
-												"Lichess asks for an API token: opening explorer stopped.", "red", 5000);
+				hub.set_special_message("Lichess rejected the API token: opening explorer stopped.", "red", 5000);
 				throw new Error("token refused");
 			}
 			if (!response.ok) {													// ok means status in range 200-299

@@ -143,7 +143,7 @@ ipcRenderer.on("set", (event, msg) => {		// Should only be for things that don't
 let droppables = [							// If the UI is already lagging, dropping one of these won't make it feel any worse.
 	"goto_root", "goto_end", "prev", "next", "previous_sibling", "next_sibling", "return_to_main_line", "promote_to_main_line",
 	"promote", "delete_node", "delete_children", "delete_siblings", "delete_other_lines", "return_to_lock", "play_info_index",
-	"clear_searchmoves", "invert_searchmoves",
+	"clear_searchmoves", "invert_searchmoves", "take_back_move",
 ];
 
 // Fork: while a box with a field shows (File > Set up a position..., Play > Play against an engine... and AI game analysis...,
@@ -209,6 +209,13 @@ input_loop();
 
 fullbox.addEventListener("mousedown", (event) => {
 	hub.fullbox_click(event);
+
+	// Fork: a click that opens another box, or that is beside the fields of this one, would take the keyboard away from the
+	// field that has it.
+
+	if (fullbox.contains(document.activeElement) && !event.target.closest("input, select, textarea")) {
+		event.preventDefault();
+	}
 });
 
 boardfriends.addEventListener("mousedown", (event) => {
@@ -303,6 +310,19 @@ fenbox.addEventListener("keydown", (event) => {
 		hub.load_from_fenbox(fenbox.value);
 	}
 });
+
+// Fork: Enter held, or typed in a field. What the page handles never reaches the menu, where Ctrl+Enter takes a move back: held, it
+// would take back the whole game, and in a field it is the Enter that closes the box, or loads the FEN. Nor does the field get an
+// Enter that is held, which would answer the box that comes next, or one that only ends a word (Chinese, Japanese...).
+
+window.addEventListener("keydown", (event) => {
+	if (event.key === "Enter" && (event.repeat || event.target.tagName === "INPUT")) {
+		event.preventDefault();
+		if (event.repeat || event.isComposing) {
+			event.stopPropagation();
+		}
+	}
+}, true);
 
 // Set space-bar to toggle go/halt, unless we're in the FEN box...
 
