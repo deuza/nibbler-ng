@@ -1137,6 +1137,20 @@ function menu_build() {
 								});
 							}
 						},
+						{
+							type: "separator"
+						},
+						{
+							label: translate.t("Opening and ECO code"),
+							type: "checkbox",
+							checked: config.pgn_opening,
+							click: () => {
+								win.webContents.send("call", {
+									fn: "toggle",
+									args: ["pgn_opening"],
+								});
+							}
+						},
 					]
 				},
 				{

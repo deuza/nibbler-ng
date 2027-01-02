@@ -2,19 +2,20 @@
 
 // Fork: the box of File > Game information...
 //
-// What the PGN of the game says besides its moves: the players, their Elo, the event, the round, the site, the date and the
-// result. The box shows what would be saved now. What the user changes there goes into the tags of the game on the board, hence
-// into the PGN that is saved, and into what the boxes of the menu Lichess and of Play > AI game analysis... say of the game. Only
-// Lichess > Import this game to Lichess... does without it if the moves of a game that was loaded have changed (see
-// LichessImportNewFields()).
+// What the PGN of the game says besides its moves: the players, their Elo, the event, the round, the site, the date, the opening
+// and the result. The box shows what would be saved now, and the opening that the moves give if the PGN has none. What the user
+// changes there goes into the tags of the game on the board, hence into the PGN that is saved, and into what the boxes of the menu
+// Lichess and of Play > AI game analysis... say of the game. Only Lichess > Import this game to Lichess... does without it if the
+// moves of a game that was loaded have changed (see LichessImportNewFields()).
 
-const GAME_INFO_UNKNOWN = {		// The fields, and what the PGN says when one is left empty: the standard has "?", and no Elo at all.
-	White: "?", WhiteElo: "", Black: "?", BlackElo: "", Event: "?", Round: "?", Site: "?", Date: "????.??.??",
+const GAME_INFO_UNKNOWN = {		// The fields, and what the PGN says when one is left empty: the standard has "?", and no Elo nor opening at all.
+	White: "?", WhiteElo: "", Black: "?", BlackElo: "", Event: "?", Round: "?", Site: "?", Date: "????.??.??", ECO: "", Opening: "",
 };
 
 const game_info = {
 
-	box: null,					// {root, shown, fields}: the game, what the box said when it opened, and what it says now.
+	box: null,					// {root, shown, fields, opening}: the game, what its PGN said when the box opened, what the box says now, and
+								// the opening that the moves give, {ECO, Opening}.
 
 	showing: function() {
 		return fullbox.style.display === "block" && document.getElementById("gameinfo_cancel") !== null;
@@ -32,7 +33,16 @@ const game_info = {
 			shown[name] = unknown ? "" : s;
 		}
 
-		this.box = {root: root, shown: shown, fields: Object.assign({}, shown)};
+		let fields = Object.assign({}, shown);
+		let opening = openings.find(root) || {ECO: "", Opening: ""};
+
+		for (let name of Object.keys(opening)) {
+			if (!shown[name] && !tag_typed(root, name)) {		// Else the user has emptied it.
+				fields[name] = opening[name];
+			}
+		}
+
+		this.box = {root: root, shown: shown, fields: fields, opening: opening};
 		this.draw();
 	},
 
@@ -51,12 +61,13 @@ const game_info = {
 		let divs = [];
 
 		divs.push(`<div class="infoline green">Game information</div>`);
-		divs.push(`<div class="infoline">This is what the PGN of the game says, besides its moves. Leave empty what you do not know.</div>`);
+		divs.push(`<div class="infoline">This is what the PGN of the game will say, besides its moves. Leave empty what you do not know.</div>`);
 		divs.push(`<div class="infoline">White   ${field("White", "import_long")}  <span class="nobr">Elo ${field("WhiteElo", "import_short")}</span></div>`);
 		divs.push(`<div class="infoline">Black   ${field("Black", "import_long")}  <span class="nobr">Elo ${field("BlackElo", "import_short")}</span></div>`);
 		divs.push(`<div class="infoline">Event   ${field("Event", "import_long")}  <span class="nobr">Round ${field("Round", "import_short")}</span></div>`);
 		divs.push(`<div class="infoline">Site    ${field("Site", "import_long")}</div>`);
 		divs.push(`<div class="infoline">Date    ${field("Date", "import_long")}</div>`);
+		divs.push(`<div class="infoline">Opening ${field("Opening", "import_long")}  <span class="nobr">ECO ${field("ECO", "import_short")}</span></div>`);
 		divs.push(`<div class="infoline">Result  <span id="gameinfo_results">${this.results_html()}</span></div>`);
 		divs.push(`<div class="infoline"><span id="gameinfo_apply" class="blue">Apply</span> | <span id="gameinfo_cancel" class="red">Cancel</span></div>`);
 		divs.push(`<div id="gameinfo_message" class="infoline">&nbsp;</div>`);
@@ -136,8 +147,12 @@ const game_info = {
 
 		this.read();
 
-		let {root, shown, fields} = this.box;
-		let changed = Object.keys(fields).filter(name => fields[name] !== shown[name]);		// What the file says may not pass the checks.
+		// What the file says may not pass the checks: they are for what has changed. So has an opening that came from the moves, and
+		// that the user has emptied.
+
+		let {root, shown, fields, opening} = this.box;
+		let emptied = name => opening[name] && !fields[name] && !tag_typed(root, name);
+		let changed = Object.keys(fields).filter(name => fields[name] !== shown[name] || emptied(name));
 
 		let wrong_elo = changed.find(name => name.endsWith("Elo") && !/^\d*$/.test(fields[name]));
 
@@ -165,6 +180,18 @@ const game_info = {
 		for (let name of Object.keys(GAME_INFO_UNKNOWN)) {
 			if (changed.includes(name) || (fields[name] && players.includes(name.slice(0, 5)))) {
 				root.tags[name] = SafeStringHTML(fields[name] || GAME_INFO_UNKNOWN[name]);
+			}
+		}
+
+		// An opening that comes from the moves still does once others are played. One that the user has typed stays.
+
+		for (let name of Object.keys(opening).filter(name => changed.includes(name))) {
+			root.typed_tags = (root.typed_tags || []).filter(s => s !== name);
+			if (fields[name] && fields[name] === opening[name]) {
+				delete root.tags[name];
+				root.pgn_opening = true;
+			} else {
+				root.typed_tags.push(name);
 			}
 		}
 

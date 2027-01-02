@@ -224,6 +224,14 @@ function moves_changed(root) {					// Fork: whether the game is no longer the on
 	return typeof root.loaded_line === "string" && root.loaded_line !== GameLine(root);
 }
 
+function tag_typed(root, name) {				// Fork: whether the user has typed that tag, or emptied it, in the box of File > Game information...
+	return Boolean(root.typed_tags && root.typed_tags.includes(name));
+}
+
+function tag_outdated(root, name) {				// Fork: whether that tag is one of the above, and that of other moves. One that the user has typed stays.
+	return PGN_TAGS_OF_THE_MOVES.includes(name) && moves_changed(root) && !tag_typed(root, name);
+}
+
 function pgn_result(root, tag = root.tags.Result) {
 
 	// Let's set the Result tag if possible...
@@ -285,7 +293,6 @@ function pgn_tags(root) {
 	// to the games that it loads from Lichess (see download_lichess_games()). A variant that Nibbler-NG does not play stays too.
 
 	let tags = Object.create(null);
-	let changed = moves_changed(root);
 
 	for (let name of Object.keys(root.tags)) {
 		if (!/^\w+$/.test(name) || ["FEN", "SetUp", "LichessImportOf", "LichessBroadcastOf"].includes(name)) {
@@ -294,13 +301,22 @@ function pgn_tags(root) {
 		if (name === "Variant" && !LichessUnplayableVariant(UnsafeStringHTML(root.tags.Variant))) {
 			continue;
 		}
-		if (changed && PGN_TAGS_OF_THE_MOVES.includes(name)) {
+		if (tag_outdated(root, name)) {
 			continue;
 		}
 		tags[name] = UnsafeStringHTML(name === "Result" ? pgn_result(root) : root.tags[name]);		// Undo HTML escaping.
 	}
 
 	Object.assign(tags, pgn_players(root));
+
+	if (config.pgn_opening || root.pgn_opening) {				// root.pgn_opening: for this game alone, see game_info.apply().
+		let opening = openings.find(root);
+		for (let name of opening ? ["ECO", "Opening"] : []) {
+			if ((!tags[name] || tags[name] === "?") && !tag_typed(root, name)) {		// What the file or the user says comes first.
+				tags[name] = opening[name];
+			}
+		}
+	}
 
 	return tags;
 }

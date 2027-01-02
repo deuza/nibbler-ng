@@ -481,7 +481,7 @@ function AiAnalysisPGN(root, data, names) {
 
 	for (let t of AI_ANALYSIS_TAGS) {
 
-		if (moves_changed(root) && PGN_TAGS_OF_THE_MOVES.includes(t)) {
+		if (tag_outdated(root, t)) {
 			continue;									// That of another game, as in the saved PGN.
 		}
 
@@ -693,8 +693,8 @@ function AiAnalysisPrompt(o) {
 	if (o.opening && o.opening.name) {
 		opening = `${o.opening.eco ? o.opening.eco + " " : ""}${o.opening.name}, as named by the opening explorer of Lichess` +
 				  (o.opening.after ? ` (reached after ${o.opening.after})` : "");
-	} else if (tags.Opening && tags.Opening !== "?" && !moves_changed(root)) {
-		let eco = tags.ECO && tags.ECO !== "?" ? UnsafeStringHTML(tags.ECO) + " " : "";
+	} else if (tags.Opening && tags.Opening !== "?" && !tag_outdated(root, "Opening")) {
+		let eco = tags.ECO && tags.ECO !== "?" && !tag_outdated(root, "ECO") ? UnsafeStringHTML(tags.ECO) + " " : "";
 		opening = `${AiAnalysisQuote(eco + UnsafeStringHTML(tags.Opening))}, as named in the game's tags`;
 	}
 

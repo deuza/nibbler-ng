@@ -46,6 +46,7 @@ Ce README explique comment installer et utiliser Nibbler-NG. [ENGINES.fr.md](ENG
   * [Barre d'évaluation](#barre-dévaluation)
   * [Coordonnées](#coordonnées)
   * [Évaluations conservées dans le PGN (`[%eval]`)](#évaluations-conservées-dans-le-pgn-eval)
+  * [Ouverture et code ECO dans le PGN](#ouverture-et-code-eco-dans-le-pgn)
   * [Bibliothèque d'ouvertures rechargée au démarrage](#bibliothèque-douvertures-rechargée-au-démarrage)
   * [Recherche d'une nouvelle version](#recherche-dune-nouvelle-version)
 * [Lichess](#lichess)
@@ -134,7 +135,7 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 
    ![Le menu Jouer, ouvert sur Jouer contre un moteur...](files/misc/screenshots/fr/menu-play.png)
 
-9. **Enregistrer.** Fichier > Sauvegarder cette partie... (Ctrl/Cmd+S) écrit la partie, avec ses variantes, dans un fichier PGN. Au début, un avertissement s'affiche et rien n'est enregistré : Nibbler-NG n'enregistre que la partie en cours, et un fichier existant est remplacé en entier, avec toutes ses parties. Une fois l'avertissement lu, cliquez sur Dev > Activer sauvegarde permanente pour pouvoir enregistrer. Fichier > Copier PGN dans le presse-papiers (Ctrl/Cmd+K) copie la partie. Avant cela, Fichier > Informations de la partie... vous permet de remplir ou de corriger ce que le PGN dit de la partie : les joueurs, leur Elo, l'événement, la ronde, le lieu, la date et le résultat. Une partie commencée dans Nibbler-NG porte la balise `[Site "Nibbler-NG 4.6.1"]`, avec son numéro de version. Pour une partie contre un moteur, les balises nomment aussi le moteur, avec l'Elo que vous avez choisi, et vous-même, si la boîte de Jouer > Analyse de votre partie par IA... a retenu votre nom. Une partie que vous avez ouverte garde les siennes. Détails : [Le Site d'une partie](TECHNICAL.fr.md#le-site-dune-partie) et [Les balises d'une partie enregistrée](TECHNICAL.fr.md#les-balises-dune-partie-enregistrée).
+9. **Enregistrer.** Fichier > Sauvegarder cette partie... (Ctrl/Cmd+S) écrit la partie, avec ses variantes, dans un fichier PGN. Au début, un avertissement s'affiche et rien n'est enregistré : Nibbler-NG n'enregistre que la partie en cours, et un fichier existant est remplacé en entier, avec toutes ses parties. Une fois l'avertissement lu, cliquez sur Dev > Activer sauvegarde permanente pour pouvoir enregistrer. Fichier > Copier PGN dans le presse-papiers (Ctrl/Cmd+K) copie la partie. Avant cela, Fichier > Informations de la partie... vous permet de remplir ou de corriger ce que le PGN dit de la partie : les joueurs, leur Elo, l'événement, la ronde, le lieu, la date, l'ouverture et le résultat. Une partie commencée dans Nibbler-NG porte la balise `[Site "Nibbler-NG 4.6.1"]`, avec son numéro de version. Pour une partie contre un moteur, les balises nomment aussi le moteur, avec l'Elo que vous avez choisi, et vous-même, si la boîte de Jouer > Analyse de votre partie par IA... a retenu votre nom. Une partie que vous avez ouverte garde les siennes. Détails : [Le Site d'une partie](TECHNICAL.fr.md#le-site-dune-partie) et [Les balises d'une partie enregistrée](TECHNICAL.fr.md#les-balises-dune-partie-enregistrée).
 
 ### Ce que Nibbler-NG sait faire
 
@@ -302,6 +303,7 @@ Chacune est une case à cocher d'un menu, et votre choix est conservé : vous po
 | Barre d'évaluation | Affichage > Barre d'évaluation | activée |
 | Coordonnées | Affichage > Coordonnées | activées |
 | `[%eval]` dans le PGN enregistré, relu au chargement | Fichier > Statistiques PGN sauvegardées > Évaluation | activé |
+| Ouverture et code ECO dans le PGN | Fichier > Statistiques PGN sauvegardées > Ouverture et code ECO | désactivés |
 | Recherche d'une nouvelle version | Fichier > Rechercher une nouvelle version au démarrage | activée |
 | Bibliothèque d'ouvertures rechargée au démarrage | Jouer > Recharger la bibliothèque au démarrage | désactivée, sauf si vous acceptez la bibliothèque fournie au premier lancement |
 
@@ -315,11 +317,15 @@ Les colonnes sont indiquées le long du bord inférieur et les rangées le long 
 
 ### Évaluations conservées dans le PGN (`[%eval]`)
 
-L'entrée Fichier > Statistiques PGN sauvegardées > Évaluation, cochée par défaut, enregistre l'évaluation de chaque coup dans le fichier PGN, sous la forme d'un commentaire `[%eval]`, comme dans les exports de Lichess. Quand vous rouvrez le fichier, vous retrouvez les évaluations sur le graphique et sur la barre d'évaluation, sans lancer le moteur. Dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Quand cette entrée est décochée, Nibbler-NG n'écrit aucun commentaire `[%eval]` et ignore ceux des fichiers qu'il ouvre. Les autres entrées de ce menu, comme EV et Centipions, écrivent les statistiques du moteur sous forme de texte, que Nibbler-NG ne relit pas. Détails : [Évaluations dans le PGN](TECHNICAL.fr.md#évaluations-dans-le-pgn).
+L'entrée Fichier > Statistiques PGN sauvegardées > Évaluation, cochée par défaut, enregistre l'évaluation de chaque coup dans le fichier PGN, sous la forme d'un commentaire `[%eval]`, comme dans les exports de Lichess. Quand vous rouvrez le fichier, vous retrouvez les évaluations sur le graphique et sur la barre d'évaluation, sans lancer le moteur. Dès que le moteur analyse de nouveau une position, sa propre évaluation prend le relais. Quand cette entrée est décochée, Nibbler-NG n'écrit aucun commentaire `[%eval]` et ignore ceux des fichiers qu'il ouvre. Les entrées placées au-dessus, comme EV et Centipions, écrivent les statistiques du moteur sous forme de texte, que Nibbler-NG ne relit pas. Détails : [Évaluations dans le PGN](TECHNICAL.fr.md#évaluations-dans-le-pgn).
 
 ![Le graphique tracé à partir d'un fichier PGN, moteur arrêté](files/misc/screenshots/fr/pgn-eval.png)
 
 *Le moteur est arrêté : le graphique provient des commentaires `[%eval]` du fichier, écrits par Stockfish 19 avec Analyse > Auto-évaluer la ligne.*
+
+### Ouverture et code ECO dans le PGN
+
+Quand Fichier > Statistiques PGN sauvegardées > Ouverture et code ECO est cochée, une partie que vous enregistrez reçoit aussi le nom de son ouverture et son code ECO, par exemple `[ECO "C55"]` et `[Opening "Italian Game: Two Knights Defense"]`. Ces noms sont ceux de Lichess, en anglais. Ils sont fournis avec Nibbler-NG, qui ne demande rien à Internet pour cela. Pour une seule partie, vous pouvez vous passer de cette case : Fichier > Informations de la partie... affiche l'ouverture trouvée d'après les coups, et Apply l'ajoute au PGN. Si le PGN que vous avez ouvert nomme déjà son ouverture, ce nom reste, sauf si vous changez les coups. Détails : [Les balises d'une partie enregistrée](TECHNICAL.fr.md#les-balises-dune-partie-enregistrée).
 
 ### Bibliothèque d'ouvertures rechargée au démarrage
 
@@ -479,7 +485,7 @@ La bibliothèque d'ouvertures fournie avec Nibbler-NG est celle de GNU Chess, co
 
 Les réseaux Maia fournis avec Nibbler-NG sont l'œuvre de Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg et Ashton Anderson, sous licence GPL-3.0 (voir [Réseaux Maia fournis](ENGINES.fr.md#réseaux-maia-fournis)).
 
-Les problèmes de mat viennent de la [base de problèmes de Lichess](https://database.lichess.org/#puzzles), sous licence Creative Commons CC0 (voir "Problèmes de mat").
+Les problèmes de mat viennent de la [base de problèmes de Lichess](https://database.lichess.org/#puzzles), sous licence Creative Commons CC0 (voir "Problèmes de mat"). Le nom des ouvertures vient aussi de Lichess, de sa [liste des ouvertures](https://github.com/lichess-org/chess-openings), dans le domaine public (voir "Ouverture et code ECO dans le PGN").
 
 Le dessin des pièces par défaut est celui de Merida, d'Armando Hernandez Marroquin, un jeu que Lichess propose aussi ([lichess.org](https://lichess.org)). Les 16 jeux de pièces et les 24 plateaux d'Affichage > Pièces et d'Affichage > Arrière-plan viennent de Lichess, chacun sous la licence de ses auteurs (voir [Pièces et plateaux fournis](TECHNICAL.fr.md#pièces-et-plateaux-fournis)). L'icône, un chat Bengal qui grignote un pion, a été dessinée pour Nibbler-NG.
 

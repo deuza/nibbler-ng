@@ -81,6 +81,7 @@ parts = [
 				"evaluation-bar",
 				"board-coordinates",
 				"evaluations-kept-in-the-pgn-eval",
+				"opening-and-eco-code-in-the-pgn",
 				"opening-book-reloaded-at-startup",
 				"check-for-a-new-version",
 				"safe-defaults",

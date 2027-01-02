@@ -2926,9 +2926,10 @@ let hub_props = {
 		// with the last name that it knows on the way: a single request gives the name. No opening that it names is longer than
 		// 36 half-moves, so it gets 40 at most. The move that led to this opening is then found by halves, with 6 more requests at
 		// most, one after the other. Not asked for a game whose tags name its opening already (Lichess writes it in the PGN of
-		// its games), unless its moves have changed. The prompt may wait for all this, which has 10 seconds. If the first request
-		// fails, or if nothing could be asked at all, as after a 429 (see lichess_refusal()), the final box tells why. If another
-		// one fails, the name is there, and the prompt does without the move.
+		// its games), unless its moves have changed and the user has not typed this name (see tag_outdated()). The prompt may wait
+		// for all this, which has 10 seconds. If the first request fails, or if nothing could be asked at all, as after a 429 (see
+		// lichess_refusal()), the final box tells why. If another one fails, the name is there, and the prompt does without the
+		// move.
 
 		if (this.ai_opening && this.ai_opening.asking && this.ai_opening.root === root) {
 			return;										// The box was opened again meanwhile: the answer will do.
@@ -2936,7 +2937,7 @@ let hub_props = {
 
 		this.ai_opening = null;
 
-		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?" && !moves_changed(root))) {
+		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?" && !tag_outdated(root, "Opening"))) {
 			return;
 		}
 

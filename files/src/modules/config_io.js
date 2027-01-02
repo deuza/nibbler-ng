@@ -123,6 +123,7 @@ exports.defaults = {
 	"pgn_m": false,
 	"pgn_wdl": false,
 	"pgn_eval_command": true,				// Write [%eval] into saved PGN, and read it back when loading. Fork: on by default since Nibbler-NG.
+	"pgn_opening": false,					// Fork: write the ECO and Opening tags into saved PGN (see renderer/62_openings.js).
 
 	"pgn_dialog_folder": "",
 	"engine_dialog_folder": "",

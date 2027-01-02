@@ -46,6 +46,7 @@ This README explains how to install and use Nibbler-NG. [ENGINES.md](ENGINES.md)
   * [Evaluation bar](#evaluation-bar)
   * [Board coordinates](#board-coordinates)
   * [Evaluations kept in the PGN (`[%eval]`)](#evaluations-kept-in-the-pgn-eval)
+  * [Opening and ECO code in the PGN](#opening-and-eco-code-in-the-pgn)
   * [Opening book reloaded at startup](#opening-book-reloaded-at-startup)
   * [Check for a new version](#check-for-a-new-version)
 * [Lichess](#lichess)
@@ -134,7 +135,7 @@ The menu names below are those of the English menus, which are the default.
 
    ![The Play menu, open on Play against an engine...](files/misc/screenshots/en/menu-play.png)
 
-9. **Save.** File > Save this game... (Ctrl/Cmd+S) saves the game, with its variations, to a PGN file. At first, this command saves nothing and shows a warning: Nibbler-NG only saves the current game, and saving over an existing file replaces it, with all the games it holds. Once you have read the warning, Dev > Permanently enable save lets you save. File > Write PGN to clipboard (Ctrl/Cmd+K) copies the game. Before that, File > Game information... lets you fill in or correct what the PGN says of it: the players, their Elo, the event, the round, the site, the date and the result. A game started in Nibbler-NG gets the PGN tag `[Site "Nibbler-NG 4.6.1"]`, which includes the version. In a game against an engine, the tags also name the engine, with the Elo that you chose, and you, if the box of Play > AI game analysis... remembers your name. A game that you opened keeps its own tags. Details: [The Site of a game](TECHNICAL.md#the-site-of-a-game) and [The tags of a saved game](TECHNICAL.md#the-tags-of-a-saved-game).
+9. **Save.** File > Save this game... (Ctrl/Cmd+S) saves the game, with its variations, to a PGN file. At first, this command saves nothing and shows a warning: Nibbler-NG only saves the current game, and saving over an existing file replaces it, with all the games it holds. Once you have read the warning, Dev > Permanently enable save lets you save. File > Write PGN to clipboard (Ctrl/Cmd+K) copies the game. Before that, File > Game information... lets you fill in or correct what the PGN says of it: the players, their Elo, the event, the round, the site, the date, the opening and the result. A game started in Nibbler-NG gets the PGN tag `[Site "Nibbler-NG 4.6.1"]`, which includes the version. In a game against an engine, the tags also name the engine, with the Elo that you chose, and you, if the box of Play > AI game analysis... remembers your name. A game that you opened keeps its own tags. Details: [The Site of a game](TECHNICAL.md#the-site-of-a-game) and [The tags of a saved game](TECHNICAL.md#the-tags-of-a-saved-game).
 
 ### What Nibbler-NG can do
 
@@ -302,6 +303,7 @@ Each one is a menu checkbox: you can switch it on or off at any time, and your c
 | Evaluation bar | Display > Evaluation bar | on |
 | Board coordinates | Display > Coordinates | on |
 | Evaluations kept in the PGN (`[%eval]`), read back on load | File > PGN saved statistics > Evaluation | on |
+| Opening and ECO code in the PGN | File > PGN saved statistics > Opening and ECO code | off |
 | Check for a new version | File > Check for a new version at startup | on |
 | Opening book reloaded at startup | Play > Reload book at startup | off, unless you accept the included book on first launch |
 
@@ -315,11 +317,15 @@ Letters run along the bottom edge and numbers up the left edge, in the corners o
 
 ### Evaluations kept in the PGN (`[%eval]`)
 
-The entry File > PGN saved statistics > Evaluation, ticked by default, keeps the evaluation of each saved move in the PGN file, as a `[%eval]` comment like those that Lichess writes in its exports. When you open the file again, the evaluations reappear on the graph and the evaluation bar, even without an engine. As soon as the engine analyses a position again, its own evaluation takes over. When this entry is unticked, Nibbler-NG writes no `[%eval]` comment and ignores those of the files it opens. The other entries of that menu, such as EV and Centipawns, write the statistics of the engine as text, which Nibbler-NG does not read back. Details: [Evaluations in the PGN](TECHNICAL.md#evaluations-in-the-pgn).
+The entry File > PGN saved statistics > Evaluation, ticked by default, keeps the evaluation of each saved move in the PGN file, as a `[%eval]` comment like those that Lichess writes in its exports. When you open the file again, the evaluations reappear on the graph and the evaluation bar, even without an engine. As soon as the engine analyses a position again, its own evaluation takes over. When this entry is unticked, Nibbler-NG writes no `[%eval]` comment and ignores those of the files it opens. The entries above it, such as EV and Centipawns, write the statistics of the engine as text, which Nibbler-NG does not read back. Details: [Evaluations in the PGN](TECHNICAL.md#evaluations-in-the-pgn).
 
 ![The graph filled from a PGN file, with the engine halted](files/misc/screenshots/en/pgn-eval.png)
 
 *The engine is halted: the graph comes from the `[%eval]` comments of the file, which Stockfish 19 wrote with Analysis > Auto-evaluate line.*
+
+### Opening and ECO code in the PGN
+
+When File > PGN saved statistics > Opening and ECO code is ticked, a game that you save also gets the name of its opening and its ECO code, for example `[ECO "C55"]` and `[Opening "Italian Game: Two Knights Defense"]`. The names are those of Lichess, in English. They come with Nibbler-NG, which asks nothing from the Internet for this. For one game alone, you can do without this entry: File > Game information... shows the opening found from the moves, and Apply adds it to the PGN. If the PGN that you opened already names its opening, that name stays, unless you change the moves. Details: [The tags of a saved game](TECHNICAL.md#the-tags-of-a-saved-game).
 
 ### Opening book reloaded at startup
 
@@ -479,7 +485,7 @@ The opening book that comes with Nibbler-NG is the GNU Chess book, compiled by S
 
 The Maia networks that come with Nibbler-NG are the work of Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg and Ashton Anderson, under the GPL-3.0 licence (see [Maia networks included](ENGINES.md#maia-networks-included)).
 
-The mate puzzles come from the [Lichess puzzle database](https://database.lichess.org/#puzzles), under the Creative Commons CC0 licence (see "Mate puzzles").
+The mate puzzles come from the [Lichess puzzle database](https://database.lichess.org/#puzzles), under the Creative Commons CC0 licence (see "Mate puzzles"). The names of the openings also come from Lichess, from its [list of openings](https://github.com/lichess-org/chess-openings), in the public domain (see "Opening and ECO code in the PGN").
 
 The design of the default pieces is that of Merida, a set by Armando Hernandez Marroquin, also available on Lichess ([lichess.org](https://lichess.org)). The 16 piece sets and the 24 boards of Display > Pieces and Display > Background come from Lichess, each under the licence of its authors (see [Pieces and boards included](TECHNICAL.md#pieces-and-boards-included)). The icon, a Bengal cat nibbling a pawn, was drawn for Nibbler-NG.
 

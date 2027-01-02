@@ -21,6 +21,7 @@
 				"...out of total": "TODO",						// ... display total N
 				"Depth (A/B only)": "TODO",						// ... search depth, only displayed if alphabeta-style engine
 				"Evaluation": "TODO",
+				"Opening and ECO code": "TODO",					// Name of the opening and its code in the Encyclopaedia of Chess Openings
 			"Cut": "TODO",
 			"Copy": "TODO",
 			"Paste": "TODO",
