@@ -138,6 +138,8 @@ Les noms de menus ci-dessous sont ceux des menus en français. Nibbler-NG démar
 
 9. **Enregistrer.** Fichier > Sauvegarder cette partie... (Ctrl/Cmd+S) écrit la partie, avec ses variantes, dans un fichier PGN. Au début, un avertissement s'affiche et rien n'est enregistré : Nibbler-NG n'enregistre que la partie en cours, et un fichier existant est remplacé en entier, avec toutes ses parties. Une fois l'avertissement lu, cliquez sur Dev > Activer sauvegarde permanente pour pouvoir enregistrer. Fichier > Copier PGN dans le presse-papiers (Ctrl/Cmd+K) copie la partie. Avant cela, Fichier > Informations de la partie... vous permet de remplir ou de corriger ce que le PGN dit de la partie : les joueurs, leur Elo, l'événement, la ronde, le lieu, la date, l'ouverture et le résultat. Une partie commencée dans Nibbler-NG porte la balise `[Site "Nibbler-NG 4.7.0"]`, avec son numéro de version. Pour une partie contre un moteur, les balises nomment aussi le moteur, avec l'Elo que vous avez choisi, et vous-même, si la boîte de Jouer > Analyse de votre partie par IA... a retenu votre nom. Une partie que vous avez ouverte garde les siennes. Détails : [Le Site d'une partie](TECHNICAL.fr.md#le-site-dune-partie) et [Les balises d'une partie enregistrée](TECHNICAL.fr.md#les-balises-dune-partie-enregistrée).
 
+   ![La boîte de Fichier > Informations de la partie..., avec la partie de l'Opéra ouverte](files/misc/screenshots/fr/game-info.png)
+
 ### Ce que Nibbler-NG sait faire
 
 * **Analyse en direct.** Des flèches montrent sur l'échiquier les meilleurs coups du moteur. Leur évaluation et la suite prévue s'affichent dans le panneau de droite, l'infobox. Par défaut, le nombre à la pointe d'une flèche, comme le pourcentage de l'infobox, est le score que le moteur attend du coup, pour le camp qui a le trait : 100 pour un gain, 50 pour l'égalité. La flèche bleue indique le meilleur coup. Les autres couleurs disent ce qu'un coup perd par rapport à lui, sur ces 100 points : vert pour moins de 2, jaune pour moins de 4, rouge au-delà. Une flèche rouge marquée d'un `?` ne dit rien du coup : le moteur ne l'a pas examiné. La barre d'évaluation, à côté de l'échiquier, et un graphique suivent l'évaluation tout au long de la partie. Analyse > Oublier toutes les analyses (Ctrl/Cmd+.) efface tout ce que le moteur a calculé.
@@ -325,6 +327,8 @@ Une partie de Jouer > Jouer contre un moteur... cache normalement toute évaluat
 * **La fin de la bibliothèque d'ouvertures**, si vous en avez chargé une : le premier coup qu'elle ne contient pas.
 * **Les coups faibles des deux camps**, le dernier en premier, par exemple `14. Rxd5: blunder (+0.10 to -3.20)`. Ce sont, du plus léger au plus grave, une imprécision (inaccuracy), une erreur (mistake) ou une gaffe (blunder), selon la même échelle que dans l'analyse par IA.
 
+![Une partie contre Stockfish avec son évaluation : la barre, le graphique, et les coups faibles des deux camps](files/misc/screenshots/fr/play-evaluation.png)
+
 Les flèches et les lignes des moteurs restent cachées. Après la partie, ces évaluations restent sur le graphique, vont dans le PGN que vous enregistrez, et Jouer > Analyse de votre partie par IA... peut s'en servir sans nouvelle recherche. Stockfish occupe environ 250 Mo de mémoire, et s'arrête avec la partie. Si Nibbler-NG ne le trouve pas, l'infobox le dit, et la partie continue. Détails : [Jouer contre un moteur](TECHNICAL.fr.md#jouer-contre-un-moteur).
 
 ### Évaluations conservées dans le PGN (`[%eval]`)
@@ -501,6 +505,6 @@ Les problèmes de mat viennent de la [base de problèmes de Lichess](https://dat
 
 Le dessin des pièces par défaut est celui de Merida, d'Armando Hernandez Marroquin, un jeu que Lichess propose aussi ([lichess.org](https://lichess.org)). Les 16 jeux de pièces et les 24 plateaux d'Affichage > Pièces et d'Affichage > Arrière-plan viennent de Lichess, chacun sous la licence de ses auteurs (voir [Pièces et plateaux fournis](TECHNICAL.fr.md#pièces-et-plateaux-fournis)). L'icône, un chat Bengal qui grignote un pion, a été dessinée pour Nibbler-NG.
 
-Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.2.0 à 4.6.1, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra (Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858), d'autres parties célèbres jouées de 1851 à 1925, un problème du jour de Lichess, et un problème de mat de sa base de problèmes.
+Les captures d'écran ont été faites sous Linux, avec Nibbler-NG 4.7.0, Lc0 0.32.1 et son réseau 791556, et Stockfish 19. Elles montrent la partie de l'Opéra (Paul Morphy contre le duc de Brunswick et le comte Isouard, Paris 1858), d'autres parties célèbres jouées de 1851 à 1925, un problème du jour de Lichess, et un problème de mat de sa base de problèmes.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>

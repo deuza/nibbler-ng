@@ -138,6 +138,8 @@ The menu names below are those of the English menus, which are the default.
 
 9. **Save.** File > Save this game... (Ctrl/Cmd+S) saves the game, with its variations, to a PGN file. At first, this command saves nothing and shows a warning: Nibbler-NG only saves the current game, and saving over an existing file replaces it, with all the games it holds. Once you have read the warning, Dev > Permanently enable save lets you save. File > Write PGN to clipboard (Ctrl/Cmd+K) copies the game. Before that, File > Game information... lets you fill in or correct what the PGN says of it: the players, their Elo, the event, the round, the site, the date, the opening and the result. A game started in Nibbler-NG gets the PGN tag `[Site "Nibbler-NG 4.7.0"]`, which includes the version. In a game against an engine, the tags also name the engine, with the Elo that you chose, and you, if the box of Play > AI game analysis... remembers your name. A game that you opened keeps its own tags. Details: [The Site of a game](TECHNICAL.md#the-site-of-a-game) and [The tags of a saved game](TECHNICAL.md#the-tags-of-a-saved-game).
 
+   ![The box of File > Game information..., with the Opera Game open](files/misc/screenshots/en/game-info.png)
+
 ### What Nibbler-NG can do
 
 * **Live analysis.** The engine's best moves are drawn on the board as arrows, and their evaluations and lines appear in the panel on the right, the infobox. By default, the number at the head of an arrow, like the percentage in the infobox, is the score that the engine expects from the move, for the side to move: 100 for a win, 50 for equality. The blue arrow is the best move. The other colours tell how much a move loses compared with it, out of these 100 points: green for less than 2, yellow for less than 4, red for more. A red arrow with a `?` says nothing about the move: the engine has not examined it. The evaluation bar, next to the board, and a graph follow the evaluation through the game. Analysis > Forget all analysis (Ctrl/Cmd+.) clears everything the engine has computed.
@@ -325,6 +327,8 @@ A game of Play > Play against an engine... normally hides every evaluation. If y
 * **The end of the opening book**, if one is loaded: the first move that the book does not have.
 * **The weak moves of both sides**, the last one first, for example `14. Rxd5: blunder (+0.10 to -3.20)`. They are, from the lightest to the heaviest, an inaccuracy, a mistake or a blunder, by the same scale as in the AI game analysis.
 
+![A game against Stockfish with its evaluation shown: the bar, the graph, and the weak moves of both sides](files/misc/screenshots/en/play-evaluation.png)
+
 The arrows and the lines of the engines stay hidden. After the game, these evaluations stay on the graph, go into the PGN that you save, and Play > AI game analysis... can use them without a new search. Stockfish takes about 250 MB of memory, and stops with the game. If Nibbler-NG cannot find it, the infobox says so, and the game goes on. Details: [Play against an engine](TECHNICAL.md#play-against-an-engine).
 
 ### Evaluations kept in the PGN (`[%eval]`)
@@ -501,6 +505,6 @@ The mate puzzles come from the [Lichess puzzle database](https://database.liches
 
 The design of the default pieces is that of Merida, a set by Armando Hernandez Marroquin, also available on Lichess ([lichess.org](https://lichess.org)). The 16 piece sets and the 24 boards of Display > Pieces and Display > Background come from Lichess, each under the licence of its authors (see [Pieces and boards included](TECHNICAL.md#pieces-and-boards-included)). The icon, a Bengal cat nibbling a pawn, was drawn for Nibbler-NG.
 
-The screenshots were taken on Linux, with Nibbler-NG 4.2.0 to 4.6.1, Lc0 0.32.1 with its network 791556, and Stockfish 19. They show the Opera Game (Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858), other famous games played from 1851 to 1925, a Lichess puzzle of the day, and a mate puzzle from the Lichess puzzle database.
+The screenshots were taken on Linux, with Nibbler-NG 4.7.0, Lc0 0.32.1 with its network 791556, and Stockfish 19. They show the Opera Game (Paul Morphy against the Duke of Brunswick and Count Isouard, Paris 1858), other famous games played from 1851 to 1925, a Lichess puzzle of the day, and a mate puzzle from the Lichess puzzle database.
 
 <p align="center">With ❤️ by <a href="https://github.com/deuza">DeuZa</a></p>

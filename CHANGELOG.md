@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The version numbers of this changelog are links: GitHub compares each version with the one before.
 
+- All the screenshots of the documentation were taken again with this version, in English and in French. Two are new: the box of File > Game information..., and a game with Play > Show evaluation during the game. README: "First steps" and "Evaluation during a game against an engine" (in French: "Premiers pas" and "Évaluation pendant une partie contre un moteur").
+
 ### Removed
 
 - Five files of `files/misc` that nothing in Nibbler-NG read, and that the archives did not hold: `scraps.js` (an old PGN loader) and `state_logic.txt` (a diagram of 2020), both out of date, `chess960.txt` (the table of the 960 starting positions), and two test games, `pathological.pgn` and `escape_and_missing_quotes.pgn`.
