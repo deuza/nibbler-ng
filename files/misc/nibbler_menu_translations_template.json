@@ -188,6 +188,7 @@
 		"Play": "TODO",									// Top level menu item for playing against the engine
 			"Play this colour": "TODO",						// Engine itself plays current colour from now on
 			"Play against an engine...": "TODO",
+			"Take back move": "TODO",						// Takes back the last move of the user, and the answer of the engine
 			"Resign": "TODO",
 			"AI game analysis...": "TODO",
 			"Mate puzzles": "TODO",

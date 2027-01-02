@@ -342,7 +342,7 @@ def spaced(text, lang):
 class Writer:
 	"""Turns the text of the sections that go on one page into HTML."""
 
-	keys = r"Ctrl/Cmd\+(?:Shift\+)?(?:Backspace|Up|Down|[A-Z.=\-\[\]/])|Shift\+F\d{1,2}|\bF(?:1[0-2]|[1-9])\b"
+	keys = r"Ctrl/Cmd\+(?:Shift\+)?(?:Backspace|Enter|Entrée|Up|Down|[A-Z.=\-\[\]/])|Shift\+F\d{1,2}|\bF(?:1[0-2]|[1-9])\b"
 
 	def __init__(self, manual, menus, lang, path):
 		self.manual = manual

@@ -367,6 +367,10 @@ function startup() {
 		set_one_enabled(play_game_running, "Play", "Resign");
 	});
 
+	electron.ipcMain.on("ack_take_back", (event, msg) => {		// Fork: whether there is a move to take back in that game.
+		set_one_enabled(msg ? true : false, "Play", "Take back move");
+	});
+
 	electron.ipcMain.on("ack_setoption", (event, msg) => {
 
 		// These are received whenever the renderer actually sends a setoption UCI command.
@@ -4365,6 +4369,14 @@ function menu_build() {
 					label: translate.t("Play against an engine..."),		// Fork: a box asks the engine, its strength and your colour
 					click: () => {
 						win.webContents.send("call", "show_play_box");
+					}
+				},
+				{
+					label: translate.t("Take back move"),					// Fork: in that game, enabled if there is one (ack_take_back)
+					accelerator: "CommandOrControl+Enter",
+					enabled: false,
+					click: () => {
+						win.webContents.send("call", "take_back_move");
 					}
 				},
 				{

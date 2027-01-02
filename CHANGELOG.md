@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Play > Take back move (Ctrl/Cmd+Enter) takes back your last move in a game against an engine, with the reply of the engine if it has come. You play another move, and the game goes on at the same strength, with the analysis still hidden. What you take back disappears from the game, and from the PGN that you save. It works while the engine is thinking, and also once the game is over on the board, after a checkmate for example. Until now, you had to leave the game, go back with the arrow keys, then resume the game with Play > Play this colour (F9), which still works. The entry is translated in the 17 languages other than English (in French: Jouer > Reprendre le coup). README: "Play against an engine", points "Taking a move back" and "Resuming a game that you left" (in French: "Jouer contre un moteur", points "Reprendre un coup" and "Continuer une partie que vous avez quittée"). TECHNICAL: new point "Taking a move back" of "Play against an engine" (in French: "Reprendre un coup").
+
 ### Changed
 
 - Lichess > Results (masters) and Lichess > Results (players) now need a Lichess API token, as Load my Lichess games does. Without one, they show the same box, `Please set a Lichess API token first (Lichess > Create or set the API token...).`, and nothing is ticked. Until now, the box said `This likely will not work until you set a Lichess API token.`, and the explorer was ticked all the same. If you delete or revoke the token, the explorer is switched off with it. An explorer that an earlier version left ticked without a token is switched off at startup, without a message. README: "Opening explorer and frequency arrows" (in French: "Explorateur d'ouvertures et flèches de fréquence"). TECHNICAL: "Opening explorer" (in French: "Explorateur d'ouvertures").
@@ -40,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A PGN file that starts with comments, such as a line that begins with `%` or `;`, now opens on its first game. Until now, Nibbler-NG took these lines for a game: a file with a single game opened a list of two, and the first one was empty. TECHNICAL: "PGN reading fixes", point "Comments up to the end of the line" (in French: "Corrections de la lecture PGN", point "Les commentaires jusqu'à la fin de la ligne").
 
 - The space bar now also stops an analysis started with Analysis > Go and lock engine. Until now, it did nothing.
+
+- In a box with a field, the Enter key that ends a word in Chinese or Japanese no longer answers the box at the same time.
 
 - Three texts were wrong. The warning at the top of `config.json` said that what you change there while Nibbler-NG runs is lost: it is kept, but Nibbler-NG does not see it before its next start. The box of Lichess > Send this game to a private study... said that Lichess takes 3000 moves: these are half-moves. The final box of AI game analysis said that the prompt has the figures of the engine, even when it has none. TECHNICAL: "Settings files" and "Error messages" (in French: "Fichiers de réglages" and "Messages d'erreur").
 

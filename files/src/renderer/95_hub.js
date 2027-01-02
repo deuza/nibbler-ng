@@ -55,6 +55,7 @@ function NewHub() {
 	hub.play_game = false;								// Fork: whether the game on the board was started by that box (see play_game_running()).
 	hub.play_game_answer_time = 0;						// Fork: when its question was last answered (performance.now()), see the wheel in 99_start.js.
 	hub.play_game_acked = null;							// Fork: what the main process was last told of play_game_running(). See maybe_send_ack_play_game().
+	hub.take_back_acked = null;							// Fork: the same for take_back_node(), for Play > Take back move.
 	hub.ai_play_record = null;							// Fork: the last game of that box, for Play > AI game analysis...: {root, colour, opponent, strength}.
 	hub.ai_box = null;									// Fork: the choices of the box of Play > AI game analysis..., while it shows.
 	hub.ai_answers = null;								// Fork: what that box was last answered, for the prompt.
@@ -312,15 +313,17 @@ let hub_props = {
 		// Fork: in a game started by Play > Play against an engine... that goes on, the engine has the colour to move, at the
 		// strength of the game, and the user the other one: at the user's turn, they have changed sides. The colour of the
 		// user is kept up to date, for the result in the status bar (see play_game_result()) and for the colour that Play >
-		// AI game analysis... offers. Not on a position that ends the game, whose result must stay what it was.
+		// AI game analysis... offers. On a position that ends the game, whose result must stay what it was, only if it keeps
+		// its own players (see play_game_moved()): a move may still be played after a draw.
 
 		let record = this.ai_play_record;
 
-		if (record && record.root === this.tree.root && this.play_game_running()) {
+		if (config.behaviour === "halt") {				// Refused: the engine has quit, or is not ready.
+			return;
+		}
+
+		if (record && record.root === this.tree.root && this.play_game && (this.play_game_running() || this.tree.node.players)) {
 			record.colour = config.behaviour === "play_white" ? "b" : "w";
-			if (this.engine.filepath !== record.filepath) {			// Another engine, chosen since: it plays at full strength.
-				record.then = this.engine.id_name || path.basename(this.engine.filepath);
-			}
 		}
 	},
 
@@ -1978,7 +1981,7 @@ let hub_props = {
 			opponent: this.engine.id_name || path.basename(this.engine.filepath),
 			strength: strength,
 			filepath: this.engine.filepath,
-			then: "",									// Another engine that went on with the game: see play_this_colour().
+			then: "",									// Another engine that went on with the game: see note_players().
 		};
 
 		this.set_behaviour(colour === "w" ? "play_black" : "play_white");
@@ -2026,8 +2029,10 @@ let hub_props = {
 		}
 
 		let loser = node.board.active;					// The side to move is the side mated.
+		let last = node.node_history().reverse().find(z => z.players);		// As play_record(): the mate may have been played by hand.
+		let user = (last ? last.players : record).colour;
 
-		return `: ${loser === record.colour ? "you lose" : "you win"}, ${loser === "w" ? "0-1" : "1-0"}`;
+		return `: ${loser === user ? "you lose" : "you win"}, ${loser === "w" ? "0-1" : "1-0"}`;
 	},
 
 	play_game_running: function(node = this.tree.node) {
@@ -2038,9 +2043,9 @@ let hub_props = {
 		// draw()). Nor is the online API asked about the positions of the game (see NewHub()). A setting of the engine does
 		// not end the game (see set_uci_option()), and what does asks first (see play_game_leave_ok()).
 		//
-		// Once the game is over, on the board (see move()) or resigned, the moves that were played become the main line, if a
-		// move was taken back: the PGN saved, the AI analysis and the import to Lichess take that line for the game. What was
-		// taken back stays as a variation.
+		// Once the game is over, on the board (see play_game_moved()) or resigned, the moves that were played become the main
+		// line, if the game was taken up again from an earlier position: the PGN saved, the AI analysis and the import to Lichess
+		// take that line for the game. What was played after that position stays as a variation.
 
 		return this.play_game &&
 			   (config.behaviour === "play_white" || config.behaviour === "play_black") &&
@@ -2175,10 +2180,109 @@ let hub_props = {
 		this.tree.promote_to_main_line();
 		this.tree.root.tags.Result = result;
 		this.tree.root.resigned_node = this.tree.node;						// The game stops there: see AiAnalysisMainLine().
+		this.note_players();												// The user may have just changed sides, without a move.
 		this.play_strength = null;
 		this.play_game = false;
 		this.set_behaviour("halt");
 		this.set_special_message(`You resigned: ${result}`, "yellow", 5000);
+	},
+
+	take_back_node: function() {
+
+		// Where Play > Take back move goes: to the position before the last move of the user, in a game that the box started.
+		// Null if there is no such move. The position where such a game has ended on the board counts too (see play_game_moved()),
+		// if the engine that runs is the one that played there.
+
+		let record = this.ai_play_record;
+
+		if (!this.play_game || !record || record.root !== this.tree.root) {
+			return null;
+		}
+
+		let node = this.tree.node;
+		let colour = record.colour;
+
+		if (!this.play_game_running()) {
+			let end = node.terminal_reason() ? node.players : null;
+			if (!end || end.filepath !== this.engine.filepath || !this.engine.ever_received_readyok || this.engine.gone) {
+				return null;
+			}
+			colour = end.colour;
+		}
+
+		while (node.parent && node.parent.board.active !== colour) {		// Over the reply of the engine, if it has come.
+			node = node.parent;
+		}
+
+		return node.parent;
+	},
+
+	take_back_move: function() {						// Called by the menu: Play > Take back move.
+
+		// The user has the move again, and the game goes on with the same colours, at the same strength, its analysis still
+		// hidden. The moves taken back leave the tree: nothing in a PGN would say that they were. But one that others still follow
+		// stays, as these were not taken back: a line tried by hand, or the end of a game taken up again from an earlier position.
+		// What is played instead comes before it (see play_game_moved()). If the engine was searching its reply, it stops. A reply
+		// that waits is dropped as well (see receive_bestmove() and maybe_setup_book_move()).
+
+		let node = this.take_back_node();
+		let record = this.ai_play_record;
+
+		if (!node) {									// The menu item is disabled then (see below), but be safe.
+			return;
+		}
+
+		if (!this.play_game_running()) {				// The game was over: it goes on as it was played there.
+			record.colour = this.tree.node.players.colour;
+			record.then = this.tree.node.players.then;
+		}
+
+		while (this.tree.node !== node) {
+			if (this.tree.node.children.length > 0) {
+				this.tree.prev();
+			} else {
+				this.tree.delete_node();				// Goes back as well.
+			}
+			this.tree.node.taken_back = true;			// A move was taken back there.
+		}
+
+		this.set_behaviour(record.colour === "w" ? "play_black" : "play_white");		// It is halted once the game is over.
+		this.note_players();							// They may have changed since that move was played.
+		this.position_changed();
+	},
+
+	play_game_moved: function() {
+
+		// Called by move() once a move of that game, of the user or of the engine, is in the tree. Where a move was taken back, it
+		// comes first: the game is what is played now.
+
+		let node = this.tree.node;
+
+		while (node.parent.taken_back && node.parent.children[0] !== node) {
+			this.tree.promote();
+		}
+
+		node.parent.taken_back = false;
+
+		if (node.terminal_reason()) {
+			this.tree.promote_to_main_line();			// The end of the game. See play_game_running().
+		}
+
+		this.note_players();
+	},
+
+	note_players: function() {
+
+		// The position on the board keeps the colour of the user and the engine that plays there: from an earlier move of the
+		// game, Play > Play this colour may change them afterwards (see play_this_colour()).
+
+		let record = this.ai_play_record;
+
+		if (this.engine.filepath !== record.filepath) {			// Another engine, chosen since: it plays at full strength.
+			record.then = this.engine.id_name || path.basename(this.engine.filepath);
+		}
+
+		this.tree.node.players = {colour: record.colour, then: record.then, filepath: this.engine.filepath};
 	},
 
 	maybe_send_ack_play_game: function() {
@@ -2186,7 +2290,7 @@ let hub_props = {
 		// Called by spin(): tells the main process whether a game of the box is being played, when that changes, which
 		// enables Play > Resign or not, and makes closing the window ask first or not. A game is played as long as
 		// play_game_running() says so, which depends on the behaviour, the position and the game, so it is checked here
-		// rather than at each of their changes.
+		// rather than at each of their changes. Play > Take back move is enabled in the same way.
 
 		let running = this.play_game_running();
 
@@ -2196,6 +2300,13 @@ let hub_props = {
 				this.looker.add_to_queue(this.tree.node);		// The game has just ended: held back until now.
 			}
 			this.play_game_acked = running;
+		}
+
+		let can_take_back = this.take_back_node() !== null;
+
+		if (can_take_back !== this.take_back_acked) {
+			ipcRenderer.send("ack_take_back", can_take_back);
+			this.take_back_acked = can_take_back;
 		}
 	},
 
@@ -2873,7 +2984,7 @@ let hub_props = {
 
 			this.set_special_message("");
 
-			if (answers.root !== this.tree.root) {
+			if (answers.root !== this.tree.root || AiAnalysisRefusal(answers.root)) {			// Another game, or moves taken back.
 				this.set_special_message("AI analysis stopped: no prompt was copied.", "yellow", 5000);
 				return;
 			}
@@ -3379,8 +3490,8 @@ let hub_props = {
 
 		this.tree.make_move(s);
 
-		if (in_play_game && this.tree.node.terminal_reason()) {
-			this.tree.promote_to_main_line();			// Fork: the end of the game. See play_game_running().
+		if (in_play_game) {
+			this.play_game_moved();						// Fork
 		}
 
 		this.position_changed();
