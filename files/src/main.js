@@ -930,6 +930,12 @@ function menu_build() {
 					type: "separator"
 				},
 				{
+					label: translate.t("Game information..."),
+					click: () => {
+						win.webContents.send("call", "show_game_info_box");
+					}
+				},
+				{
 					label: translate.t("Save this game..."),
 					accelerator: "CommandOrControl+S",
 					click: () => {

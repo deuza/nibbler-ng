@@ -10,6 +10,7 @@
 			"Set up a position...": "TODO",
 			"Open PGN...": "TODO",							// Portable game notation file
 			"Load FEN / PGN from clipboard": "TODO",		// Examines clipboard for valid FEN or PGN data
+			"Game information...": "TODO",					// Names of the players, event, result...
 			"Save this game...": "TODO",					// Saves as PGN
 			"Write PGN to clipboard": "TODO",
 			"PGN saved statistics": "TODO",					// Has submenu of which statistics to save to PGN variations...

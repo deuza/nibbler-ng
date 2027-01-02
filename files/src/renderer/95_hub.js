@@ -2186,7 +2186,7 @@ let hub_props = {
 			"delete_node", "set_behaviour",
 			"new_mate_puzzle", "show_mate_puzzles_box",			// Play > Mate puzzles: a new game, and a box (see show_fullbox())
 			"show_position_editor", "show_lichess_import_box", "show_lichess_study_box",
-			"show_node_limit_box",
+			"show_node_limit_box", "show_game_info_box",
 		];
 
 		if (!enders.includes(name)) {
@@ -3688,6 +3688,12 @@ let hub_props = {
 		}
 	},
 
+	show_game_info_box: function() {				// Fork: called by the menu, File > Game information...
+		if (!game_info.showing()) {					// The same.
+			game_info.open();
+		}
+	},
+
 	new_960: function(n) {
 		if (n === undefined) {
 			n = RandInt(0, 960);
@@ -3697,12 +3703,22 @@ let hub_props = {
 
 	// ---------------------------------------------------------------------------------------------------------------------
 
+	// Fork: what the box of File > Game information... shows goes with the game, unless the box refuses it, and says why.
+
 	pgn_to_clipboard: function() {
-		PGNToClipboard(this.tree.node);
+		if (!game_info.showing() || game_info.apply()) {
+			PGNToClipboard(this.tree.node);
+		}
 	},
 
 	save: function(filename) {
-		SavePGN(filename, this.tree.node);
+		let typed = game_info.showing();
+		if (!typed || game_info.apply()) {
+			SavePGN(filename, this.tree.node);
+			if (typed) {
+				this.set_special_message("");			// It said to save the game.
+			}
+		}
 	},
 
 	// ---------------------------------------------------------------------------------------------------------------------
@@ -5347,9 +5363,10 @@ let hub_props = {
 			return;
 		}
 
-		// Fork: the boxes of Lichess > Import this game to Lichess... and Lichess > Send this game to a private study...
+		// Fork: the boxes of File > Game information..., Lichess > Import this game to Lichess... and Lichess > Send this game to a
+		// private study...
 
-		if (lichess_import.mousedown(event) || lichess_study.mousedown(event)) {
+		if (game_info.mousedown(event) || lichess_import.mousedown(event) || lichess_study.mousedown(event)) {
 			return;
 		}
 
@@ -7188,9 +7205,10 @@ let hub_props = {
 		// Fork: for a game, or a list, that Lichess or a file takes some time to give. Called when it is asked for, returns the
 		// function that opens it once it is there, given the function that does so. What opens closes any box. But if the user
 		// has opened since then one where something is set up or typed (see box_open() in 99_start.js), that would be lost: it
-		// waits until this box is closed, and if the game has been replaced by then, it does not open at all, since it would
-		// replace the new one. If the box was there when it was asked for, it does close it. what names it in the message.
-		// And it would end a game against an engine started since then, so the question is asked, as in play_game_guard().
+		// waits until this box is closed, and if the game has been replaced by then, or what File > Game information... says of it,
+		// it does not open at all, since it would replace the new one. If the box was there when it was asked for, it does close it.
+		// what names it in the message. And it would end a game against an engine started since then, so the question is asked, as
+		// in play_game_guard().
 
 		let over_box = box_open();
 
@@ -7210,11 +7228,12 @@ let hub_props = {
 			}
 
 			let root = this.tree.root;
+			let tags = JSON.stringify(root.tags);
 
 			let wait = () => {
 				if (fullbox.style.display === "block") {		// That box, or the next one.
 					setTimeout(wait, 100);
-				} else if (this.tree.root === root) {
+				} else if (this.tree.root === root && JSON.stringify(root.tags) === tags) {
 					open();
 				} else {
 					this.set_special_message(`Not opened, since the game on the board has changed meanwhile: ${what}.`, "yellow", 10000);

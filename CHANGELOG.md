@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The PGN of a game against an engine now names the players: the engine, with the Elo or the Skill Level that you chose, and you, if the box of Play > AI game analysis... remembers your name. Until now, it said `White` and `Black`. The prompt of AI game analysis names them too, even with the colour Neither. TECHNICAL: new section "The tags of a saved game" (in French: "Les balises d'une partie enregistrée").
 
+- File > Game information... shows what the PGN of the game says besides its moves, and lets you fill it in or correct it before you save: the players, their Elo, the event, the round, the site, the date and the result. A game that stopped before its end can thus get its result, which also lets Play > AI game analysis... take it. The entry is translated in the 17 languages other than English (in French: Fichier > Informations de la partie...). README: "First steps" and "AI game analysis" (in French: "Premiers pas" and "Analyse de votre partie par IA"). TECHNICAL: "The tags of a saved game" (in French: "Les balises d'une partie enregistrée").
+
 ### Changed
 
 - On a new installation, Lc0 as it comes on Windows, or as `install_lc0.sh` builds it on Linux, now gets a limit of 500 nodes in Engine > Limit - auto-eval / play, instead of 10,000. Without a graphics card, it took nearly two minutes per move, and per position of an automatic analysis. The menu offers 500 too. An engine that you already use keeps its limit. ENGINES: "Setting up an engine", point "A new engine" (in French: "Régler un moteur", point "Un nouveau moteur").
