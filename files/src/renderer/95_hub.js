@@ -2069,6 +2069,24 @@ let hub_props = {
 		return `: ${loser === user ? "you lose" : "you win"}, ${loser === "w" ? "0-1" : "1-0"}`;
 	},
 
+	play_record: function(root) {
+
+		// The record of the game that the box started, if the tree of that root is its own, else null: who the players were, for
+		// the PGN, the boxes of File > Game information... and of the menu Lichess, and the AI analysis. They are those of the
+		// main line, hence of its last move that was played in the game (see note_players()). Since then, Play > Play this
+		// colour may have gone on from an earlier one, with other colours or another engine (see play_this_colour()).
+
+		let record = this.ai_play_record;
+
+		if (!record || record.root !== root) {
+			return null;
+		}
+
+		let last = GameNodes(root).reverse().find(node => node.players);
+
+		return last ? Object.assign({}, record, last.players) : record;
+	},
+
 	play_game_running: function(node = this.tree.node) {
 
 		// Whether a game that the box started is being played at that node: the engine plays one colour (Play > Play this
@@ -2568,7 +2586,7 @@ let hub_props = {
 			return;
 		}
 
-		let record = this.ai_play_record && this.ai_play_record.root === root ? this.ai_play_record : null;
+		let record = this.play_record(root);
 		let colour = record ? record.colour : "";
 
 		if (!colour && typeof config.ai_player_name === "string" && config.ai_player_name) {	// The name saved is a player of a game loaded.
@@ -2827,7 +2845,7 @@ let hub_props = {
 		config.ai_player_elo = b.remember ? b.elo.trim() : "";
 		this.save_config();
 
-		let record = this.ai_play_record && this.ai_play_record.root === root ? this.ai_play_record : null;
+		let record = this.play_record(root);
 
 		this.ai_answers = {
 			root: root,
@@ -2908,9 +2926,9 @@ let hub_props = {
 		// with the last name that it knows on the way: a single request gives the name. No opening that it names is longer than
 		// 36 half-moves, so it gets 40 at most. The move that led to this opening is then found by halves, with 6 more requests at
 		// most, one after the other. Not asked for a game whose tags name its opening already (Lichess writes it in the PGN of
-		// its games). The prompt may wait for all this, which has 10 seconds. If the first request fails, or if nothing could be
-		// asked at all, as after a 429 (see lichess_refusal()), the final box tells why. If another one fails, the name is there,
-		// and the prompt does without the move.
+		// its games), unless its moves have changed. The prompt may wait for all this, which has 10 seconds. If the first request
+		// fails, or if nothing could be asked at all, as after a 429 (see lichess_refusal()), the final box tells why. If another
+		// one fails, the name is there, and the prompt does without the move.
 
 		if (this.ai_opening && this.ai_opening.asking && this.ai_opening.root === root) {
 			return;										// The box was opened again meanwhile: the answer will do.
@@ -2918,7 +2936,7 @@ let hub_props = {
 
 		this.ai_opening = null;
 
-		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?")) {
+		if (!config.lichess_token || (root.tags.Opening && root.tags.Opening !== "?" && !moves_changed(root))) {
 			return;
 		}
 

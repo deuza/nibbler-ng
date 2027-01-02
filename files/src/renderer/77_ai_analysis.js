@@ -475,18 +475,20 @@ function AiAnalysisTable(data, engine_line) {
 function AiAnalysisPGN(root, data, names) {
 
 	// The main line alone, without comments, evaluations or variations, as the AI is asked to copy it. names gives the
-	// White and Black of the prompt, for a game whose tags do not name them.
+	// White and Black of the prompt, and their Elo if it is known, for a game whose tags do not name them.
 
 	let tags = [];
 
 	for (let t of AI_ANALYSIS_TAGS) {
 
+		if (moves_changed(root) && PGN_TAGS_OF_THE_MOVES.includes(t)) {
+			continue;									// That of another game, as in the saved PGN.
+		}
+
 		let val = root.tags ? UnsafeStringHTML(root.tags[t]) : undefined;
 
-		if (t === "White" || t === "Black") {
-			if (names[t] && (!val || val === "?" || val === t)) {
-				val = names[t];
-			}
+		if (names[t] && (!val || val === "?" || val === t)) {
+			val = names[t];
 		}
 
 		if (t === "Result") {
@@ -691,12 +693,14 @@ function AiAnalysisPrompt(o) {
 	if (o.opening && o.opening.name) {
 		opening = `${o.opening.eco ? o.opening.eco + " " : ""}${o.opening.name}, as named by the opening explorer of Lichess` +
 				  (o.opening.after ? ` (reached after ${o.opening.after})` : "");
-	} else if (tags.Opening && tags.Opening !== "?") {
+	} else if (tags.Opening && tags.Opening !== "?" && !moves_changed(root)) {
 		let eco = tags.ECO && tags.ECO !== "?" ? UnsafeStringHTML(tags.ECO) + " " : "";
 		opening = `${AiAnalysisQuote(eco + UnsafeStringHTML(tags.Opening))}, as named in the game's tags`;
 	}
 
-	let names = {};
+	// The players of a game against an engine are those of the saved PGN, unless it is analysed for the side of the engine.
+
+	let names = o.side && !o.opponent_engine ? {} : pgn_players(root);
 	if (o.side) {
 		names[side_name] = o.name || "Player";
 		if (o.opponent_engine) {

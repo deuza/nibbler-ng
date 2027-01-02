@@ -28,7 +28,9 @@ function LichessStudyPGN(root, fields) {
 	];
 
 	for (let name of ["WhiteTitle", "BlackTitle", "WhiteTeam", "BlackTeam", "WhiteFideId", "BlackFideId", "TimeControl", "Termination", "Board"]) {
-		tags.push([name, LichessImportTag(root, name)]);
+		if (name !== "Termination" || !moves_changed(root)) {		// That of another game, as in the saved PGN.
+			tags.push([name, LichessImportTag(root, name)]);
+		}
 	}
 
 	let movetext = make_movetext(root, fields.result);
@@ -64,7 +66,7 @@ const lichess_study = {
 			return;
 		}
 
-		let record = hub.ai_play_record && hub.ai_play_record.root === root ? hub.ai_play_record : null;
+		let record = hub.play_record(root);
 
 		let b = {
 			root: root,
@@ -121,9 +123,8 @@ const lichess_study = {
 				return;
 			}
 
-			if (record) {
-				let side = record.colour === "w" ? "white" : "black";
-				b.fields[side] = b.fields[side] || username;
+			if (record && player_unnamed(root, record.colour === "w" ? "White" : "Black")) {
+				b.fields[record.colour === "w" ? "white" : "black"] = username;
 			}
 
 			b.chapter = ([b.fields.white, b.fields.black].filter(s => s).join(" - ") || b.fields.event).slice(0, LICHESS_CHAPTER_NAME_LENGTH);

@@ -172,6 +172,7 @@ parts = [
 			({"en": "pgn-in-detail", "fr": "pgn-en-detail"}, {"en": "PGN in detail", "fr": "Le PGN en détail"}, [
 				"evaluations-in-the-pgn",
 				"the-site-of-a-game",
+				"the-tags-of-a-saved-game",
 				"pgn-export-fixes",
 				"pgn-reading-fixes",
 			]),

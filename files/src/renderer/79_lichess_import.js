@@ -129,8 +129,9 @@ function LichessImportPage(root) {
 function LichessImportID(root) {
 
 	// The ID of the game on Lichess, or null. Its GameId tag comes first: Lichess writes it for every game, while the Site of
-	// a game imported there is the one of the PGN. It is not saved with the game, and then the Site alone tells. The Site must
-	// be an address: LichessGameID() reads any word of 8 letters as an ID, and "Budapest" is one.
+	// a game imported there is the one of the PGN. It is saved with the game, unless its moves have changed (see pgn_tags()),
+	// and then the Site alone tells. The Site must be an address: LichessGameID() reads any word of 8 letters as an ID, and
+	// "Budapest" is one.
 
 	let site = LichessImportTag(root, "Site");
 	let id = LichessGameID(LichessImportTag(root, "GameId")) || (site.includes("lichess.org/") ? LichessGameID(site) : null);
@@ -158,8 +159,8 @@ function LichessImportResult(root) {
 
 function LichessImportFields(root, record) {
 
-	// What the box shows when it opens, from the tags of the game. record is hub.ai_play_record if the game was played
-	// against an engine, else null. What a tag does not say is left empty.
+	// What the box shows when it opens, from the tags of the game. record is that of a game played against an engine (see
+	// hub.play_record()), else null. What a tag does not say is left empty.
 
 	let tag = (name) => {
 		let s = LichessImportTag(root, name);
@@ -183,7 +184,7 @@ function LichessImportFields(root, record) {
 		let side = record.colour === "w" ? "black" : "white";				// That of the engine.
 		let strength = record.strength;
 
-		if (!fields[side]) {
+		if (player_unnamed(root, side === "white" ? "White" : "Black")) {
 			fields[side] = record.opponent;
 			if (strength && strength.kind === "maia") {
 				fields[side] = "Maia";
@@ -421,7 +422,7 @@ const lichess_import = {
 		// Opens the box on a game that Lichess does not have. origin is the page that it had there before its moves changed, or
 		// null. A game begun in Nibbler-NG keeps its players, even if it goes on after it was imported.
 
-		let record = hub.ai_play_record && hub.ai_play_record.root === root ? hub.ai_play_record : null;
+		let record = hub.play_record(root);
 		let loaded = typeof root.loaded_line === "string";
 		let changed = loaded && (origin !== null || root.loaded_line !== GameLine(root));
 		let sent = root.lichess_import_sent;											// What left, if no clear answer came back (see send()).
@@ -430,8 +431,8 @@ const lichess_import = {
 			root: root,
 			origin: origin,
 			changed: changed,
-			resigned: record !== null,													// Nothing else gives such a game its result.
-			user_side: record ? (record.colour === "w" ? "white" : "black") : null,
+			resigned: record !== null && Boolean(root.resigned_node),					// Else the box of File > Game information... gave the result.
+			user_side: record && player_unnamed(root, record.colour === "w" ? "White" : "Black") ? (record.colour === "w" ? "white" : "black") : null,
 			account: config.lichess_token ? true : false,
 			username: "",
 			unsure: false,
