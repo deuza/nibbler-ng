@@ -7,20 +7,31 @@ function NewStatusHandler() {
 	sh.special_message = null;
 	sh.special_message_class = "yellow";
 	sh.special_message_timeout = performance.now();
+	sh.special_message_node = null;
 
-	sh.set_special_message = function(s, css_class, duration) {
+	sh.set_special_message = function(s, css_class, duration, node) {
 		if (!css_class) css_class = "yellow";
 		if (!duration) duration = 3000;
 		this.special_message = s;
 		this.special_message_class = css_class;
 		this.special_message_timeout = performance.now() + duration;
+		this.special_message_node = node || null;				// Fork: the message only shows on that position, if there is one.
 	};
 
 	sh.draw_statusbox = function(node, engine, analysing_other, loading_message, book_is_loaded) {
 
+		// Fork: a check is always shown, in front of whatever else the bar says, with or without an engine: it tells why most
+		// moves are refused. So is a checkmate, unless the bar says why the game is over (see below).
+
+		let check = "";
+
+		if (node && !node.destroyed && node.board.king_in_check()) {
+			check = `<span class="yellow">${node.terminal_reason() === "Checkmate" ? "Checkmate!" : "Check!"} </span>`;
+		}
+
 		if (loading_message) {
 
-			statusbox.innerHTML = `<span class="yellow">${loading_message}</span> <span class="red" id="loadabort_clicker">(abort?)</span>`;
+			statusbox.innerHTML = `${check}<span class="yellow">${loading_message}</span> <span class="red" id="loadabort_clicker">(abort?)</span>`;
 
 		} else if (config.show_engine_state) {
 
@@ -43,33 +54,38 @@ function NewStatusHandler() {
 			`${config.behaviour}, ` +
 			`${SafeStringHTML(engine.last_send || "")}`;
 
-		} else if (this.special_message && performance.now() < this.special_message_timeout) {	// Fork: even with no engine ready.
+		} else if (this.special_message && performance.now() < this.special_message_timeout &&	// Fork: even with no engine ready.
+		           (!this.special_message_node || this.special_message_node === node)) {
 
-			statusbox.innerHTML = `<span class="${this.special_message_class}">${SafeStringHTML(this.special_message)}</span>`;
+			if (this.special_message === "Check!") {		// See hub.explain_illegal_move(): not twice, if the king is in check.
+				check = "";
+			}
+
+			statusbox.innerHTML = `${check}<span class="${this.special_message_class}">${SafeStringHTML(this.special_message)}</span>`;
 
 		} else if (hub.lichess_waiting) {			// Fork: another message has hidden this one, but Nibbler-NG still waits for Lichess.
 
-			statusbox.innerHTML = `<span class="blue">${SafeStringHTML(hub.lichess_waiting)}</span>`;
+			statusbox.innerHTML = `${check}<span class="blue">${SafeStringHTML(hub.lichess_waiting)}</span>`;
 
 		} else if (engine.gone && !engine.ever_received_readyok) {				// Fork
 
-			statusbox.innerHTML = `<span class="yellow">The engine has quit (Engine > Restart engine)</span>`;
+			statusbox.innerHTML = `${check}<span class="yellow">The engine has quit (Engine > Restart engine)</span>`;
 
 		} else if (!engine.ever_received_uciok) {
 
-			statusbox.innerHTML = `<span class="yellow">Awaiting uciok from engine</span>`;
+			statusbox.innerHTML = `${check}<span class="yellow">Awaiting uciok from engine</span>`;
 
 		} else if (!engine.ever_received_readyok) {
 
-			statusbox.innerHTML = `<span class="yellow">Awaiting readyok from engine</span>`;
+			statusbox.innerHTML = `${check}<span class="yellow">Awaiting readyok from engine</span>`;
 
 		} else if (engine.unresolved_stop_time && performance.now() - engine.unresolved_stop_time > 500) {
 
-			statusbox.innerHTML = `<span class="yellow">${messages.desync}</span>`;
+			statusbox.innerHTML = `${check}<span class="yellow">${messages.desync}</span>`;
 
 		} else if (analysing_other) {
 
-			statusbox.innerHTML = `<span id="lock_return_clicker" class="blue">Locked to ${analysing_other} (return?)</span>`;
+			statusbox.innerHTML = `${check}<span id="lock_return_clicker" class="blue">Locked to ${analysing_other} (return?)</span>`;
 
 		} else if (!node || node.destroyed) {
 
@@ -83,7 +99,7 @@ function NewStatusHandler() {
 
 		} else {
 
-			let status_string = "";
+			let status_string = check;
 
 			if (config.behaviour === "halt" && engine.gone) {				// Fork
 				status_string += `<span class="yellow">The engine has quit (Engine > Restart engine) </span>`;

@@ -3463,6 +3463,7 @@ let hub_props = {
 				let illegal_reason = board.illegal(s + "q");
 				if (illegal_reason) {
 					console.log(`hub.move(${s}) - ${illegal_reason}`);
+					this.explain_illegal_move(illegal_reason);		// Fork
 				} else {
 					this.show_promotiontable(s);
 				}
@@ -3475,6 +3476,7 @@ let hub_props = {
 		let illegal_reason = board.illegal(s);
 		if (illegal_reason) {
 			console.log(`hub.move(${s}) - ${illegal_reason}`);
+			this.explain_illegal_move(illegal_reason);				// Fork
 			return false;
 		}
 
@@ -3497,6 +3499,22 @@ let hub_props = {
 		this.position_changed();
 		this.lichess_daily_judge();						// Fork: says whether a move of the puzzle of the day is right.
 		return true;
+	},
+
+	explain_illegal_move: function(reason) {
+
+		// Fork: called by move() for a move that it refuses. The status bar says "Check!", and nothing else, if the king is the
+		// reason, which nothing on the board tells: the piece is pinned, the king would go to an attacked square, the move does not
+		// parry the check, or the king would castle out of, through or into check. See illegal() in 40_position.js. After a
+		// checkmate or a stalemate, it says already why no move is left.
+
+		if (this.tree.node.board.no_moves()) {
+			return;
+		}
+
+		if (reason === "king in check" || reason === "king ends in check" || reason.startsWith("cannot castle [")) {
+			this.set_special_message("Check!", "yellow", 3000, this.tree.node);
+		}
 	},
 
 	random_move: function() {
@@ -5124,7 +5142,7 @@ let hub_props = {
 
 		if (this.play_engine_turn()) {										// Fork: the board waits for the move of the engine.
 			this.set_active_square(null);
-			this.set_special_message("Wait for the engine's move.", "yellow", 2000);
+			this.set_special_message("Wait for the engine's move.", "yellow", 2000, this.tree.node);
 			return;
 		}
 
@@ -5936,8 +5954,8 @@ let hub_props = {
 		ipcRenderer.send("terminate");
 	},
 
-	set_special_message: function(s, css_class, duration) {
-		this.status_handler.set_special_message(s, css_class, duration);
+	set_special_message: function(s, css_class, duration, node) {
+		this.status_handler.set_special_message(s, css_class, duration, node);
 		this.draw_statusbox();
 	},
 
